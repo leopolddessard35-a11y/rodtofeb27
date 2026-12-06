@@ -321,3 +321,98 @@ code { font-size: 13px; background: var(--tile-2); padding: 2px 6px; border-radi
   .pill.wide .s { font-size: 14px; margin-top: 4px; }
   .pill.wide .chev { position: absolute; top: 24px; right: 22px; width: 40px; height: 40px; border-radius: 99px; display: grid; place-items: center; background: var(--hero-2); }
 }
+
+/* ======================================================================
+   Glass layer — recipe adapted from genesis.live:
+   vertical white gradient fill (strong at the top, almost clear at the bottom),
+   1px translucent white border, moderate blur (8–20px), stacked hairline shadows,
+   and soft colour fields behind so the blur has something to catch.
+   ====================================================================== */
+:root {
+  --glass: linear-gradient(180deg, rgba(255, 255, 255, 0.68) 0%, rgba(255, 255, 255, 0.3) 100%);
+  --glass-strong: linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.62) 100%);
+  --glass-border: rgba(255, 255, 255, 0.6);
+  --hero-glass: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 100%), rgba(38, 33, 30, 0.93);
+  --well: rgba(120, 95, 75, 0.12);
+  --hero-well: rgba(255, 255, 255, 0.09);
+  --hero-border: rgba(255, 255, 255, 0.1);
+  --shadow:
+    0 0.6px 0.6px -1.25px rgba(60, 40, 25, 0.3), 0 2.3px 2.3px -2.5px rgba(60, 40, 25, 0.26),
+    0 10px 10px -3.75px rgba(60, 40, 25, 0.07), 0 0 32px rgba(60, 40, 25, 0.04), 0 0 0 1px rgba(60, 40, 25, 0.03);
+  --orb-1: rgba(240, 102, 42, 0.34);
+  --orb-2: rgba(255, 186, 130, 0.42);
+  --orb-3: rgba(42, 37, 34, 0.12);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --glass: linear-gradient(180deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.02) 100%), rgba(30, 27, 25, 0.55);
+    --glass-strong: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%), rgba(26, 23, 21, 0.86);
+    --glass-border: rgba(255, 255, 255, 0.08);
+    --hero-glass: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0) 100%), rgba(46, 41, 37, 0.78);
+    --shadow: 0 0.6px 0.6px -1.25px rgba(0, 0, 0, 0.5), 0 2.3px 2.3px -2.5px rgba(0, 0, 0, 0.45), 0 10px 10px -3.75px rgba(0, 0, 0, 0.22);
+    --orb-1: rgba(240, 102, 42, 0.22); --orb-2: rgba(150, 80, 40, 0.2); --orb-3: rgba(255, 220, 190, 0.05);
+    --well: rgba(255, 255, 255, 0.07); --hero-well: rgba(255, 255, 255, 0.08);
+  }
+}
+:root[data-theme="dark"] {
+  --glass: linear-gradient(180deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.02) 100%), rgba(30, 27, 25, 0.55);
+  --glass-strong: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%), rgba(26, 23, 21, 0.86);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --hero-glass: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0) 100%), rgba(46, 41, 37, 0.78);
+  --shadow: 0 0.6px 0.6px -1.25px rgba(0, 0, 0, 0.5), 0 2.3px 2.3px -2.5px rgba(0, 0, 0, 0.45), 0 10px 10px -3.75px rgba(0, 0, 0, 0.22);
+  --orb-1: rgba(240, 102, 42, 0.22); --orb-2: rgba(150, 80, 40, 0.2); --orb-3: rgba(255, 220, 190, 0.05);
+  --well: rgba(255, 255, 255, 0.07); --hero-well: rgba(255, 255, 255, 0.08);
+}
+
+/* colour fields behind the glass (fixed, so the tiles slide over them) */
+body::before {
+  content: ""; position: fixed; inset: -10vmax; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(38vmax 30vmax at 88% 6%, var(--orb-1), transparent 70%),
+    radial-gradient(42vmax 36vmax at 4% 48%, var(--orb-2), transparent 70%),
+    radial-gradient(46vmax 34vmax at 78% 96%, var(--orb-3), transparent 70%);
+  filter: blur(10px);
+}
+
+.tile, .section, .preset, .round:not(.accent):not(.dark) {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+  box-shadow: var(--shadow);
+}
+.tile.dark, .pill {
+  background: var(--hero-glass);
+  border: 1px solid var(--hero-border);
+  -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+  box-shadow: var(--shadow);
+}
+.round { -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.tabbar {
+  background: var(--glass-strong);
+  border: 1px solid var(--glass-border);
+  -webkit-backdrop-filter: blur(20px) saturate(140%); backdrop-filter: blur(20px) saturate(140%);
+  box-shadow: var(--shadow), 0 18px 40px rgba(40, 30, 20, 0.14);
+}
+
+.sheet {
+  background: var(--glass-strong);
+  border: 1px solid var(--glass-border);
+  -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px);
+}
+.sheet .section { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.backdrop { -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.toast { background: var(--hero-glass); border: 1px solid var(--hero-border); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+/* inner wells stay a touch darker than the glass so meters/toggles read */
+.tile .meter, .tile .toggle:not(.on), .tile .days7 span:not(.on), .segmented, .tile .go, .chip:not(.accent):not(.good), .preset .ico, .mini-bars span:not(.on) { background: var(--well); }
+.tile.dark .meter, .tile.dark .go, .tile.dark .mini-bars span:not(.on), .tile.dark .chip { background: var(--hero-well); }
+@media (min-width: 880px) { .pill.wide .chev { background: var(--hero-well); } }
+@media (hover: hover) and (pointer: fine) {
+  button.tile:hover, .preset:hover { box-shadow: var(--shadow), 0 18px 38px rgba(60, 45, 30, 0.12); }
+}
+/* browsers without backdrop-filter: fall back to the opaque tiles */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .tile, .section, .preset, .tabbar, .sheet { background: var(--tile); }
+  .tile.dark, .pill, .toast { background: var(--hero); }
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tab-ind { background: rgba(255, 255, 255, 0.14); } }
+:root[data-theme="dark"] .tab-ind { background: rgba(255, 255, 255, 0.14); }
