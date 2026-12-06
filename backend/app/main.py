@@ -50,6 +50,13 @@ def _update_once() -> None:
         os.kill(os.getpid(), signal.SIGTERM)  # launchd (KeepAlive) relaunches run.sh
 
 
+def _backup_once() -> None:
+    from .config import today
+    from .services.backup import backup_db, backup_dir
+
+    backup_db(backup_dir(), today())
+
+
 async def _every(minutes: float, job) -> None:
     """Run `job` now, then every `minutes`, in a thread. Never crashes the server."""
     while True:
@@ -69,6 +76,7 @@ def create_app() -> FastAPI:
         if not cfg.disable_background:
             tasks.append(asyncio.create_task(_every(cfg.garmin_sync_minutes, _garmin_once)))
             tasks.append(asyncio.create_task(_every(cfg.import_scan_minutes, _scan_once)))
+            tasks.append(asyncio.create_task(_every(60, _backup_once)))
             if cfg.auto_update:
                 tasks.append(asyncio.create_task(_every(UPDATE_HOURS * 60, _update_once)))
         yield

@@ -1,11 +1,11 @@
 const LOCALE = "fr-FR";
 
 export const MUSCLES = [
-  { key: "pecs", label: "Pecs", color: "var(--green)" },
-  { key: "dos", label: "Dos", color: "var(--purple)" },
-  { key: "epaules", label: "Épaules", color: "var(--text)" },
-  { key: "bras", label: "Bras", color: "var(--green)" },
-  { key: "abdos", label: "Abdos", color: "var(--purple)" },
+  { key: "pecs", label: "Pecs", color: "#f0662a" },
+  { key: "dos", label: "Dos", color: "#f59a5f" },
+  { key: "epaules", label: "Épaules", color: "#c9a88a" },
+  { key: "bras", label: "Bras", color: "#8a7464" },
+  { key: "abdos", label: "Abdos", color: "#7a6a60" },
 ] as const;
 
 export const parseDay = (iso: string) => new Date(`${iso}T12:00:00`);

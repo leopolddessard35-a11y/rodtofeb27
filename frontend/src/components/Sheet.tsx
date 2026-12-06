@@ -27,7 +27,7 @@ export function Sheet({ title, onClose, children }: Props) {
         <div className="grabber" />
         <div className="sheet-head">
           <h2>{title}</h2>
-          <button className="btn small ghost" onClick={onClose}>Fermer</button>
+          <button className="round" onClick={onClose} aria-label="Fermer">✕</button>
         </div>
         {children}
       </div>

@@ -7,6 +7,7 @@ from sqlmodel import Session, select
 from ..config import get_settings, today
 from ..db import get_session, kv_get
 from ..models import DailyMetric
+from ..services.backup import last_backup
 from ..services.calorie_engine import current_palier, slope_kg_per_week, trend_series
 from ..services.consistency import message_of_day, weeks_summary
 from ..services.garmin_sync import garmin_status
@@ -38,7 +39,10 @@ def dashboard(session: Session = Depends(get_session)) -> dict:
     ]
     start = date.fromisoformat(kv_get(session, "program_start") or (t - timedelta(days=t.weekday())).isoformat())
     weeks = weeks_summary(session, start, t)
-    latest = session.exec(select(DailyMetric).order_by(DailyMetric.date.desc())).first()
+    recent = session.exec(
+        select(DailyMetric).where(DailyMetric.date > t - timedelta(days=14)).order_by(DailyMetric.date)
+    ).all()
+    latest = recent[-1] if recent else session.exec(select(DailyMetric).order_by(DailyMetric.date.desc())).first()
     lifts = key_lift_history(session, settings["key_lifts"])
     from ..models import NutritionDay
 
@@ -67,6 +71,8 @@ def dashboard(session: Session = Depends(get_session)) -> dict:
         "key_lifts": lifts,
         "stall_alert": stall_alert(lifts),
         "latest_metrics": latest.model_dump(mode="json") if latest else None,
+        "recent_metrics": [m.model_dump(mode="json") for m in recent],
+        "last_backup": last_backup(),
         "garmin": garmin_status(session),
         "onboarded": settings["onboarded"],
     }

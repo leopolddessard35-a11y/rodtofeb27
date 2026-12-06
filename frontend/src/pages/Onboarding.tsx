@@ -28,21 +28,21 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
           });
         }}
       >
-        <div className="glass list">
-          <div className="list-row field">
+        <div className="section">
+          <div className="field">
             <label htmlFor="o-kcal">Objectif Yazio (kcal)</label>
             <input id="o-kcal" inputMode="numeric" required placeholder="2 700" value={f.kcal} onChange={(e) => setF({ ...f, kcal: e.target.value.replace(/\D/g, "") })} />
           </div>
-          <div className="list-row field">
+          <div className="field">
             <label htmlFor="o-w">Poids actuel (kg)</label>
             <input id="o-w" inputMode="decimal" placeholder="64" value={f.weight} onChange={(e) => setF({ ...f, weight: digits(e.target.value) })} />
           </div>
-          <div className="list-row field">
+          <div className="field">
             <label htmlFor="o-p">Protéines (g/jour)</label>
             <input id="o-p" inputMode="numeric" placeholder={suggested ? String(suggested) : "120"} value={f.protein} onChange={(e) => setF({ ...f, protein: e.target.value.replace(/\D/g, "") })} />
           </div>
         </div>
-        <button className="btn primary" type="submit" style={{ width: "100%", marginTop: 16 }} disabled={!f.kcal || save.isPending}>
+        <button className="btn primary block" type="submit" style={{ marginTop: 4 }} disabled={!f.kcal || save.isPending}>
           C'est parti
         </button>
       </form>

@@ -1,0 +1,197 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Bar, BarChart, Cell, ComposedChart, Line, ReferenceLine, Scatter, Tooltip, XAxis, YAxis } from "recharts";
+import type { Dashboard } from "../api";
+import { api } from "../api";
+import { Sheet } from "../components/Sheet";
+import { useToast } from "../components/Toast";
+import { fmtDay, fmtNum, fmtSigned, fmtSleep } from "../format";
+import { ChartBox, tooltipStyle } from "./charts";
+
+type P = { d: Dashboard; onClose: () => void };
+const axis = { tickLine: false, axisLine: false, tick: { fontSize: 11 } } as const;
+
+export function CountdownDetail({ d, onClose }: P) {
+  const c = d.consistency;
+  return (
+    <Sheet title="Road to Feb 27" onClose={onClose}>
+      <div className="section">
+        <div className="num xl">J−{d.days_left}</div>
+        <div className="muted" style={{ marginTop: 6 }}>
+          Départ le {fmtDay(d.goal_date, { weekday: "long", day: "numeric", month: "long" }).replace(/ 1 /, " 1er ")}
+        </div>
+      </div>
+      <div className="section rows">
+        <div><span className="grow">Semaines restantes</span><span className="v">{Math.ceil(d.days_left / 7)}</span></div>
+        <div><span className="grow">Semaines tenues</span><span className="v">{c.held_count} / {c.total}</span></div>
+        <div><span className="grow">Jours actifs ce mois-ci</span><span className="v">{c.active_days_month}</span></div>
+        {d.weight.palier && <div><span className="grow">Palier tenu</span><span className="v">{fmtNum(d.weight.palier.level_kg, 1)} kg</span></div>}
+      </div>
+      <div className="section">
+        <h3>Le plan</h3>
+        <p className="prose">Deux séances par semaine suffisent à tenir le cap, même deux Express de 10 minutes en déplacement.</p>
+        <p className="prose muted">L'objectif d'ici février : monter doucement (+0,25 à +0,4 kg par semaine) et surtout garder chaque palier atteint.</p>
+      </div>
+    </Sheet>
+  );
+}
+
+export function WeekDetail({ d, onClose }: P) {
+  const weeks = d.consistency.weeks;
+  const current = weeks[weeks.length - 1];
+  return (
+    <Sheet title="Régularité" onClose={onClose}>
+      <div className="section">
+        <div className="num">{current?.sessions ?? 0}<small>séance(s) cette semaine</small></div>
+        <p className="prose muted" style={{ marginTop: 8 }}>{d.message_of_day}</p>
+      </div>
+      <div className="section">
+        <h3>Séances par semaine</h3>
+        <ChartBox height={170}>
+          <BarChart data={weeks}>
+            <XAxis dataKey="start" tickFormatter={(v) => fmtDay(v)} {...axis} />
+            <YAxis width={28} allowDecimals={false} {...axis} />
+            <ReferenceLine y={2} stroke="var(--ink-3)" strokeDasharray="4 4" />
+            <Tooltip {...tooltipStyle} labelFormatter={(v) => `Semaine du ${fmtDay(String(v))}`} formatter={(v: number) => [v, "séances"]} />
+            <Bar dataKey="sessions" radius={[10, 10, 10, 10]} maxBarSize={28} isAnimationActive={false}>
+              {weeks.map((w) => <Cell key={w.start} fill={w.held ? "var(--accent)" : "var(--ink-3)"} />)}
+            </Bar>
+          </BarChart>
+        </ChartBox>
+      </div>
+      <div className="section">
+        <h3>Comment ça compte</h3>
+        <p className="prose">Une semaine est tenue dès 2 séances : maison, salle ou compensation. Pas de série qui « casse » : une semaine ratée n'efface rien.</p>
+      </div>
+    </Sheet>
+  );
+}
+
+export function WeightDetail({ d, onClose }: P) {
+  const w = d.weight;
+  return (
+    <Sheet title="Poids" onClose={onClose}>
+      <div className="section">
+        <div className="row" style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between" }}>
+          <div className="num">{fmtNum(w.trend, 1)}<small>kg · tendance</small></div>
+          {w.slope_kg_per_week != null && <span className="chip accent">{fmtSigned(w.slope_kg_per_week)} kg/sem</span>}
+        </div>
+      </div>
+      <div className="section">
+        <h3>10 dernières semaines</h3>
+        <ChartBox height={210}>
+          <ComposedChart data={w.points}>
+            <XAxis dataKey="date" tickFormatter={(v) => fmtDay(v)} minTickGap={40} {...axis} />
+            <YAxis width={40} domain={["dataMin - 0.5", "dataMax + 0.5"]} tickFormatter={(v) => fmtNum(v, 1)} {...axis} />
+            <Tooltip {...tooltipStyle} labelFormatter={(v) => fmtDay(String(v), { weekday: "short", day: "numeric", month: "short" })}
+              formatter={(v: number, n) => [`${fmtNum(v, 1)} kg`, n === "trend" ? "Tendance" : "Pesée"]} />
+            {w.palier && <ReferenceLine y={w.palier.level_kg} stroke="var(--good)" strokeDasharray="5 5" />}
+            <Scatter dataKey="weight" fill="var(--ink-3)" isAnimationActive={false}
+              shape={(p: { cx?: number; cy?: number }) => (p.cx == null || p.cy == null ? <g /> : <circle cx={p.cx} cy={p.cy} r={2.5} fill="var(--ink-3)" />)} />
+            <Line dataKey="trend" type="monotone" stroke="var(--accent)" strokeWidth={3} dot={false} isAnimationActive={false} />
+          </ComposedChart>
+        </ChartBox>
+      </div>
+      <div className="section">
+        <h3>Lire la courbe</h3>
+        <p className="prose">Le trait orange est la moyenne sur 7 jours : c'est elle qui compte. Les points gris sont les pesées du jour, qui varient de ±1 kg avec l'eau et le sel.</p>
+        {w.palier && <p className="prose muted">Palier de {fmtNum(w.palier.level_kg, 1)} kg tenu depuis {w.palier.days_held} jours (ligne verte). Rester au-dessus, c'est déjà gagner.</p>}
+      </div>
+    </Sheet>
+  );
+}
+
+export function CaloriesDetail({ d, onClose }: P) {
+  const qc = useQueryClient();
+  const toast = useToast();
+  const days = useQuery({ queryKey: ["nutrition", 14], queryFn: () => api.nutrition(14) });
+  const rec = d.recommendation;
+  const n = d.nutrition;
+  const decide = useMutation({
+    mutationFn: (action: "apply" | "dismiss") => api.decide(rec.id!, action),
+    onSuccess: (_r, action) => {
+      qc.invalidateQueries();
+      onClose();
+      toast({ text: action === "apply" ? "Objectif mis à jour ✓" : "Objectif inchangé" });
+    },
+  });
+  const data = [...(days.data?.days ?? [])].reverse();
+  const next = rec.kcal_target != null ? rec.kcal_target + rec.delta_kcal : null;
+  return (
+    <Sheet title="Calories" onClose={onClose}>
+      <div className="section">
+        <div className="num">{fmtNum(n.avg_kcal_7d)}<small>kcal / jour (7 j)</small></div>
+        <div className="muted" style={{ marginTop: 6 }}>Objectif {fmtNum(n.kcal_target)} kcal · {n.logged_days_7d}/7 jours loggés</div>
+      </div>
+      <div className="section">
+        <h3>Conseil</h3>
+        <p className="prose" style={{ fontWeight: 600 }}>{rec.message}</p>
+        {rec.notes.map((t) => <p key={t} className="prose muted">{t}</p>)}
+        {rec.tips.map((t) => <p key={t} className="prose muted">💡 {t}</p>)}
+        {rec.id != null && (
+          <div style={{ display: "flex", gap: 8, marginTop: 14 }}>
+            <button className="btn primary" disabled={decide.isPending} onClick={() => decide.mutate("apply")}>
+              Fait dans Yazio{next ? ` · ${fmtNum(next)}` : ""}
+            </button>
+            <button className="btn ghost" disabled={decide.isPending} onClick={() => decide.mutate("dismiss")}>Plus tard</button>
+          </div>
+        )}
+      </div>
+      <div className="section">
+        <h3>14 derniers jours</h3>
+        <ChartBox height={170}>
+          <BarChart data={data}>
+            <XAxis dataKey="date" tickFormatter={(v) => fmtDay(v, { day: "numeric" })} {...axis} />
+            <YAxis width={40} {...axis} />
+            {n.kcal_target && <ReferenceLine y={n.kcal_target} stroke="var(--ink-2)" strokeDasharray="4 4" />}
+            <Tooltip {...tooltipStyle} labelFormatter={(v) => fmtDay(String(v), { weekday: "short", day: "numeric" })} formatter={(v: number) => [`${fmtNum(v)} kcal`, "Calories"]} />
+            <Bar dataKey="kcal" fill="var(--accent)" radius={[8, 8, 8, 8]} maxBarSize={18} isAnimationActive={false} />
+          </BarChart>
+        </ChartBox>
+      </div>
+      <div className="section">
+        <h3>Comment l'app décide</h3>
+        <p className="prose muted">+150 kcal si le poids stagne 10 jours alors que tu atteins ton objectif. −150 seulement si ça monte de plus de 0,4 kg/semaine. Jamais deux changements en moins de 10 jours.</p>
+      </div>
+    </Sheet>
+  );
+}
+
+export function RecoveryDetail({ d, onClose }: P) {
+  const m = d.recent_metrics.map((x) => ({ ...x, sleep_h: x.sleep_seconds ? x.sleep_seconds / 3600 : null }));
+  const last = d.latest_metrics;
+  return (
+    <Sheet title="Récupération" onClose={onClose}>
+      <div className="section rows">
+        <div><span className="grow">Sommeil</span><span className="v">{fmtSleep(last?.sleep_seconds)}</span></div>
+        <div><span className="grow">Score de sommeil</span><span className="v">{fmtNum(last?.sleep_score)}</span></div>
+        <div><span className="grow">Body Battery max</span><span className="v">{fmtNum(last?.body_battery_high)}</span></div>
+        <div><span className="grow">Pas</span><span className="v">{fmtNum(last?.steps)}</span></div>
+      </div>
+      <div className="section">
+        <h3>Sommeil · 14 jours</h3>
+        <ChartBox height={150}>
+          <BarChart data={m}>
+            <XAxis dataKey="date" tickFormatter={(v) => fmtDay(v, { day: "numeric" })} {...axis} />
+            <YAxis width={28} domain={[0, 10]} {...axis} />
+            <ReferenceLine y={8} stroke="var(--ink-3)" strokeDasharray="4 4" />
+            <Tooltip {...tooltipStyle} formatter={(v: number) => [fmtSleep(v * 3600), "Sommeil"]} labelFormatter={(v) => fmtDay(String(v))} />
+            <Bar dataKey="sleep_h" fill="var(--hero)" radius={[8, 8, 8, 8]} maxBarSize={16} isAnimationActive={false} />
+          </BarChart>
+        </ChartBox>
+      </div>
+      <div className="section">
+        <h3>Pas · 14 jours</h3>
+        <ChartBox height={130}>
+          <BarChart data={m}>
+            <XAxis dataKey="date" tickFormatter={(v) => fmtDay(v, { day: "numeric" })} {...axis} />
+            <YAxis width={36} {...axis} />
+            <Tooltip {...tooltipStyle} formatter={(v: number) => [fmtNum(v), "Pas"]} labelFormatter={(v) => fmtDay(String(v))} />
+            <Bar dataKey="steps" fill="var(--accent)" radius={[8, 8, 8, 8]} maxBarSize={16} isAnimationActive={false} />
+          </BarChart>
+        </ChartBox>
+        <p className="prose muted" style={{ marginTop: 6 }}>Beaucoup plus de pas que d'habitude = plus de calories brûlées : l'app en tient compte.</p>
+      </div>
+      {d.garmin.state !== "ok" && <p className="prose muted" style={{ margin: "0 6px" }}>Garmin n'est pas connecté : voir Réglages.</p>}
+    </Sheet>
+  );
+}

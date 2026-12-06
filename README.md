@@ -3,11 +3,13 @@
 Ton tableau de bord de prise de muscle sec jusqu'au **1er février 2027**.
 Tourne sur ton Mac, s'ouvre dans le navigateur du Mac et dans Safari sur l'iPhone. Aucune app à installer.
 
-- **Aujourd'hui** : compte à rebours, semaines tenues (2 séances = semaine tenue, même 2 × 10 min),
-  bouton « Séance compensation » en un clic, tendance du poids et paliers, conseil calories, volume par muscle.
-- **Entraînement** : volume hebdo par muscle (Liftosaur + compensation), progression des 4 exercices clés.
-- **Nutrition** : calories et protéines vs objectifs (Yazio via Apple Santé).
-- **Réglages** : import Liftosaur, Garmin, objectifs.
+Chaque écran est une grille de tuiles. Touche une tuile pour ouvrir le détail (graphique et explications).
+
+- **Aujourd'hui** : compte à rebours (cadran), « Séance express » en un clic, semaine (2 séances = tenue),
+  poids (tendance + paliers), calories (conseil à appliquer), récup (sommeil, Body Battery, pas).
+- **Entraînement** : volume de la semaine par muscle (8 semaines), les 4 exercices clés (1RM estimé), séances.
+- **Nutrition** : calories et protéines vs objectifs, jours notés (Yazio via Apple Santé), ajout manuel.
+- **Réglages** : Liftosaur, Garmin, objectifs, Yazio, sauvegarde, apparence (Auto / Clair / Sombre, par appareil).
 
 ## Installation sur le Mac (≈ 10 min, une seule fois)
 
@@ -66,7 +68,11 @@ réglable dans **Réglages → Apparence**.
 ## Données
 
 Tout est local, dans `data/` (base SQLite + jetons Garmin ; jamais ton mot de passe).
-Sauvegarde = copier `data/roadtofeb27.sqlite`.
+Chaque saisie est écrite tout de suite ; les mises à jour automatiques ne touchent jamais à `data/`.
+
+**Sauvegarde automatique** : une copie par jour dans *iCloud Drive › RoadToFeb27 › Sauvegardes*
+(ou `data/backups` sans iCloud), 14 jours gardés.
+**Restaurer** : `./run.sh autostart-off`, remplacer `data/roadtofeb27.sqlite` par une copie, puis `./run.sh autostart`.
 
 ## Personnaliser
 

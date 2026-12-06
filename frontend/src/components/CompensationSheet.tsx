@@ -71,18 +71,18 @@ export function CompensationSheet({ onClose }: { onClose: () => void }) {
       {presets.isLoading && <div className="skeleton" />}
       {presets.data?.map((p) => (
         <button
-          key={p.id} className="glass preset" disabled={log.isPending}
+          key={p.id} className="preset" disabled={log.isPending}
           onClick={() => log.mutate({ preset_id: p.id, date, effort: easy ? "easy" : "hard" })}
         >
-          <span className="emoji" aria-hidden>{p.emoji}</span>
+          <span className="ico" aria-hidden>{p.emoji}</span>
           <span className="stack grow" style={{ gap: 2, flex: 1 }}>
-            <span style={{ fontWeight: 700 }}>{p.name}</span>
-            <span className="sub">{p.duration}</span>
+            <span style={{ fontWeight: 600, fontSize: 17 }}>{p.name} <span className="muted">· {p.duration}</span></span>
+            <span className="muted">{p.exercises.map((e) => e.name.toLowerCase()).join(" · ")}</span>
           </span>
           
         </button>
       ))}
-      {log.isError && <p className="sub" style={{ color: "var(--pink)" }}>{(log.error as Error).message}</p>}
+      {log.isError && <p className="muted" style={{ color: "#d23a3a" }}>{(log.error as Error).message}</p>}
     </Sheet>
   );
 }

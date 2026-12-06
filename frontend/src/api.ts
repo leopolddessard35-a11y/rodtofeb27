@@ -70,6 +70,15 @@ export interface Dashboard {
     sleep_score: number | null;
     body_battery_high: number | null;
   } | null;
+  recent_metrics: {
+    date: string;
+    weight_kg: number | null;
+    steps: number | null;
+    sleep_seconds: number | null;
+    sleep_score: number | null;
+    body_battery_high: number | null;
+  }[];
+  last_backup: string | null;
   garmin: GarminStatus;
   onboarded: boolean;
 }

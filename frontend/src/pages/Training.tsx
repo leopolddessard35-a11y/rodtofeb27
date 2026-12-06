@@ -1,93 +1,95 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { api } from "../api";
 import type { KeyLift } from "../api";
-import { useToast } from "../components/Toast";
-import { VolumeBars } from "../components/VolumeBars";
-import { fmtDay, fmtNum } from "../format";
+import { Spark } from "../components/Spark";
+import { Tile } from "../components/Tile";
+import { LiftDetail, SessionsDetail, VolumeDetail } from "../details/TrainingDetails";
+import { MUSCLES, fmtDay, fmtNum } from "../format";
 
-function liftChip(l: KeyLift) {
+type Open = null | "volume" | "sessions" | KeyLift;
+
+function trendLabel(l: KeyLift) {
   const s = l.sessions;
-  if (l.stalled) return <span className="chip orange">Plateau</span>;
-  if (s.length > 1 && s[s.length - 1].e1rm > s[0].e1rm) return <span className="chip">↑</span>;
+  if (l.stalled) return <span className="chip accent">Plateau</span>;
+  if (s.length > 1 && s[s.length - 1].e1rm > s[0].e1rm) return <span className="chip good">↑ en progrès</span>;
   return null;
 }
 
 export function Training() {
-  const qc = useQueryClient();
-  const toast = useToast();
   const dash = useQuery({ queryKey: ["dashboard"], queryFn: api.dashboard });
   const workouts = useQuery({ queryKey: ["workouts"], queryFn: () => api.workouts(40) });
-  const [all, setAll] = useState(false);
-  const [confirmId, setConfirmId] = useState<number | null>(null);
-  const del = useMutation({
-    mutationFn: api.deleteWorkout,
-    onSuccess: () => {
-      qc.invalidateQueries();
-      setConfirmId(null);
-      toast({ text: "Séance retirée" });
-    },
-  });
-  const list = (workouts.data ?? []).slice(0, all ? 40 : 5);
+  const [open, setOpen] = useState<Open>(null);
+  const close = () => setOpen(null);
+  const d = dash.data;
+
+  if (!d) return <div className="tiles"><div className="skeleton wide" /><div className="skeleton" /><div className="skeleton" /></div>;
+
+  const total = MUSCLES.reduce((s, x) => s + (d.volume_week[x.key] ?? 0), 0);
+  const hist = d.volume_history.map((w) => MUSCLES.reduce((s, x) => s + (w[x.key] ?? 0), 0));
+  const histMax = Math.max(1, ...hist);
+  const last = workouts.data?.[0];
 
   return (
     <>
-      <header className="page-head">
-        <div className="eyebrow">Cette semaine</div>
-        <h1 className="large-title">Entraînement</h1>
+      <header className="head">
+        <div>
+          <div className="eyebrow">Haut du corps</div>
+          <h1>Entraînement</h1>
+        </div>
       </header>
 
-      <div className="grid">
-        <section className="glass card">
-          <div className="card-title">Séries par muscle</div>
-          {dash.data ? <VolumeBars volume={dash.data.volume_week} /> : <div className="skeleton" />}
-        </section>
-
-        <section className="glass list">
-          {dash.data?.key_lifts.map((l) => {
-            const last = l.sessions[l.sessions.length - 1];
-            return (
-              <div className="list-row" key={l.exercise}>
-                <div className="grow">
-                  <div style={{ fontWeight: 600 }} className="ellipsis">{l.label}</div>
-                  <div className="sub">
-                    {last ? `${last.best_set.weight_kg ? `${fmtNum(last.best_set.weight_kg, last.best_set.weight_kg % 1 ? 1 : 0)} kg` : "PDC"} × ${last.best_set.reps}` : "—"}
-                  </div>
-                </div>
-                {liftChip(l)}
-              </div>
-            );
-          })}
-        </section>
-
-        <div className="span-2">
-          <div className="list-header">Séances</div>
-          <section className="glass list">
-            {workouts.data?.length === 0 && <div className="list-row sub">Importe Liftosaur dans Réglages.</div>}
-            {list.map((w) => (
-              <div className="list-row" key={w.id}>
-                <div className="grow">
-                  <div style={{ fontWeight: 600 }}>{fmtDay(w.date, { weekday: "short", day: "numeric", month: "short" })}</div>
-                  <div className="sub ellipsis">{w.source === "compensation" ? w.label : `${w.exercises.length} exercices`}</div>
-                </div>
-                {confirmId === w.id ? (
-                  <>
-                    <button className="btn small danger" onClick={() => del.mutate(w.id)} disabled={del.isPending}>Retirer</button>
-                    <button className="btn small ghost" onClick={() => setConfirmId(null)}>Garder</button>
-                  </>
-                ) : (
-                  <button className="btn small ghost" aria-label={`Retirer la séance du ${fmtDay(w.date)}`} onClick={() => setConfirmId(w.id)}>···</button>
-                )}
-              </div>
+      <div className="tiles">
+        <Tile label="Volume de la semaine" dark className="wide" onOpen={() => setOpen("volume")}>
+          <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 16 }}>
+            <div className="num xl">{fmtNum(total, total % 1 ? 1 : 0)}<small>séries</small></div>
+            <div className="mini-bars" style={{ width: 120 }} aria-hidden>
+              {hist.map((v, i) => (
+                <span key={i} className={i === hist.length - 1 ? "on" : ""} style={{ height: `${(v / histMax) * 100}%` }} />
+              ))}
+            </div>
+          </div>
+          <span className="spacer" />
+          <div className="stackbar" aria-hidden>
+            {MUSCLES.map((x) => (d.volume_week[x.key] ?? 0) > 0 && (
+              <span key={x.key} style={{ flex: d.volume_week[x.key], background: x.color }} />
             ))}
-          </section>
-          {(workouts.data?.length ?? 0) > 5 && (
-            <button className="btn ghost small" style={{ margin: "8px 10px" }} onClick={() => setAll(!all)}>
-              {all ? "Moins" : "Tout voir"}
-            </button>
-          )}
-        </div>
+            {total === 0 && <span style={{ flex: 1, background: "var(--hero-2)" }} />}
+          </div>
+          <div className="legend">
+            {MUSCLES.map((x) => (
+              <span key={x.key}><i style={{ background: x.color }} />{x.label} {fmtNum(d.volume_week[x.key], d.volume_week[x.key] % 1 ? 1 : 0)}</span>
+            ))}
+          </div>
+        </Tile>
+
+        {d.key_lifts.map((l) => {
+          const s = l.sessions[l.sessions.length - 1];
+          return (
+            <Tile key={l.exercise} label={l.label} onOpen={() => setOpen(l)}>
+              <div className="num s">
+                {s ? (s.best_set.weight_kg ? fmtNum(s.best_set.weight_kg, s.best_set.weight_kg % 1 ? 1 : 0) : "PDC") : "—"}
+                {s?.best_set.weight_kg ? <small>kg</small> : null}
+              </div>
+              <div className="muted">{s ? `× ${s.best_set.reps} reps` : "pas encore"}</div>
+              <span className="spacer" />
+              {l.sessions.length > 1 ? <Spark data={l.sessions} k="e1rm" height={36} /> : <div style={{ height: 36 }} />}
+              {trendLabel(l)}
+            </Tile>
+          );
+        })}
+
+        <Tile label="Séances" className="wide compact" onOpen={() => setOpen("sessions")}>
+          <div className="num s">{workouts.data?.length ?? "—"}<small>au total</small></div>
+          <div className="muted ellipsis">
+            {last ? `Dernière : ${fmtDay(last.date, { weekday: "long", day: "numeric" })}${last.source === "compensation" ? " · express" : ""}` : "Importe Liftosaur dans Réglages."}
+          </div>
+        </Tile>
       </div>
+
+      {open === "volume" && <VolumeDetail d={d} onClose={close} />}
+      {open === "sessions" && <SessionsDetail onClose={close} />}
+      {open && typeof open === "object" && <LiftDetail l={open} onClose={close} />}
     </>
   );
 }

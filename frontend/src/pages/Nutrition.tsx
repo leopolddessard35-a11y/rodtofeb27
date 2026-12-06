@@ -1,10 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { Bar, BarChart, ReferenceLine, Tooltip, XAxis, YAxis } from "recharts";
 import { api } from "../api";
-import { Ring } from "../components/Ring";
+import { Dial } from "../components/Dial";
 import { Sheet } from "../components/Sheet";
+import { Tile } from "../components/Tile";
 import { useToast } from "../components/Toast";
-import { fmtNum, isoToday } from "../format";
+import { ChartBox, tooltipStyle } from "../details/charts";
+import { fmtDay, fmtNum, isoToday } from "../format";
+
+const axis = { tickLine: false, axisLine: false, tick: { fontSize: 11 } } as const;
 
 function AddDay({ onClose }: { onClose: () => void }) {
   const qc = useQueryClient();
@@ -26,61 +31,148 @@ function AddDay({ onClose }: { onClose: () => void }) {
           save.mutate({ date: f.date, kcal: Number(f.kcal), protein_g: f.protein ? Number(f.protein) : null });
         }}
       >
-        <div className="glass list">
-          <div className="list-row field">
+        <div className="section">
+          <div className="field">
             <label htmlFor="n-date">Jour</label>
             <input id="n-date" type="date" value={f.date} max={isoToday()} onChange={(e) => setF({ ...f, date: e.target.value })} style={{ width: 160 }} />
           </div>
-          <div className="list-row field">
+          <div className="field">
             <label htmlFor="n-kcal">Calories</label>
             <input id="n-kcal" inputMode="numeric" placeholder="2800" value={f.kcal} onChange={(e) => setF({ ...f, kcal: e.target.value.replace(/\D/g, "") })} />
           </div>
-          <div className="list-row field">
+          <div className="field">
             <label htmlFor="n-prot">Protéines (g)</label>
             <input id="n-prot" inputMode="numeric" placeholder="130" value={f.protein} onChange={(e) => setF({ ...f, protein: e.target.value.replace(/\D/g, "") })} />
           </div>
         </div>
-        <button className="btn primary" type="submit" style={{ width: "100%", marginTop: 16 }} disabled={!f.kcal || save.isPending}>
-          Enregistrer
-        </button>
+        <p className="prose muted" style={{ margin: "0 6px 14px" }}>Utile si le raccourci Yazio n'a pas tourné. Une journée déjà présente est remplacée.</p>
+        <button className="btn primary block" type="submit" disabled={!f.kcal || save.isPending}>Enregistrer</button>
       </form>
     </Sheet>
   );
 }
 
+function History({ kind, onClose }: { kind: "kcal" | "protein"; onClose: () => void }) {
+  const dash = useQuery({ queryKey: ["dashboard"], queryFn: api.dashboard });
+  const days = useQuery({ queryKey: ["nutrition", 28], queryFn: () => api.nutrition(28) });
+  const n = dash.data?.nutrition;
+  const data = [...(days.data?.days ?? [])].reverse();
+  const isK = kind === "kcal";
+  const target = isK ? n?.kcal_target : n?.protein_target_g;
+  return (
+    <Sheet title={isK ? "Calories" : "Protéines"} onClose={onClose}>
+      <div className="section">
+        <div className="num">{fmtNum(isK ? n?.avg_kcal_7d : n?.avg_protein_7d)}<small>{isK ? "kcal" : "g"} / jour (7 j)</small></div>
+        <div className="muted" style={{ marginTop: 6 }}>Objectif {fmtNum(target)} {isK ? "kcal" : "g"}</div>
+      </div>
+      <div className="section">
+        <h3>4 dernières semaines</h3>
+        <ChartBox height={190}>
+          <BarChart data={data}>
+            <XAxis dataKey="date" tickFormatter={(v) => fmtDay(v, { day: "numeric" })} minTickGap={12} {...axis} />
+            <YAxis width={40} {...axis} />
+            {target && <ReferenceLine y={target} stroke="var(--ink-2)" strokeDasharray="4 4" />}
+            <Tooltip {...tooltipStyle} labelFormatter={(v) => fmtDay(String(v), { weekday: "short", day: "numeric", month: "short" })}
+              formatter={(v: number) => [`${fmtNum(v)} ${isK ? "kcal" : "g"}`, isK ? "Calories" : "Protéines"]} />
+            <Bar dataKey={isK ? "kcal" : "protein_g"} fill={isK ? "var(--accent)" : "var(--hero)"} radius={[6, 6, 6, 6]} maxBarSize={14} isAnimationActive={false} />
+          </BarChart>
+        </ChartBox>
+      </div>
+      <div className="section">
+        <h3>{isK ? "Pourquoi la moyenne" : "Le repère"}</h3>
+        <p className="prose">
+          {isK
+            ? "Un jour à 2 200 puis un jour à 3 300, c'est pareil que deux jours à 2 750 pour ton poids. L'app regarde la moyenne sur 7 jours, pas chaque journée."
+            : "Environ 1,8 g par kg de poids suffit pour construire du muscle. Pas besoin de plus : le reste en glucides, c'est plus facile pour prendre."}
+        </p>
+      </div>
+      <div className="section rows">
+        {[...data].reverse().slice(0, 10).map((x) => (
+          <div key={x.date}>
+            <span className="grow">{fmtDay(x.date, { weekday: "short", day: "numeric", month: "short" })}</span>
+            <span className="v">{fmtNum(isK ? x.kcal : x.protein_g)} {isK ? "kcal" : "g"}</span>
+          </div>
+        ))}
+        {data.length === 0 && <div className="muted">Aucune journée. Le raccourci Yazio les ajoutera chaque soir.</div>}
+      </div>
+    </Sheet>
+  );
+}
+
+function LoggedDetail({ onClose }: { onClose: () => void }) {
+  return (
+    <Sheet title="Suivi Yazio" onClose={onClose}>
+      <div className="section">
+        <h3>Pourquoi c'est utile</h3>
+        <p className="prose">L'app a besoin d'au moins 4 jours sur 7 pour juger tes calories. En dessous, elle préfère ne rien conseiller plutôt que se tromper.</p>
+        <p className="prose muted">Pas besoin d'être parfait : une estimation rapide vaut mieux qu'un jour vide.</p>
+      </div>
+      <div className="section">
+        <h3>Automatique</h3>
+        <p className="prose">Le raccourci iPhone envoie Yazio → Santé → l'app chaque soir. Réglages › Yazio pour le mettre en place.</p>
+      </div>
+    </Sheet>
+  );
+}
+
+type Open = null | "add" | "kcal" | "protein" | "logged";
+
 export function Nutrition() {
   const dash = useQuery({ queryKey: ["dashboard"], queryFn: api.dashboard });
-  const [adding, setAdding] = useState(false);
-  const n = dash.data?.nutrition;
+  const days = useQuery({ queryKey: ["nutrition", 7], queryFn: () => api.nutrition(7) });
+  const [open, setOpen] = useState<Open>(null);
+  const close = () => setOpen(null);
+  const d = dash.data;
+  if (!d) return <div className="tiles"><div className="skeleton wide" /><div className="skeleton" /><div className="skeleton" /></div>;
+  const n = d.nutrition;
+  const ratio = n.avg_kcal_7d && n.kcal_target ? n.avg_kcal_7d / n.kcal_target : 0;
+  const pRatio = n.avg_protein_7d && n.protein_target_g ? Math.min(1, n.avg_protein_7d / n.protein_target_g) : 0;
+  const logged = new Set((days.data?.days ?? []).filter((x) => x.kcal).map((x) => x.date));
+  const week = Array.from({ length: 7 }, (_, i) => {
+    const t = new Date(`${d.today}T12:00:00`);
+    t.setDate(t.getDate() - 6 + i);
+    return t.toISOString().slice(0, 10);
+  });
 
   return (
-    <div className="narrow">
-      <header className="page-head">
-        <div className="eyebrow">Moyenne 7 jours</div>
-        <h1 className="large-title">Nutrition</h1>
+    <>
+      <header className="head">
+        <div>
+          <div className="eyebrow">Moyenne 7 jours</div>
+          <h1>Nutrition</h1>
+        </div>
+        <button className="round accent" aria-label="Ajouter une journée" onClick={() => setOpen("add")}>+</button>
       </header>
-      <div className="grid one">
-        <section className="glass card span-2">
-          <div className="row" style={{ justifyContent: "space-around", gap: 16 }}>
-            {[
-              { label: "kcal", value: n?.avg_kcal_7d, target: n?.kcal_target, color: "var(--green)" },
-              { label: "g protéines", value: n?.avg_protein_7d, target: n?.protein_target_g, color: "var(--purple)" },
-            ].map((m) => (
-              <div key={m.label} className="stack" style={{ alignItems: "center", gap: 10 }}>
-                <Ring value={m.value ?? 0} max={m.target ?? 1} size={128} stroke={12} color={m.color}>
-                  <div>
-                    <div className="big" style={{ fontSize: 26 }}>{fmtNum(m.value)}</div>
-                    <div className="sub" style={{ fontSize: 12 }}>{m.label}</div>
-                  </div>
-                </Ring>
-                <div className="sub">objectif {fmtNum(m.target)}</div>
-              </div>
-            ))}
-          </div>
-        </section>
-        <button className="glass cta span-2" onClick={() => setAdding(true)}>Ajouter une journée</button>
+
+      <div className="tiles">
+        <Tile label="Calories" dark className="wide" onOpen={() => setOpen("kcal")}>
+          <Dial value={Math.min(1, ratio)} size={220} onDark>
+            <div>
+              <div className="muted">kcal / jour</div>
+              <div className="num xl">{fmtNum(n.avg_kcal_7d)}</div>
+              <div className="muted">objectif {fmtNum(n.kcal_target)}</div>
+            </div>
+          </Dial>
+        </Tile>
+
+        <Tile label="Protéines" onOpen={() => setOpen("protein")}>
+          <div className="num s">{fmtNum(n.avg_protein_7d)}<small>g</small></div>
+          <div className="muted">sur {fmtNum(n.protein_target_g)} g</div>
+          <span className="spacer" />
+          <div className="meter"><span style={{ width: `${pRatio * 100}%`, background: "var(--hero)" }} /></div>
+        </Tile>
+
+        <Tile label="Journées notées" onOpen={() => setOpen("logged")}>
+          <div className="num s">{n.logged_days_7d}<small>/ 7</small></div>
+          <div className="muted">{n.logged_days_7d >= 4 ? "assez pour juger" : "encore un peu"}</div>
+          <span className="spacer" />
+          <div className="days7" aria-hidden>{week.map((w) => <span key={w} className={logged.has(w) ? "on" : ""} />)}</div>
+        </Tile>
       </div>
-      {adding && <AddDay onClose={() => setAdding(false)} />}
-    </div>
+
+      {open === "add" && <AddDay onClose={close} />}
+      {(open === "kcal" || open === "protein") && <History kind={open} onClose={close} />}
+      {open === "logged" && <LoggedDetail onClose={close} />}
+    </>
   );
 }
