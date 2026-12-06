@@ -1,0 +1,8 @@
+# Correct the automatic muscle mapping for a given exercise name (exact Liftosaur name).
+# Factors: 1.0 = main muscle, 0.5 = secondary. Groups: pecs, dos, epaules, bras, abdos.
+# Example:
+# "Face Pull":
+#   epaules: 1.0
+#   dos: 0.5
+"Shrug, Dumbbell":
+  dos: 1.0

@@ -1,0 +1,28 @@
+# Séances de compensation (nomade / sans matériel). Modifiable librement.
+# muscles: 1.0 = principal, 0.5 = secondaire. reps OU seconds (gainage).
+- id: express
+  name: Express
+  duration: 10 min
+  emoji: "⚡️"
+  exercises:
+    - {name: Pompes, sets: 3, reps: 15, muscles: {pecs: 1.0, epaules: 0.5, bras: 0.5}}
+    - {name: Gainage, sets: 2, seconds: 45, muscles: {abdos: 1.0}}
+- id: complete
+  name: Complète
+  duration: 25 min
+  emoji: "🔥"
+  exercises:
+    - {name: Pompes, sets: 3, reps: 15, muscles: {pecs: 1.0, epaules: 0.5, bras: 0.5}}
+    - {name: Pompes diamant, sets: 2, reps: 10, muscles: {bras: 1.0, pecs: 0.5}}
+    - {name: Pike push-ups, sets: 2, reps: 10, muscles: {epaules: 1.0, bras: 0.5}}
+    - {name: Relevés de jambes, sets: 3, reps: 15, muscles: {abdos: 1.0}}
+    - {name: Gainage, sets: 2, seconds: 45, muscles: {abdos: 1.0}}
+- id: elastique
+  name: Élastique
+  duration: 20 min
+  emoji: "🎒"
+  exercises:
+    - {name: Rowing élastique, sets: 3, reps: 15, muscles: {dos: 1.0, bras: 0.5}}
+    - {name: Face pull élastique, sets: 2, reps: 15, muscles: {epaules: 1.0, dos: 0.5}}
+    - {name: Curl élastique, sets: 2, reps: 15, muscles: {bras: 1.0}}
+    - {name: Pompes, sets: 2, reps: 15, muscles: {pecs: 1.0, epaules: 0.5, bras: 0.5}}

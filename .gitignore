@@ -1,7 +1,7 @@
-data/
+/data/
 node_modules/
 __pycache__/
 .venv/
 *.sqlite
 .superpowers/
-demo-data/
+/demo-data/
