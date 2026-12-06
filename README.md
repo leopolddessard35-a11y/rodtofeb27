@@ -52,6 +52,7 @@ Si macOS demande l'accès à « Téléchargements » ou « iCloud Drive » pour 
 | **Programme** | 3 séances haut du corps + renfo 20 min, prêtes à coller dans Liftosaur : [`liftosaur/programme-roadtofeb27.txt`](liftosaur/programme-roadtofeb27.txt) (ou Réglages › Programme › Copier). |
 | **Liftosaur** | Sur l'iPhone : Liftosaur → exporter en CSV ou sauvegarde JSON → **Enregistrer dans Fichiers → iCloud Drive → RoadToFeb27**. Le Mac l'importe dans les 5 min. (Un export enregistré dans Téléchargements du Mac marche aussi.) |
 | **Yazio** | Raccourci iOS automatique chaque soir : [`shortcuts/yazio_shortcut.md`](shortcuts/yazio_shortcut.md). |
+| **Widget + rappel pesée** | Widget d'écran d'accueil (Scriptable) et notification du matin si pas de pesée depuis 3 jours : [`widgets/README.md`](widgets/README.md). |
 
 ### Sur l'iPhone
 

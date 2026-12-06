@@ -146,6 +146,15 @@ tu peux exporter tout l'historique à chaque fois.
 
 ✅ Vérifie : lance le raccourci à la main. L'onglet **Nutrition** affiche la tuile **Aujourd'hui** (kcal, P, G, L).
 
+## Étape 11 — Widget et rappel pesée (facultatif, 8 min)
+
+- **Widget** sur l'écran d'accueil (jours restants, séance du jour, semaine, calories) avec l'app gratuite
+  **Scriptable** : dans l'app, Réglages › Guides › **Widget** › Copier le script, puis suivre les 5 étapes.
+- **Rappel pesée** : une notification à 7 h 30 seulement si aucune pesée depuis 3 jours.
+  Réglages › Guides › **Rappel pesée**.
+
+Détails : [`widgets/README.md`](../widgets/README.md).
+
 ---
 
 ## Au quotidien

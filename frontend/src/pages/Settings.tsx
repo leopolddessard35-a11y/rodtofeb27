@@ -6,6 +6,7 @@ import { Tile } from "../components/Tile";
 import { useToast } from "../components/Toast";
 import { fmtDay, fmtNum } from "../format";
 import { GoalsSheet } from "../details/GoalsSheet";
+import { copyText } from "../clipboard";
 import { GarminConnect, GuideSheet, ProgramSheet, type GuideId } from "../details/Guides";
 import { DAYS, DayChips } from "./Onboarding";
 import { ExportButton, SourcesDetail } from "../details/Motivation";
@@ -156,7 +157,7 @@ function YazioSheet({ onClose }: { onClose: () => void }) {
       <div className="section">
         <h3>Adresse du raccourci</h3>
         <p className="prose" style={{ wordBreak: "break-all", fontWeight: 600 }}>{url}</p>
-        <button className="btn small" style={{ marginTop: 12 }} onClick={() => navigator.clipboard?.writeText(url).then(() => toast({ text: "Adresse copiée" }))}>
+        <button className="btn small" style={{ marginTop: 12 }} onClick={() => toast({ text: copyText(url) ? "Adresse copiée" : "Copie impossible" })}>
           Copier
         </button>
       </div>
@@ -206,6 +207,8 @@ const GUIDES: { id: GuideId; label: string }[] = [
   { id: "liftosaur", label: "Envoyer ses séances Liftosaur" },
   { id: "yazio", label: "Raccourci Yazio + rappel du soir" },
   { id: "home", label: "Mettre l'app sur l'écran d'accueil" },
+  { id: "widget", label: "Widget sur l'écran d'accueil" },
+  { id: "weighin", label: "Rappel pesée du matin" },
 ];
 
 function GuidesSheet({ onClose }: { onClose: () => void }) {

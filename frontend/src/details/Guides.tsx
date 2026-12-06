@@ -3,8 +3,9 @@ import { useState } from "react";
 import { api } from "../api";
 import { Sheet } from "../components/Sheet";
 import { useToast } from "../components/Toast";
+import { copyText } from "../clipboard";
 
-export type GuideId = "goals" | "garmin" | "program" | "liftosaur" | "yazio" | "home";
+export type GuideId = "goals" | "garmin" | "program" | "liftosaur" | "yazio" | "home" | "widget" | "weighin";
 
 export const isStandalone = () =>
   window.matchMedia?.("(display-mode: standalone)").matches || (navigator as { standalone?: boolean }).standalone === true;
@@ -78,10 +79,7 @@ export function ProgramSheet({ onClose }: { onClose: () => void }) {
   const program = useQuery({ queryKey: ["program"], queryFn: api.program, staleTime: Infinity });
   const copy = () =>
     program.data &&
-    navigator.clipboard?.writeText(program.data.text).then(
-      () => toast({ text: "Programme copié ✓" }),
-      () => toast({ text: "Copie impossible : sélectionne le texte en bas" }),
-    );
+    toast({ text: copyText(program.data.text) ? "Programme copié ✓" : "Copie impossible : sélectionne le texte en bas" });
   return (
     <Sheet title="Programme Liftosaur" onClose={onClose}>
       <div className="section">
@@ -122,7 +120,24 @@ const TITLES: Record<GuideId, string> = {
   liftosaur: "Envoyer tes séances",
   yazio: "Calories Yazio",
   home: "Sur l'écran d'accueil",
+  widget: "Widget iPhone",
+  weighin: "Rappel pesée",
 };
+
+function CopyButton({ label, text, done }: { label: string; text: string | undefined; done: string }) {
+  const toast = useToast();
+  return (
+    <button className="btn primary block" style={{ marginTop: 14 }} disabled={!text}
+      onClick={() => text && toast({ text: copyText(text) ? done : "Copie impossible" })}>
+      {label}
+    </button>
+  );
+}
+
+function WidgetScriptCopy() {
+  const script = useQuery({ queryKey: ["widget-script"], queryFn: () => fetch("/api/widget/script").then((r) => r.text()), staleTime: Infinity });
+  return <CopyButton label="Copier le script du widget" done="Script copié ✓" text={script.data} />;
+}
 
 export function GuideSheet({ id, onClose, onGoals }: { id: GuideId; onClose: () => void; onGoals?: () => void }) {
   const toast = useToast();
@@ -182,7 +197,47 @@ export function GuideSheet({ id, onClose, onGoals }: { id: GuideId; onClose: () 
           <div className="section">
             <h3>Adresse à coller</h3>
             <p className="prose" style={{ wordBreak: "break-all", fontWeight: 600 }}>{url}</p>
-            <button className="btn small" style={{ marginTop: 12 }} onClick={() => navigator.clipboard?.writeText(url).then(() => toast({ text: "Adresse copiée" }))}>Copier</button>
+            <button className="btn small" style={{ marginTop: 12 }} onClick={() => toast({ text: copyText(url) ? "Adresse copiée" : "Copie impossible" })}>Copier</button>
+          </div>
+        </>
+      )}
+      {id === "widget" && (
+        <>
+          <div className="section">
+            <p className="prose">Jours restants, séance du jour, semaine et calories, directement sur l'écran d'accueil.</p>
+            <WidgetScriptCopy />
+          </div>
+          <div className="section">
+            <h3>Installer (5 min)</h3>
+            <Steps items={[
+              <>Installe l'app gratuite <strong>Scriptable</strong> (App Store). Les widgets Raccourcis ne savent pas afficher de chiffres.</>,
+              <>Copie le script ci-dessus (l'adresse de ton Mac est déjà dedans).</>,
+              <>Scriptable › <strong>+</strong> › colle › renomme-le « RoadToFeb27 » › ▶︎ pour tester.</>,
+              <>Écran d'accueil › appui long › <strong>+</strong> › <strong>Scriptable</strong> › petite ou moyenne taille.</>,
+              <>Appui long sur le widget › <strong>Modifier le widget</strong> › Script : <strong>RoadToFeb27</strong>.</>,
+            ]} />
+            <p className="prose muted" style={{ marginTop: 12 }}>Hors de la maison, il garde les dernières valeurs (« hors ligne »). iOS le rafraîchit toutes les 15 à 30 min environ.</p>
+          </div>
+        </>
+      )}
+      {id === "weighin" && (
+        <>
+          <div className="section">
+            <p className="prose">Une notification le matin, seulement si aucune pesée n'est arrivée depuis 3 jours. Sinon, silence.</p>
+          </div>
+          <div className="section">
+            <h3>Le raccourci (3 min)</h3>
+            <Steps items={[
+              <>Raccourcis › <strong>+</strong> › « Rappel pesée ». Action <strong>Obtenir le contenu de l'URL</strong> avec l'adresse ci-dessous.</>,
+              <><strong>Obtenir la valeur du dictionnaire</strong> : clé <code>message</code>.</>,
+              <><strong>Si</strong> Valeur du dictionnaire <strong>a une valeur</strong> › <strong>Afficher la notification</strong>.</>,
+              <>Automatisation › Heure de la journée › <strong>7:30</strong> › Exécuter immédiatement › « Rappel pesée ».</>,
+            ]} />
+          </div>
+          <div className="section">
+            <h3>Adresse à coller</h3>
+            <p className="prose" style={{ wordBreak: "break-all", fontWeight: 600 }}>{`${window.location.origin}/api/reminders/weighin`}</p>
+            <CopyButton label="Copier l'adresse" done="Adresse copiée" text={`${window.location.origin}/api/reminders/weighin`} />
           </div>
         </>
       )}
