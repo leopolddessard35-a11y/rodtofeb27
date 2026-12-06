@@ -1,3 +1,4 @@
+import { chartAnim } from "../motion";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Bar, BarChart, Line, LineChart, Tooltip, XAxis, YAxis } from "recharts";
@@ -40,7 +41,7 @@ export function VolumeDetail({ d, onClose }: { d: Dashboard; onClose: () => void
             <XAxis dataKey="week_start" tickFormatter={(v) => fmtDay(v)} {...axis} />
             <YAxis width={28} allowDecimals={false} {...axis} />
             <Tooltip {...tooltipStyle} labelFormatter={(v) => `Semaine du ${fmtDay(String(v))}`} formatter={(v: number) => [fmtNum(v, 1), "séries"]} />
-            <Bar dataKey={m} fill={muscle.color} radius={[8, 8, 8, 8]} maxBarSize={26} isAnimationActive={false} />
+            <Bar dataKey={m} fill={muscle.color} radius={[8, 8, 8, 8]} maxBarSize={26} {...chartAnim()} />
           </BarChart>
         </ChartBox>
       </div>
@@ -82,7 +83,7 @@ export function LiftDetail({ l, onClose }: { l: KeyLift; onClose: () => void }) 
               <XAxis dataKey="date" tickFormatter={(v) => fmtDay(v)} minTickGap={30} {...axis} />
               <YAxis width={36} domain={["dataMin - 2", "dataMax + 2"]} tickFormatter={(v) => fmtNum(v)} {...axis} />
               <Tooltip {...tooltipStyle} labelFormatter={(v) => fmtDay(String(v))} formatter={(v: number) => [`${fmtNum(v, 1)} kg`, "1RM estimé"]} />
-              <Line dataKey="e1rm" type="monotone" stroke="var(--accent)" strokeWidth={3} dot={{ r: 3, fill: "var(--accent)" }} isAnimationActive={false} />
+              <Line dataKey="e1rm" type="monotone" stroke="var(--accent)" strokeWidth={3} dot={{ r: 3, fill: "var(--accent)" }} {...chartAnim()} />
             </LineChart>
           </ChartBox>
           <p className="prose muted" style={{ marginTop: 6 }}>Record : {fmtNum(best, 1)} kg. Le 1RM estimé combine charge et répétitions, pour comparer des séances différentes.</p>

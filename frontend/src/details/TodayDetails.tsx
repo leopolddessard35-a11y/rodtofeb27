@@ -1,3 +1,4 @@
+import { chartAnim } from "../motion";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bar, BarChart, Cell, ComposedChart, Line, ReferenceLine, Scatter, Tooltip, XAxis, YAxis } from "recharts";
 import type { Dashboard } from "../api";
@@ -52,7 +53,7 @@ export function WeekDetail({ d, onClose }: P) {
             <YAxis width={28} allowDecimals={false} {...axis} />
             <ReferenceLine y={2} stroke="var(--ink-3)" strokeDasharray="4 4" />
             <Tooltip {...tooltipStyle} labelFormatter={(v) => `Semaine du ${fmtDay(String(v))}`} formatter={(v: number) => [v, "séances"]} />
-            <Bar dataKey="sessions" radius={[10, 10, 10, 10]} maxBarSize={28} isAnimationActive={false}>
+            <Bar dataKey="sessions" radius={[10, 10, 10, 10]} maxBarSize={28} {...chartAnim()}>
               {weeks.map((w) => <Cell key={w.start} fill={w.held ? "var(--accent)" : "var(--ink-3)"} />)}
             </Bar>
           </BarChart>
@@ -85,9 +86,9 @@ export function WeightDetail({ d, onClose }: P) {
             <Tooltip {...tooltipStyle} labelFormatter={(v) => fmtDay(String(v), { weekday: "short", day: "numeric", month: "short" })}
               formatter={(v: number, n) => [`${fmtNum(v, 1)} kg`, n === "trend" ? "Tendance" : "Pesée"]} />
             {w.palier && <ReferenceLine y={w.palier.level_kg} stroke="var(--good)" strokeDasharray="5 5" />}
-            <Scatter dataKey="weight" fill="var(--ink-3)" isAnimationActive={false}
+            <Scatter dataKey="weight" fill="var(--ink-3)" {...chartAnim()}
               shape={(p: { cx?: number; cy?: number }) => (p.cx == null || p.cy == null ? <g /> : <circle cx={p.cx} cy={p.cy} r={2.5} fill="var(--ink-3)" />)} />
-            <Line dataKey="trend" type="monotone" stroke="var(--accent)" strokeWidth={3} dot={false} isAnimationActive={false} />
+            <Line dataKey="trend" type="monotone" stroke="var(--accent)" strokeWidth={3} dot={false} {...chartAnim()} />
           </ComposedChart>
         </ChartBox>
       </div>
@@ -144,7 +145,7 @@ export function CaloriesDetail({ d, onClose }: P) {
             <YAxis width={40} {...axis} />
             {n.kcal_target && <ReferenceLine y={n.kcal_target} stroke="var(--ink-2)" strokeDasharray="4 4" />}
             <Tooltip {...tooltipStyle} labelFormatter={(v) => fmtDay(String(v), { weekday: "short", day: "numeric" })} formatter={(v: number) => [`${fmtNum(v)} kcal`, "Calories"]} />
-            <Bar dataKey="kcal" fill="var(--accent)" radius={[8, 8, 8, 8]} maxBarSize={18} isAnimationActive={false} />
+            <Bar dataKey="kcal" fill="var(--accent)" radius={[8, 8, 8, 8]} maxBarSize={18} {...chartAnim()} />
           </BarChart>
         </ChartBox>
       </div>
@@ -175,7 +176,7 @@ export function RecoveryDetail({ d, onClose }: P) {
             <YAxis width={28} domain={[0, 10]} {...axis} />
             <ReferenceLine y={8} stroke="var(--ink-3)" strokeDasharray="4 4" />
             <Tooltip {...tooltipStyle} formatter={(v: number) => [fmtSleep(v * 3600), "Sommeil"]} labelFormatter={(v) => fmtDay(String(v))} />
-            <Bar dataKey="sleep_h" fill="var(--hero)" radius={[8, 8, 8, 8]} maxBarSize={16} isAnimationActive={false} />
+            <Bar dataKey="sleep_h" fill="var(--hero)" radius={[8, 8, 8, 8]} maxBarSize={16} {...chartAnim()} />
           </BarChart>
         </ChartBox>
       </div>
@@ -186,7 +187,7 @@ export function RecoveryDetail({ d, onClose }: P) {
             <XAxis dataKey="date" tickFormatter={(v) => fmtDay(v, { day: "numeric" })} {...axis} />
             <YAxis width={36} {...axis} />
             <Tooltip {...tooltipStyle} formatter={(v: number) => [fmtNum(v), "Pas"]} labelFormatter={(v) => fmtDay(String(v))} />
-            <Bar dataKey="steps" fill="var(--accent)" radius={[8, 8, 8, 8]} maxBarSize={16} isAnimationActive={false} />
+            <Bar dataKey="steps" fill="var(--accent)" radius={[8, 8, 8, 8]} maxBarSize={16} {...chartAnim()} />
           </BarChart>
         </ChartBox>
         <p className="prose muted" style={{ marginTop: 6 }}>Beaucoup plus de pas que d'habitude = plus de calories brûlées : l'app en tient compte.</p>

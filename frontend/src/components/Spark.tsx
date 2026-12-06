@@ -1,3 +1,4 @@
+import { chartAnim } from "../motion";
 import { Area, AreaChart, ResponsiveContainer, YAxis } from "recharts";
 
 let uid = 0;
@@ -17,7 +18,7 @@ export function Spark({ data, k, height = 54, color = "var(--accent)" }: { data:
             </linearGradient>
           </defs>
           <YAxis hide domain={["dataMin - 0.2", "dataMax + 0.2"]} />
-          <Area type="monotone" dataKey={k} stroke={color} strokeWidth={2.5} fill={`url(#${id})`} isAnimationActive={false} />
+          <Area type="monotone" dataKey={k} stroke={color} strokeWidth={2.5} fill={`url(#${id})`} {...chartAnim()} />
         </AreaChart>
       </ResponsiveContainer>
     </div>

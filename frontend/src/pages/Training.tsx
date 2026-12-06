@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { api } from "../api";
 import type { KeyLift } from "../api";
+import { CountUp } from "../components/CountUp";
 import { Spark } from "../components/Spark";
 import { Tile } from "../components/Tile";
 import { LiftDetail, SessionsDetail, VolumeDetail } from "../details/TrainingDetails";
@@ -42,10 +43,10 @@ export function Training() {
       <div className="tiles">
         <Tile label="Volume de la semaine" dark className="wide" onOpen={() => setOpen("volume")}>
           <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 16 }}>
-            <div className="num xl">{fmtNum(total, total % 1 ? 1 : 0)}<small>séries</small></div>
+            <div className="num xl"><CountUp value={total} format={(v) => fmtNum(v, total % 1 ? 1 : 0)} /><small>séries</small></div>
             <div className="mini-bars" style={{ width: 120 }} aria-hidden>
               {hist.map((v, i) => (
-                <span key={i} className={i === hist.length - 1 ? "on" : ""} style={{ height: `${(v / histMax) * 100}%` }} />
+                <span key={i} className={i === hist.length - 1 ? "on" : ""} style={{ height: `${(v / histMax) * 100}%`, ["--d" as string]: `${i * 50}ms` }} />
               ))}
             </div>
           </div>

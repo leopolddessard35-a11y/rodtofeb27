@@ -201,7 +201,12 @@ button.tile:active { transform: scale(0.97); }
 }
 .tabbar a { flex: 1; height: 50px; display: grid; place-items: center; border-radius: 99px; color: var(--ink-2); text-decoration: none; transition: background 0.25s var(--ease), color 0.25s; }
 .tabbar a svg { width: 24px; height: 24px; }
-.tabbar a.active { background: var(--hero); color: var(--hero-ink); }
+.tabbar a { position: relative; z-index: 1; }
+.tabbar a.active { color: var(--hero-ink); }
+.tab-ind {
+  position: absolute; top: 6px; left: 6px; height: 50px; width: calc((100% - 12px - 12px) / 4);
+  border-radius: 99px; background: var(--hero); transition: transform 0.45s var(--ease);
+}
 
 .toast {
   position: fixed; left: 50%; --tx: -50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 92px);
@@ -217,6 +222,65 @@ button.tile:active { transform: scale(0.97); }
 @keyframes rise { from { transform: translate(var(--tx, 0), 40px); opacity: 0; } to { opacity: 1; } }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes pulse { 50% { opacity: 0.35; } }
+/* ---- Motion: short, one-shot, transform/opacity only ---- */
+@keyframes up { from { opacity: 0; transform: translateY(14px) scale(0.985); } }
+@keyframes grow-x { from { transform: scaleX(0); } }
+@keyframes grow-y { from { transform: scaleY(0); } }
+@keyframes pop { from { opacity: 0; transform: scale(0.6); } }
+@keyframes knob { from { transform: translateX(0); background: var(--ink-3); } }
+@keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(240, 102, 42, 0.45); } 100% { box-shadow: 0 0 0 14px rgba(240, 102, 42, 0); } }
+@keyframes breathe { 50% { box-shadow: 0 0 0 7px var(--accent-soft); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* tiles arrive one after another ('backwards' so :active/hover transforms still work afterwards) */
+.tiles > *, .head { animation: up 0.5s var(--ease) backwards; }
+.tiles > :nth-child(2) { animation-delay: 40ms; }
+.tiles > :nth-child(3) { animation-delay: 80ms; }
+.tiles > :nth-child(4) { animation-delay: 120ms; }
+.tiles > :nth-child(5) { animation-delay: 160ms; }
+.tiles > :nth-child(6) { animation-delay: 200ms; }
+.tiles > :nth-child(n + 7) { animation-delay: 240ms; }
+
+/* gauges fill in */
+.meter > span { transform-origin: left; animation: grow-x 0.9s var(--ease) 0.3s backwards; }
+.stackbar > span { transform-origin: left; animation: grow-x 0.8s var(--ease) backwards; }
+.stackbar > :nth-child(1) { animation-delay: 0.2s; }
+.stackbar > :nth-child(2) { animation-delay: 0.27s; }
+.stackbar > :nth-child(3) { animation-delay: 0.34s; }
+.stackbar > :nth-child(4) { animation-delay: 0.41s; }
+.stackbar > :nth-child(5) { animation-delay: 0.48s; }
+.mini-bars span { transform-origin: bottom; animation: grow-y 0.6s var(--ease) backwards; }
+.mini-bars span:nth-child(n) { animation-delay: calc(0.2s + var(--d, 0s)); }
+.days7 span { animation: pop 0.45s var(--ease) backwards; }
+.days7 span:nth-child(2) { animation-delay: 0.05s; } .days7 span:nth-child(3) { animation-delay: 0.1s; }
+.days7 span:nth-child(4) { animation-delay: 0.15s; } .days7 span:nth-child(5) { animation-delay: 0.2s; }
+.days7 span:nth-child(6) { animation-delay: 0.25s; } .days7 span:nth-child(7) { animation-delay: 0.3s; }
+.toggle.on::after { animation: knob 0.55s var(--ease) 0.35s backwards; }
+.toggle.on + .toggle.on::after { animation-delay: 0.5s; }
+
+/* attention cues: the express button pings once, an actionable tip breathes */
+.pill .dot { animation: ping 1.4s ease-out 0.7s 2; }
+.badge-dot { animation: breathe 2.4s ease-in-out infinite; }
+.spin { animation: spin 0.9s linear infinite; }
+
+/* sheet content follows the sheet up */
+.sheet .section, .sheet .preset, .sheet .segmented, .sheet > form, .sheet > .btn { animation: up 0.45s var(--ease) backwards; }
+.sheet > :nth-child(3) { animation-delay: 60ms; }
+.sheet > :nth-child(4) { animation-delay: 110ms; }
+.sheet > :nth-child(5) { animation-delay: 160ms; }
+.sheet > :nth-child(n + 6) { animation-delay: 200ms; }
+
+/* pointer devices (Mac, iPad with trackpad): tiles lift, arrows lean */
+@media (hover: hover) and (pointer: fine) {
+  button.tile, .pill, .preset { transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease); }
+  button.tile:hover, .preset:hover { transform: translateY(-3px); box-shadow: var(--shadow), 0 16px 36px rgba(60, 45, 30, 0.12); }
+  .tile .go { transition: transform 0.3s var(--ease); }
+  button.tile:hover .go { transform: translate(2px, -2px); }
+  .pill:hover .chev { transform: translateX(4px); }
+  .tabbar a:not(.active):hover { color: var(--ink); }
+}
+.pill .chev { transition: transform 0.3s var(--ease); }
+
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
 
 /* helpers */
@@ -234,3 +298,26 @@ button.tile:active { transform: scale(0.97); }
 code { font-size: 13px; background: var(--tile-2); padding: 2px 6px; border-radius: 6px; }
 .tile.compact { min-height: 0; }
 .tile .chip { align-self: flex-start; }
+
+/* ---- Larger screens (iPad, Mac) ---- */
+@media (min-width: 744px) {
+  .app { padding-left: 24px; padding-right: 24px; }
+  .head h1 { font-size: 38px; }
+  .head .eyebrow, .tile .label, .muted { font-size: 14px; }
+  .num { font-size: 46px; }
+  .num.s { font-size: 34px; }
+  .num.xl { font-size: 64px; }
+  .tile { min-height: 170px; padding: 18px 18px 16px; }
+  .tiles { gap: 14px; }
+}
+/* In the 4-column layout the express button sits beside the dial: make it a proper action tile */
+@media (min-width: 880px) {
+  .pill.wide {
+    position: relative; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 14px;
+    border-radius: var(--radius); padding: 22px;
+  }
+  .pill.wide .dot { width: 64px; height: 64px; font-size: 26px; position: absolute; top: 22px; left: 22px; }
+  .pill.wide .t { font-size: 30px; letter-spacing: -0.03em; }
+  .pill.wide .s { font-size: 14px; margin-top: 4px; }
+  .pill.wide .chev { position: absolute; top: 24px; right: 22px; width: 40px; height: 40px; border-radius: 99px; display: grid; place-items: center; background: var(--hero-2); }
+}

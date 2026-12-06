@@ -1,7 +1,9 @@
+import { chartAnim } from "../motion";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Bar, BarChart, ReferenceLine, Tooltip, XAxis, YAxis } from "recharts";
 import { api } from "../api";
+import { CountUp } from "../components/CountUp";
 import { Dial } from "../components/Dial";
 import { Sheet } from "../components/Sheet";
 import { Tile } from "../components/Tile";
@@ -74,7 +76,7 @@ function History({ kind, onClose }: { kind: "kcal" | "protein"; onClose: () => v
             {target && <ReferenceLine y={target} stroke="var(--ink-2)" strokeDasharray="4 4" />}
             <Tooltip {...tooltipStyle} labelFormatter={(v) => fmtDay(String(v), { weekday: "short", day: "numeric", month: "short" })}
               formatter={(v: number) => [`${fmtNum(v)} ${isK ? "kcal" : "g"}`, isK ? "Calories" : "Protéines"]} />
-            <Bar dataKey={isK ? "kcal" : "protein_g"} fill={isK ? "var(--accent)" : "var(--hero)"} radius={[6, 6, 6, 6]} maxBarSize={14} isAnimationActive={false} />
+            <Bar dataKey={isK ? "kcal" : "protein_g"} fill={isK ? "var(--accent)" : "var(--hero)"} radius={[6, 6, 6, 6]} maxBarSize={14} {...chartAnim()} />
           </BarChart>
         </ChartBox>
       </div>
@@ -149,14 +151,14 @@ export function Nutrition() {
           <Dial value={Math.min(1, ratio)} size={220} onDark>
             <div>
               <div className="muted">kcal / jour</div>
-              <div className="num xl">{fmtNum(n.avg_kcal_7d)}</div>
+              <div className="num xl"><CountUp value={n.avg_kcal_7d} format={(v) => fmtNum(v)} /></div>
               <div className="muted">objectif {fmtNum(n.kcal_target)}</div>
             </div>
           </Dial>
         </Tile>
 
         <Tile label="Protéines" onOpen={() => setOpen("protein")}>
-          <div className="num s">{fmtNum(n.avg_protein_7d)}<small>g</small></div>
+          <div className="num s"><CountUp value={n.avg_protein_7d} format={(v) => fmtNum(v)} /><small>g</small></div>
           <div className="muted">sur {fmtNum(n.protein_target_g)} g</div>
           <span className="spacer" />
           <div className="meter"><span style={{ width: `${pRatio * 100}%`, background: "var(--hero)" }} /></div>

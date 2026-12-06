@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { api } from "../api";
 import { CompensationSheet } from "../components/CompensationSheet";
+import { CountUp } from "../components/CountUp";
 import { Dial } from "../components/Dial";
 import { Spark } from "../components/Spark";
 import { Tile } from "../components/Tile";
@@ -56,7 +57,7 @@ export function Today() {
           <h1>Bonjour</h1>
         </div>
         <button className="round" onClick={() => sync.mutate()} aria-label="Synchroniser Garmin" disabled={sync.isPending}>
-          <span style={{ display: "inline-block", transition: "transform .6s", transform: sync.isPending ? "rotate(360deg)" : "none" }}>↻</span>
+          <span className={sync.isPending ? "spin" : ""} style={{ display: "inline-block" }}>↻</span>
         </button>
       </header>
 
@@ -65,7 +66,7 @@ export function Today() {
           <Dial value={elapsed} size={230} onDark>
             <div>
               <div className="muted">jours restants</div>
-              <div className="num xl">{d.days_left}</div>
+              <div className="num xl"><CountUp value={d.days_left} format={(v) => fmtNum(v)} /></div>
               <div className="muted">{Math.ceil(d.days_left / 7)} semaines</div>
             </div>
           </Dial>
@@ -91,14 +92,14 @@ export function Today() {
         </Tile>
 
         <Tile label="Poids" onOpen={() => setOpen("weight")}>
-          <div className="num s">{fmtNum(d.weight.trend, 1)}<small>kg</small></div>
+          <div className="num s"><CountUp value={d.weight.trend} format={(v) => fmtNum(v, 1)} /><small>kg</small></div>
           <div className="muted">{fmtSigned(d.weight.slope_kg_per_week)} / sem</div>
           <span className="spacer" />
           <Spark data={d.weight.points.slice(-28)} k="trend" height={44} />
         </Tile>
 
         <Tile label="Calories" onOpen={() => setOpen("calories")} badge={action ? <span className="badge-dot" aria-label="Action conseillée" /> : undefined}>
-          <div className="num s">{fmtNum(n.avg_kcal_7d)}</div>
+          <div className="num s"><CountUp value={n.avg_kcal_7d} format={(v) => fmtNum(v)} /></div>
           <div className="muted">{action ? `${d.recommendation.delta_kcal > 0 ? "+" : "−"}${Math.abs(d.recommendation.delta_kcal)} conseillé` : "moy. 7 jours"}</div>
           <span className="spacer" />
           <div className="meter"><span style={{ width: `${kcalPct}%` }} /></div>
