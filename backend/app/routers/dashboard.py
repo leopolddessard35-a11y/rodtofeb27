@@ -7,6 +7,7 @@ from sqlmodel import Session, select
 from ..config import get_settings, now_local, today
 from ..db import get_session, kv_get
 from ..models import DailyMetric, Workout
+from ..services.achievements import fresh_record, milestones, records, sources_status, weekly_review
 from ..services.backup import last_backup
 from ..services.calorie_engine import current_palier, slope_kg_per_week, trend_series
 from ..services.consistency import message_of_day, weeks_summary
@@ -58,7 +59,16 @@ def dashboard(session: Session = Depends(get_session)) -> dict:
         "fat_g": eaten.fat_g if eaten else None,
         "gap": (target - eaten.kcal) if eaten and eaten.kcal and target else None,
     }
+    recs = records(lifts)
+    trend_vals = [trend[d] for d in sorted(trend) if d >= start]
+    start_kg = settings["start_weight_kg"] or (trend_vals[0] if trend_vals else None)
+    now_kg = points[-1]["trend"] if points else None
     return {
+        "sources": sources_status(session, t),
+        "new_record": fresh_record(recs, t),
+        "records": recs[:10],
+        "weekly_review": weekly_review(session, t, trend, lifts, target),
+        "milestones": milestones(session, t, start, weeks, start_kg, now_kg, len(recs)),
         "today": t.isoformat(),
         "goal_date": cfg.goal_date.isoformat(),
         "days_left": (cfg.goal_date - t).days,

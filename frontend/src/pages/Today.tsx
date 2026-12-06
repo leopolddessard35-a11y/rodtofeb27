@@ -5,6 +5,7 @@ import { CompensationSheet } from "../components/CompensationSheet";
 import { RescueSheet } from "../components/RescueSheet";
 import { SetupChecklist } from "../components/SetupChecklist";
 import { GoalsSheet } from "../details/GoalsSheet";
+import { MilestonesDetail, MilestonesTile, RecordCard, ReviewDetail, ReviewTile, SourcesAlert, SourcesDetail } from "../details/Motivation";
 import { CountUp } from "../components/CountUp";
 import { Dial } from "../components/Dial";
 import { Spark } from "../components/Spark";
@@ -13,7 +14,7 @@ import { useToast } from "../components/Toast";
 import { CaloriesDetail, CountdownDetail, NextSessionDetail, RecoveryDetail, WeekDetail, WeightDetail } from "../details/TodayDetails";
 import { fmtLongToday, fmtNum, fmtSigned, fmtSleep } from "../format";
 
-type Open = null | "countdown" | "week" | "weight" | "calories" | "recovery" | "express" | "rescue" | "next" | "goals";
+type Open = null | "countdown" | "week" | "weight" | "calories" | "recovery" | "express" | "rescue" | "next" | "goals" | "sources" | "review" | "milestones";
 const ACTIONABLE = ["increase", "decrease", "consolidate"];
 
 export function Today() {
@@ -85,6 +86,9 @@ export function Today() {
 
       <div className="tiles">
         <SetupChecklist d={d} onGoals={() => setOpen("goals")} />
+        <SourcesAlert d={d} onOpen={() => setOpen("sources")} />
+        {d.new_record && <RecordCard r={d.new_record} />}
+        <ReviewTile d={d} onOpen={() => setOpen("review")} />
         <Tile label="Road to Feb 27" dark className="wide tall" onOpen={() => setOpen("countdown")}>
           <Dial value={elapsed} size={230} onDark>
             <div>
@@ -167,6 +171,8 @@ export function Today() {
           <span className="spacer" />
           <div className="muted">⚡ {fmtNum(m?.body_battery_high)} · {fmtNum(m?.steps)} pas</div>
         </Tile>
+
+        <MilestonesTile d={d} onOpen={() => setOpen("milestones")} />
       </div>
 
       {open === "countdown" && <CountdownDetail d={d} onClose={close} />}
@@ -178,6 +184,9 @@ export function Today() {
       {open === "rescue" && <RescueSheet onClose={close} onExpress={() => setOpen("express")} />}
       {open === "next" && <NextSessionDetail d={d} onClose={close} />}
       {open === "goals" && <GoalsSheet onClose={close} />}
+      {open === "sources" && <SourcesDetail d={d} onClose={close} />}
+      {open === "review" && d.weekly_review && <ReviewDetail d={d} onClose={close} />}
+      {open === "milestones" && <MilestonesDetail d={d} onClose={close} />}
     </>
   );
 }

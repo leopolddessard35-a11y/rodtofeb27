@@ -8,7 +8,8 @@ Chaque écran est une grille de tuiles. Touche une tuile pour ouvrir le détail 
 - **Aujourd'hui** : compte à rebours (cadran), « Bien démarrer » (tutoriels de connexion), la séance du jour
   ou le soir léger (mer./jeu. : renfo 20 min), **Jour sans** (minimum ou repos validé), prochaine séance avec
   la cible de chaque exercice, semaine (2 séances = tenue, jours actifs), poids, calories du jour
-  (+ « Ravitaillement » le soir), récup.
+  (+ « Ravitaillement » le soir), récup, alerte si une source se tait, record du moment 🏆,
+  bilan du dimanche, étapes jusqu'au 1er février.
 - **Entraînement** : volume par muscle, les 4 exercices clés (1RM estimé + prochaine cible), programme Liftosaur à copier, séances.
 - **Nutrition** : calories, protéines, glucides et lipides du jour et sur 7 jours, jours notés, ajout manuel.
 - **Réglages** : Liftosaur (CSV ou JSON), Garmin (connexion dans l'app), objectifs, ma semaine, programme, Yazio,
@@ -75,6 +76,8 @@ réglable dans **Réglages → Apparence**.
 
 Tout est local, dans `data/` (base SQLite + jetons Garmin ; jamais ton mot de passe).
 Chaque saisie est écrite tout de suite ; les mises à jour automatiques ne touchent jamais à `data/`.
+
+**Exporter** : Réglages › Sauvegarde › *Exporter mes données* (zip de CSV pour Numbers/Excel).
 
 **Sauvegarde automatique** : une copie par jour dans *iCloud Drive › RoadToFeb27 › Sauvegardes*
 (ou `data/backups` sans iCloud), 14 jours gardés.

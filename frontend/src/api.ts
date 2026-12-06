@@ -55,7 +55,39 @@ export interface GarminStatus {
   error: string | null;
 }
 
+export interface Source {
+  id: "garmin" | "liftosaur" | "yazio" | "backup";
+  label: string;
+  state: "ok" | "late" | "never";
+  last: string | null;
+  days: number | null;
+  hint: string;
+}
+
+export interface LiftRecord { exercise: string; label: string; date: string; text: string; e1rm: number }
+
+export interface Milestone { id: string; emoji: string; label: string; done: boolean; progress: number }
+
+export interface WeeklyReview {
+  start: string;
+  end: string;
+  sessions: number;
+  held: boolean;
+  avg_kcal: number | null;
+  kcal_target: number | null;
+  logged_days: number;
+  weight_change: number | null;
+  records: LiftRecord[];
+  highlight: string;
+  next_goal: string;
+}
+
 export interface Dashboard {
+  sources: Source[];
+  new_record: LiftRecord | null;
+  records: LiftRecord[];
+  weekly_review: WeeklyReview | null;
+  milestones: Milestone[];
   today: string;
   goal_date: string;
   days_left: number;
@@ -195,6 +227,7 @@ export const api = {
     request<{ state: "ok" | "needs_mfa" }>("/api/garmin/login", json("POST", body)),
   garminMfa: (code: string) => request<{ state: "ok" }>("/api/garmin/mfa", json("POST", { code })),
   rescue: (kind: "mini" | "rest") => request<WorkoutSummary>("/api/rescue", json("POST", { kind })),
+  exportUrl: "/api/export",
   program: () => request<{ text: string; days: ProgramDay[] }>("/api/program"),
   importLiftosaur: (file: File) => {
     const fd = new FormData();

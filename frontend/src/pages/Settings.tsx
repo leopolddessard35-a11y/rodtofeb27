@@ -8,6 +8,7 @@ import { fmtDay, fmtNum } from "../format";
 import { GoalsSheet } from "../details/GoalsSheet";
 import { GarminConnect, GuideSheet, ProgramSheet, type GuideId } from "../details/Guides";
 import { DAYS, DayChips } from "./Onboarding";
+import { ExportButton, SourcesDetail } from "../details/Motivation";
 import { getTheme, setTheme, type ThemeChoice } from "../theme";
 
 const THEMES: { id: ThemeChoice; label: string }[] = [
@@ -138,6 +139,11 @@ function BackupSheet({ last, icloud, onClose }: { last: string | null; icloud: b
           Pour restaurer : arrête l'app, remplace <code>data/roadtofeb27.sqlite</code> par une copie, relance.
         </p>
       </div>
+      <div className="section">
+        <h3>Exporter</h3>
+        <p className="prose muted" style={{ marginBottom: 12 }}>Un fichier .zip avec tes séances, ta nutrition et tes données Garmin en CSV : s'ouvre dans Numbers ou Excel.</p>
+        <ExportButton />
+      </div>
     </Sheet>
   );
 }
@@ -236,7 +242,7 @@ function AppearanceSheet({ onClose }: { onClose: () => void }) {
   );
 }
 
-type Open = null | "liftosaur" | "garmin" | "goals" | "backup" | "yazio" | "appearance" | "planning" | "program" | "guides";
+type Open = null | "liftosaur" | "garmin" | "goals" | "backup" | "yazio" | "appearance" | "planning" | "program" | "guides" | "sources";
 
 export function Settings() {
   const settings = useQuery({ queryKey: ["settings"], queryFn: api.settings });
@@ -258,6 +264,19 @@ export function Settings() {
       </header>
 
       <div className="tiles">
+        {dash.data && (
+          <Tile label="Connexions" className="wide compact" onOpen={() => setOpen("sources")}>
+            <div className="source-chips">
+              {dash.data.sources.map((x) => (
+                <span key={x.id}><span className={`status-dot ${x.state === "ok" ? "ok" : x.state === "late" ? "late" : ""}`} />{x.label}</span>
+              ))}
+            </div>
+            <div className="muted">
+              {dash.data.sources.some((x) => x.state === "late") ? "Une source est silencieuse : touche pour voir." : "Vert = reçu récemment."}
+            </div>
+          </Tile>
+        )}
+
         <Tile label="Liftosaur" onOpen={() => setOpen("liftosaur")}>
           <div className="num s">CSV · JSON</div>
           <div className="muted">{auto ? `auto ${ago(auto.at)}` : status.data?.inbox_ready ? "dossier iCloud prêt" : "Téléchargements"}</div>
@@ -292,7 +311,7 @@ export function Settings() {
 
         <Tile label="Sauvegarde" onOpen={() => setOpen("backup")}>
           <div className="num s" style={{ fontSize: 22 }}><span className={`status-dot ${dash.data?.last_backup ? "ok" : ""}`} />{dash.data?.last_backup ? fmtDay(dash.data.last_backup) : "Bientôt"}</div>
-          <div className="muted">copie quotidienne</div>
+          <div className="muted">copie quotidienne · export</div>
         </Tile>
 
         <Tile label="Guides" onOpen={() => setOpen("guides")}>
@@ -314,6 +333,7 @@ export function Settings() {
       {open === "planning" && <PlanningSheet onClose={close} />}
       {open === "program" && <ProgramSheet onClose={close} />}
       {open === "guides" && <GuidesSheet onClose={close} />}
+      {open === "sources" && dash.data && <SourcesDetail d={dash.data} onClose={close} />}
     </>
   );
 }

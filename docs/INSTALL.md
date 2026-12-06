@@ -155,6 +155,11 @@ tu peux exporter tout l'historique à chaque fois.
   Un jour sans par semaine compte dans « semaine tenue ».
 - **Prochaine séance** : la cible de chaque exercice clé.
 - **Calories** : le chiffre du jour, ce qui manque, et le conseil d'ajustement sur 7 jours.
+- **À vérifier** (orange) : apparaît seulement si Garmin, Liftosaur, Yazio ou la sauvegarde se taisent depuis quelques jours.
+- **Record** 🏆 : une carte quand tu bats ta meilleure performance sur un exercice clé.
+- **Bilan de la semaine** : le dimanche et le lundi, le résumé de la semaine et l'objectif de la suivante.
+- **Étapes** : +1/+2/+3 kg, 10 à 75 séances, semaines tenues, jours actifs, records. Une étape acquise le reste.
+- **Exporter** tes données : Réglages › Sauvegarde › Exporter (zip de CSV).
 
 ## Le Mac doit-il rester allumé ?
 

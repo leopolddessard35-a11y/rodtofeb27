@@ -11,8 +11,9 @@ import { MUSCLES, fmtDay, fmtNum } from "../format";
 
 type Open = null | "volume" | "sessions" | "program" | KeyLift;
 
-function trendLabel(l: KeyLift) {
+function trendLabel(l: KeyLift, recordDates: Set<string>) {
   const s = l.sessions;
+  if (s.length && recordDates.has(`${l.exercise}|${s[s.length - 1].date}`)) return <span className="chip accent">🏆 Record</span>;
   if (l.stalled) return <span className="chip accent">Plateau</span>;
   if (s.length > 1 && s[s.length - 1].e1rm > s[0].e1rm) return <span className="chip good">↑ en progrès</span>;
   return null;
@@ -31,6 +32,7 @@ export function Training() {
   const hist = d.volume_history.map((w) => MUSCLES.reduce((s, x) => s + (w[x.key] ?? 0), 0));
   const histMax = Math.max(1, ...hist);
   const last = workouts.data?.[0];
+  const recordDates = new Set(d.records.map((r) => `${r.exercise}|${r.date}`));
 
   return (
     <>
@@ -77,7 +79,7 @@ export function Training() {
               {l.next && <div className="target-line">→ {l.next.text}</div>}
               <span className="spacer" />
               {l.sessions.length > 1 ? <Spark data={l.sessions} k="e1rm" height={36} /> : <div style={{ height: 36 }} />}
-              {trendLabel(l)}
+              {trendLabel(l, recordDates)}
             </Tile>
           );
         })}
