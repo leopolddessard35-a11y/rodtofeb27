@@ -6,6 +6,7 @@ import { api } from "../api";
 import { CountUp } from "../components/CountUp";
 import { Dial } from "../components/Dial";
 import { Sheet } from "../components/Sheet";
+import { LoadError } from "../components/LoadError";
 import { Tile } from "../components/Tile";
 import { useToast } from "../components/Toast";
 import { ChartBox, tooltipStyle } from "../details/charts";
@@ -134,6 +135,7 @@ export function Nutrition() {
   const [open, setOpen] = useState<Open>(null);
   const close = () => setOpen(null);
   const d = dash.data;
+  if (dash.isError && !d) return <LoadError error={dash.error} onRetry={() => dash.refetch()} />;
   if (!d) return <div className="tiles"><div className="skeleton wide" /><div className="skeleton" /><div className="skeleton" /></div>;
   const n = d.nutrition;
   const ratio = n.avg_kcal_7d && n.kcal_target ? n.avg_kcal_7d / n.kcal_target : 0;

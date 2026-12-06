@@ -32,8 +32,9 @@ export function GarminConnect({ onDone }: { onDone?: () => void }) {
   const login = useMutation({
     mutationFn: api.garminLogin,
     onSuccess: (r) => (r.state === "needs_mfa" ? setMfa(true) : ok()),
+    onError: () => {}, // shown in the form
   });
-  const code = useMutation({ mutationFn: api.garminMfa, onSuccess: ok });
+  const code = useMutation({ mutationFn: api.garminMfa, onSuccess: ok, onError: () => {} });
   const err = (login.error ?? code.error) as Error | null;
   return (
     <form

@@ -9,6 +9,7 @@ import { MilestonesDetail, MilestonesTile, RecordCard, ReviewDetail, ReviewTile,
 import { CountUp } from "../components/CountUp";
 import { Dial } from "../components/Dial";
 import { Spark } from "../components/Spark";
+import { LoadError } from "../components/LoadError";
 import { Tile } from "../components/Tile";
 import { useToast } from "../components/Toast";
 import { CaloriesDetail, CountdownDetail, NextSessionDetail, RecoveryDetail, WeekDetail, WeightDetail } from "../details/TodayDetails";
@@ -38,15 +39,7 @@ export function Today() {
     },
   });
 
-  if (q.isError) {
-    return (
-      <div className="tile" style={{ minHeight: 0 }}>
-        <strong>App injoignable</strong>
-        <span className="muted">Vérifie que le Mac est allumé et sur le même Wi-Fi.</span>
-        <button className="btn dark" onClick={() => q.refetch()}>Réessayer</button>
-      </div>
-    );
-  }
+  if (q.isError && !q.data) return <LoadError error={q.error} onRetry={() => q.refetch()} />;
   const d = q.data;
   if (!d) return <div className="tiles"><div className="skeleton wide" style={{ minHeight: 300 }} /><div className="skeleton" /><div className="skeleton" /></div>;
 

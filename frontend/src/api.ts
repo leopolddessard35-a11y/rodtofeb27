@@ -186,16 +186,24 @@ export interface ImportResult {
   already_imported: boolean;
 }
 
+export const OFFLINE = "Mac injoignable. Il dort peut-être, ou tu n'es pas sur le même Wi-Fi.";
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(path, init);
+  let res: Response;
+  try {
+    res = await fetch(path, init);
+  } catch {
+    throw new Error(OFFLINE); // Safari says only "Load failed"
+  }
   if (!res.ok) {
-    let detail = "";
+    let detail: unknown = "";
     try {
       detail = (await res.json()).detail ?? "";
     } catch {
       /* not json */
     }
-    throw new Error(detail || "Le serveur n'a pas répondu. Vérifie que l'app tourne sur le Mac.");
+    if (typeof detail !== "string") detail = "Donnée refusée par l'app. Vérifie la saisie.";
+    throw new Error((detail as string) || "Le serveur n'a pas répondu. Vérifie que l'app tourne sur le Mac.");
   }
   return res.json() as Promise<T>;
 }

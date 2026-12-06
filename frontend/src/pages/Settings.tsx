@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { api } from "../api";
 import { Sheet } from "../components/Sheet";
+import { LoadError } from "../components/LoadError";
 import { Tile } from "../components/Tile";
 import { useToast } from "../components/Toast";
 import { fmtDay, fmtNum } from "../format";
@@ -137,7 +138,7 @@ function BackupSheet({ last, icloud, onClose }: { last: string | null; icloud: b
         <p className="prose">Tout ce que tu saisis est enregistré tout de suite sur le Mac, dans <code>RoadToFeb27/data</code>. Les mises à jour de l'app n'y touchent jamais.</p>
         <p className="prose muted">
           Chaque jour, une copie part dans {icloud ? "iCloud Drive › RoadToFeb27 › Sauvegardes" : "RoadToFeb27/data/backups"}.
-          Pour restaurer : arrête l'app, remplace <code>data/roadtofeb27.sqlite</code> par une copie, relance.
+          Pour restaurer : arrête l'app, supprime les fichiers <code>-wal</code> et <code>-shm</code> à côté de la base, remplace <code>data/roadtofeb27.sqlite</code> par une copie, relance.
         </p>
       </div>
       <div className="section">
@@ -266,6 +267,7 @@ export function Settings() {
         </div>
       </header>
 
+      {settings.isError && !settings.data && <LoadError error={settings.error} onRetry={() => settings.refetch()} />}
       <div className="tiles">
         {dash.data && (
           <Tile label="Connexions" className="wide compact" onOpen={() => setOpen("sources")}>

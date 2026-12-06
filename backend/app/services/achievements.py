@@ -6,6 +6,7 @@ from sqlmodel import Session, func, select
 
 from ..models import DailyMetric, NutritionDay, Workout
 from .backup import last_backup
+from .progression import find_records
 from .volume import week_start
 
 # ---------- sources health ----------
@@ -44,27 +45,11 @@ def sources_status(session: Session, t: date) -> list[dict]:
 
 # ---------- personal records ----------
 
-def _set_text(best: dict) -> str:
-    kg = best.get("weight_kg")
-    return f"{kg:g} kg × {best['reps']}".replace(".", ",") if kg else f"{best['reps']} reps"
-
-
-def _score(s: dict) -> float:
-    # Bodyweight sets: more reps is the record, not a heavier body on the scale.
-    return s["e1rm"] if s["best_set"].get("weight_kg") else float(s["best_set"]["reps"])
-
-
 def records(lifts: list[dict]) -> list[dict]:
-    """Every session that beat all earlier ones (estimated 1RM, or reps at bodyweight). The first is a baseline."""
+    """All personal records, newest first, computed on each lift's whole history."""
     out = []
     for lift in lifts:
-        best = None
-        for s in lift["sessions"]:
-            score = _score(s)
-            if best is not None and score > best:
-                out.append({"exercise": lift["exercise"], "label": lift["label"], "date": s["date"],
-                            "text": _set_text(s["best_set"]), "e1rm": s["e1rm"]})
-            best = score if best is None else max(best, score)
+        out += lift.get("records") if "records" in lift else find_records(lift["exercise"], lift["label"], lift["sessions"])
     return sorted(out, key=lambda r: r["date"], reverse=True)
 
 

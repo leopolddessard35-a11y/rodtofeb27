@@ -1,9 +1,14 @@
-import { createContext, useCallback, useContext, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 
 interface ToastState {
   text: string;
   action?: { label: string; run: () => void };
 }
+const ERROR_EVENT = "rtf27-error";
+
+/** Usable outside React (the query client): shows the message as a toast. */
+export const notifyError = (text: string) => window.dispatchEvent(new CustomEvent(ERROR_EVENT, { detail: text }));
+
 const Ctx = createContext<(t: ToastState) => void>(() => {});
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
@@ -14,6 +19,11 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     setToast(t);
     timer.current = window.setTimeout(() => setToast(null), 5000);
   }, []);
+  useEffect(() => {
+    const onError = (e: Event) => show({ text: (e as CustomEvent<string>).detail });
+    window.addEventListener(ERROR_EVENT, onError);
+    return () => window.removeEventListener(ERROR_EVENT, onError);
+  }, [show]);
   return (
     <Ctx.Provider value={show}>
       {children}

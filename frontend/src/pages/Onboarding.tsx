@@ -32,6 +32,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
       qc.invalidateQueries();
       setStep(3);
     },
+    onError: () => {}, // shown under the button
   });
   const digits = (v: string) => v.replace(/[^\d.,]/g, "").replace(",", ".");
   const finish = () =>

@@ -33,6 +33,7 @@ export function CompensationSheet({ onClose }: { onClose: () => void }) {
         action: { label: "Annuler", run: () => undo.mutate(w.id) },
       });
     },
+    onError: () => {}, // shown in the sheet
   });
 
   const dayChoices = [

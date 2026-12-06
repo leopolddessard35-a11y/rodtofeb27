@@ -1,4 +1,6 @@
 """Estimated 1RM per session for key lifts, and the gentle stall alert (spec §8.6)."""
+from bisect import bisect_right
+
 from sqlmodel import Session, select
 
 from ..db import kv_get
@@ -36,12 +38,43 @@ def epley(weight: float, reps: int) -> float:
     return weight * (1 + reps / 30)
 
 
-def _bodyweight(session: Session, day) -> float:
-    row = session.exec(
-        select(DailyMetric).where(DailyMetric.date <= day, DailyMetric.weight_kg.is_not(None))
-        .order_by(DailyMetric.date.desc())
-    ).first()
-    return row.weight_kg if row else float(kv_get(session, "start_weight_kg") or DEFAULT_BW)
+class _Bodyweights:
+    """All weigh-ins loaded once (one query), looked up by date: no query per set."""
+
+    def __init__(self, session: Session):
+        rows = session.exec(
+            select(DailyMetric.date, DailyMetric.weight_kg).where(DailyMetric.weight_kg.is_not(None))
+            .order_by(DailyMetric.date)
+        ).all()
+        self.dates = [d for d, _ in rows]
+        self.values = [w for _, w in rows]
+        self.fallback = float(kv_get(session, "start_weight_kg") or DEFAULT_BW)
+
+    def at(self, day) -> float:
+        i = bisect_right(self.dates, day)
+        return self.values[i - 1] if i else self.fallback
+
+
+def _score(s: dict) -> float:
+    # Bodyweight sets: more reps is the record, not a heavier body on the scale.
+    return s["e1rm"] if s["best_set"].get("weight_kg") else float(s["best_set"]["reps"])
+
+
+def _set_text(best: dict) -> str:
+    kg = best.get("weight_kg")
+    return f"{kg:g} kg × {best['reps']}".replace(".", ",") if kg else f"{best['reps']} reps"
+
+
+def find_records(exercise: str, label: str, sessions: list[dict]) -> list[dict]:
+    """Sessions that beat every earlier one. The very first session is a baseline, not a record."""
+    out, best = [], None
+    for s in sessions:
+        score = _score(s)
+        if best is not None and score > best:
+            out.append({"exercise": exercise, "label": label, "date": s["date"],
+                        "text": _set_text(s["best_set"]), "e1rm": s["e1rm"]})
+        best = score if best is None else max(best, score)
+    return out
 
 
 # Double progression ranges (matching liftosaur/programme-roadtofeb27.txt): (min reps, max reps, step kg).
@@ -90,6 +123,7 @@ def next_target(sets: list[tuple[float | None, int]], name: str) -> dict | None:
 
 def key_lift_history(session: Session, names: list[str], limit: int = 12) -> list[dict]:
     exercises = session.exec(select(Exercise)).all()
+    bodyweights: _Bodyweights | None = None
     out = []
     for name in names:
         key = normalize_lift_name(name)
@@ -99,13 +133,15 @@ def key_lift_history(session: Session, names: list[str], limit: int = 12) -> lis
             select(WorkoutSet, Workout).join(Workout, Workout.id == WorkoutSet.workout_id)
             .where(WorkoutSet.exercise_id.in_(ids)).order_by(Workout.date, Workout.id)
         ).all() if ids else []
+        if bw_based and bodyweights is None:
+            bodyweights = _Bodyweights(session)
         by_workout: dict[int, dict] = {}
         last_sets: dict[int, list] = {}
         for s, w in rows:
             if not set_weight(s) or not s.reps:
                 continue
             last_sets.setdefault(w.id, []).append((s.weight_kg, s.reps))
-            load = (s.weight_kg or 0) + (_bodyweight(session, w.date) if bw_based else 0)
+            load = (s.weight_kg or 0) + (bodyweights.at(w.date) if bw_based else 0)
             if load <= 0:
                 continue
             e1 = epley(load, s.reps)
@@ -123,7 +159,8 @@ def key_lift_history(session: Session, names: list[str], limit: int = 12) -> lis
         lo, hi, _ = lift_range(name)
         last = list(last_sets.values())[-1] if last_sets else []
         out.append({"exercise": name, "label": display_name(name), "sessions": sessions[-limit:],
-                    "stalled": stalled, "range": [lo, hi], "next": next_target(last, name)})
+                    "stalled": stalled, "range": [lo, hi], "next": next_target(last, name),
+                    "records": find_records(name, display_name(name), sessions)})
     return out
 
 

@@ -82,7 +82,7 @@ Chaque saisie est écrite tout de suite ; les mises à jour automatiques ne touc
 
 **Sauvegarde automatique** : une copie par jour dans *iCloud Drive › RoadToFeb27 › Sauvegardes*
 (ou `data/backups` sans iCloud), 14 jours gardés.
-**Restaurer** : `./run.sh autostart-off`, remplacer `data/roadtofeb27.sqlite` par une copie, puis `./run.sh autostart`.
+**Restaurer** : `./run.sh autostart-off`, supprimer `data/roadtofeb27.sqlite-wal` et `-shm` s'ils existent, remplacer `data/roadtofeb27.sqlite` par une copie, puis `./run.sh autostart`.
 
 ## Personnaliser
 

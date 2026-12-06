@@ -488,3 +488,7 @@ details.section summary { cursor: pointer; }
 .milestones .v { color: var(--ink-2); font-variant-numeric: tabular-nums; font-size: 14px; }
 .milestones li:not(.done) > .grow > span:first-child { color: var(--ink-2); }
 @media (prefers-reduced-motion: reduce) { .confetti { display: none; } }
+
+.load-error { min-height: 0; gap: 8px; }
+.load-error .btn { align-self: flex-start; margin-top: 4px; }
+.tiles + .load-error, .load-error + .tiles { margin-top: 12px; }

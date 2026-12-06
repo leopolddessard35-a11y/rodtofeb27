@@ -4,6 +4,7 @@ import { api } from "../api";
 import type { KeyLift } from "../api";
 import { CountUp } from "../components/CountUp";
 import { Spark } from "../components/Spark";
+import { LoadError } from "../components/LoadError";
 import { Tile } from "../components/Tile";
 import { ProgramSheet } from "../details/Guides";
 import { LiftDetail, SessionsDetail, VolumeDetail } from "../details/TrainingDetails";
@@ -26,6 +27,7 @@ export function Training() {
   const close = () => setOpen(null);
   const d = dash.data;
 
+  if (dash.isError && !d) return <LoadError error={dash.error} onRetry={() => dash.refetch()} />;
   if (!d) return <div className="tiles"><div className="skeleton wide" /><div className="skeleton" /><div className="skeleton" /></div>;
 
   const total = MUSCLES.reduce((s, x) => s + (d.volume_week[x.key] ?? 0), 0);
