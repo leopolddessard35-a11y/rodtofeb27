@@ -8,6 +8,17 @@ from .volume import set_weight
 
 BODYWEIGHT_HINTS = ("pull up", "chin up", "pull-up", "chin-up", "traction", "dip")
 DEFAULT_BW = 65.0
+FRENCH = {
+    "incline bench press": "Développé incliné haltères",
+    "pull up": "Tractions",
+    "chin up": "Tractions supination",
+    "lateral raise": "Élévations latérales",
+    "bent over one arm row": "Rowing haltère",
+}
+
+
+def display_name(name: str) -> str:
+    return FRENCH.get(normalize_lift_name(name), name)
 
 
 def epley(weight: float, reps: int) -> float:
@@ -52,7 +63,7 @@ def key_lift_history(session: Session, names: list[str], limit: int = 12) -> lis
         if len(sessions) >= 3:
             prior_best = max(x["e1rm"] for x in sessions[:-2])
             stalled = all(x["e1rm"] <= prior_best for x in sessions[-2:])
-        out.append({"exercise": name, "sessions": sessions[-limit:], "stalled": stalled})
+        out.append({"exercise": name, "label": display_name(name), "sessions": sessions[-limit:], "stalled": stalled})
     return out
 
 
@@ -61,7 +72,7 @@ def stall_alert(lifts: list[dict]) -> dict | None:
         if lift["stalled"]:
             return {
                 "exercise": lift["exercise"],
-                "message": f"Plateau sur {lift['exercise']} depuis 2 séances — c'est normal, "
+                "message": f"Plateau sur {lift['label']} depuis 2 séances — c'est normal, "
                 "ça arrive à tout le monde. Piste : vise +1 rep sur ta dernière série avant "
                 "de monter la charge.",
             }
