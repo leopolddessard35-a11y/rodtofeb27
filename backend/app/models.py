@@ -9,7 +9,7 @@ MUSCLES = ("pecs", "dos", "epaules", "bras", "abdos")
 
 
 def now() -> dt.datetime:
-    return dt.datetime.now().replace(microsecond=0)
+    return dt.datetime.now().astimezone().replace(microsecond=0)
 
 
 class DailyMetric(SQLModel, table=True):

@@ -1,0 +1,56 @@
+"""Liftosaur muscle names → the app's 5 groups."""
+from functools import lru_cache
+from pathlib import Path
+
+import yaml
+
+GROUP_OF = {
+    "Pectoralis Major Clavicular Head": "pecs",
+    "Pectoralis Major Sternal Head": "pecs",
+    "Serratus Anterior": "pecs",
+    "Latissimus Dorsi": "dos",
+    "Trapezius Upper Fibers": "dos",
+    "Trapezius Middle Fibers": "dos",
+    "Trapezius Lower Fibers": "dos",
+    "Teres Major": "dos",
+    "Teres Minor": "dos",
+    "Infraspinatus": "dos",
+    "Levator Scapulae": "dos",
+    "Deltoid Anterior": "epaules",
+    "Deltoid Lateral": "epaules",
+    "Deltoid Posterior": "epaules",
+    "Biceps Brachii": "bras",
+    "Triceps Brachii": "bras",
+    "Brachialis": "bras",
+    "Brachioradialis": "bras",
+    "Wrist Extensors": "bras",
+    "Wrist Flexors": "bras",
+    "Rectus Abdominis": "abdos",
+    "Obliques": "abdos",
+}
+LOWER_BODY = {
+    "Adductor Brevis", "Adductor Longus", "Adductor Magnus", "Gastrocnemius",
+    "Gluteus Maximus", "Gluteus Medius", "Hamstrings", "Iliopsoas", "Pectineous",
+    "Quadriceps", "Sartorius", "Soleus", "Tensor Fasciae Latae", "Tibialis Anterior",
+}
+TARGET, SYNERGIST = 1.0, 0.5
+
+
+def map_muscles(target: list[str], synergist: list[str]) -> dict[str, float]:
+    out: dict[str, float] = {}
+    for names, factor in ((target, TARGET), (synergist, SYNERGIST)):
+        for name in names:
+            group = GROUP_OF.get(name.strip())
+            if group:
+                out[group] = max(out.get(group, 0.0), factor)
+    return out
+
+
+def is_lower_body(target: list[str]) -> bool:
+    return any(n.strip() in LOWER_BODY for n in target)
+
+
+@lru_cache
+def overrides() -> dict[str, dict[str, float]]:
+    path = Path(__file__).resolve().parents[1] / "data" / "exercise_overrides.yaml"
+    return yaml.safe_load(path.read_text()) or {}

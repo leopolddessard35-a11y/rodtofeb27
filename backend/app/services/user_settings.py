@@ -8,8 +8,8 @@ from ..models import CalorieTarget
 DEFAULT_KEY_LIFTS = [
     "Incline Bench Press, Dumbbell",
     "Pull Up",
-    "Lateral Raise, Dumbbell",
-    "Bent Over One Arm Row, Dumbbell",
+    "Lateral Raise",
+    "Bent Over One Arm Row",
 ]
 KEYS = ("protein_target_g", "start_weight_kg", "key_lifts", "lower_body_rest")
 
