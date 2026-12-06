@@ -8,7 +8,7 @@ from fastapi.staticfiles import StaticFiles
 
 from .config import REPO_ROOT, get_settings
 from .db import init_db
-from .routers import imports, settings as settings_router
+from .routers import imports, workouts, settings as settings_router
 
 DIST = REPO_ROOT / "frontend" / "dist"
 
@@ -22,6 +22,7 @@ def create_app() -> FastAPI:
     app = FastAPI(title="RoadToFeb27", lifespan=lifespan)
     app.include_router(settings_router.router)
     app.include_router(imports.router)
+    app.include_router(workouts.router)
 
     @app.get("/api/health")
     def health() -> dict:

@@ -1,0 +1,70 @@
+import datetime as dt
+
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel
+from sqlmodel import Session, select
+
+from ..config import today
+from ..db import get_session
+from ..models import Exercise, Workout, WorkoutSet
+from ..services.compensation import list_presets, log_compensation
+from ..services.volume import set_weight
+
+router = APIRouter(prefix="/api", tags=["workouts"])
+
+
+class CompensationIn(BaseModel):
+    preset_id: str
+    date: dt.date | None = None
+    effort: str = "hard"
+    adjustments: dict[str, int] | None = None
+
+
+def workout_summary(session: Session, w: Workout) -> dict:
+    rows = session.exec(
+        select(WorkoutSet, Exercise).join(Exercise, Exercise.id == WorkoutSet.exercise_id)
+        .where(WorkoutSet.workout_id == w.id).order_by(WorkoutSet.id)
+    ).all()
+    exercises: dict[str, dict] = {}
+    for s, ex in rows:
+        e = exercises.setdefault(ex.name, {"name": ex.name, "sets": 0, "best": None})
+        if set_weight(s):
+            e["sets"] += 1
+            if s.weight_kg and (e["best"] is None or s.weight_kg > e["best"]["weight_kg"]):
+                e["best"] = {"weight_kg": s.weight_kg, "reps": s.reps}
+    return {
+        "id": w.id, "date": w.date.isoformat(), "source": w.source, "label": w.label,
+        "exercises": [e for e in exercises.values() if e["sets"]],
+    }
+
+
+@router.get("/compensation/presets")
+def presets() -> list[dict]:
+    return list_presets()
+
+
+@router.post("/compensation")
+def post_compensation(body: CompensationIn, session: Session = Depends(get_session)) -> dict:
+    try:
+        w = log_compensation(session, body.preset_id, body.date or today(), body.effort, body.adjustments)
+    except KeyError as e:
+        raise HTTPException(404, "Séance inconnue") from e
+    return workout_summary(session, w)
+
+
+@router.get("/workouts")
+def list_workouts(limit: int = 30, session: Session = Depends(get_session)) -> list[dict]:
+    ws = session.exec(select(Workout).order_by(Workout.date.desc(), Workout.id.desc()).limit(limit)).all()
+    return [workout_summary(session, w) for w in ws]
+
+
+@router.delete("/workouts/{workout_id}")
+def delete_workout(workout_id: int, session: Session = Depends(get_session)) -> dict:
+    w = session.get(Workout, workout_id)
+    if not w:
+        raise HTTPException(404, "Séance introuvable")
+    for s in session.exec(select(WorkoutSet).where(WorkoutSet.workout_id == workout_id)):
+        session.delete(s)
+    session.delete(w)
+    session.commit()
+    return {"deleted": workout_id}
