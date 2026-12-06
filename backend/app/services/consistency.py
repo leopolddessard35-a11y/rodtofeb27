@@ -30,11 +30,7 @@ def weeks_summary(session: Session, start: date, today: date) -> dict:
 def message_of_day(this_week: dict, today: date) -> str:
     n = this_week["sessions"]
     if n >= SESSIONS_FOR_HELD:
-        return "Semaine dans la poche ✅ Tout le reste, c'est du bonus."
+        return "Semaine tenue ✓"
     if n == 1:
-        if today.weekday() >= 5:
-            return "Plus qu'une séance pour tenir la semaine — une Express de 10 min suffit."
-        return "Une séance de faite. Encore une, même courte, et la semaine est tenue."
-    if today.weekday() == 0:
-        return "Nouvelle semaine, nouvelle page. Deux séances, même courtes, et c'est gagné."
-    return "Deux séances cette semaine, même des Express de 10 min, et la semaine est tenue."
+        return "Encore une séance."
+    return "Deux séances cette semaine."

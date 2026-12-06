@@ -1,13 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Line, LineChart, ReferenceLine, ResponsiveContainer, YAxis } from "recharts";
 import { api } from "../api";
 import { CompensationSheet } from "../components/CompensationSheet";
 import { RecommendationCard } from "../components/RecommendationCard";
 import { Ring } from "../components/Ring";
-import { VolumeBars } from "../components/VolumeBars";
-import { WeightChart } from "../components/WeightChart";
-import { fmtDay, fmtLongToday, fmtNum, fmtSigned, fmtSleep } from "../format";
+import { fmtLongToday, fmtNum, fmtSigned } from "../format";
+
+const ACTIONABLE = ["increase", "decrease", "consolidate"];
 
 export function Today() {
   const q = useQuery({ queryKey: ["dashboard"], queryFn: api.dashboard });
@@ -15,131 +15,85 @@ export function Today() {
 
   if (q.isError) {
     return (
-      <div className="card">
-        <strong>Impossible de joindre l'app</strong>
-        <p className="sub">{(q.error as Error).message}</p>
+      <div className="glass card">
+        <strong>App injoignable</strong>
+        <p className="sub">Vérifie que le Mac est allumé et sur le même Wi-Fi.</p>
         <button className="btn" onClick={() => q.refetch()}>Réessayer</button>
       </div>
     );
   }
   const d = q.data;
-  if (!d) return <div className="grid">{[160, 120, 80, 220].map((h, i) => <div key={i} className="skeleton" style={{ height: h }} />)}</div>;
+  if (!d) return <div className="grid one"><div className="skeleton" /><div className="skeleton" /></div>;
 
-  const c = d.consistency;
-  const week = c.weeks[c.weeks.length - 1];
-  const progStart = c.weeks[0]?.start;
-  const totalDays = progStart ? (new Date(d.goal_date).getTime() - new Date(progStart).getTime()) / 864e5 : 1;
-  const pct = Math.max(2, Math.min(100, 100 - (d.days_left / totalDays) * 100));
-  const m = d.latest_metrics;
+  const weeks = d.consistency;
+  const sessions = weeks.weeks[weeks.weeks.length - 1]?.sessions ?? 0;
+  const start = weeks.weeks[0]?.start;
+  const span = start ? (Date.parse(d.goal_date) - Date.parse(start)) / 864e5 : 1;
+  const elapsed = Math.max(0.03, 1 - d.days_left / span);
+  const trend = d.weight.points.slice(-28);
+  const palier = d.weight.palier;
 
   return (
-    <>
+    <div className="narrow">
       <header className="page-head">
         <div className="eyebrow">{fmtLongToday(d.today)}</div>
         <h1 className="large-title">Aujourd'hui</h1>
       </header>
 
       <div className="grid">
-        <section className="card hero">
+        <section className="glass hero span-2">
+          <Ring value={elapsed} max={1} size={132} stroke={13}>
+            <div>
+              <div className="big" style={{ fontSize: 34 }}>J−{d.days_left}</div>
+              <div className="sub" style={{ fontSize: 13 }}>février</div>
+            </div>
+          </Ring>
+          <div className="stack" style={{ gap: 16 }}>
+            <div className="checks" aria-label="Séances de la semaine">
+              {[0, 1].map((i) => (
+                <div key={i} className={`check ${sessions > i ? "done" : ""}`}>
+                  <span className="mark" aria-hidden>{sessions > i ? "✓" : ""}</span>
+                  Séance {i + 1}
+                </div>
+              ))}
+            </div>
+            <div className="sub">{weeks.held_count}/{weeks.total} semaines tenues</div>
+          </div>
+        </section>
+
+        <section className="glass card">
+          <div className="card-title">
+            Poids
+            <span className="spacer" />
+            {d.weight.slope_kg_per_week != null && <span className="chip purple">{fmtSigned(d.weight.slope_kg_per_week)} kg/sem</span>}
+          </div>
           <div className="row between" style={{ alignItems: "flex-end" }}>
             <div>
-              <div className="sub" style={{ fontWeight: 600 }}>Road to Feb 27</div>
-              <div className="big-number">J−{d.days_left}</div>
-              <div className="sub">avant le {fmtDay(d.goal_date, { day: "numeric", month: "long" }).replace(/^1 /, "1er ")}</div>
+              <span className="big">{fmtNum(d.weight.trend, 1)}</span><span className="unit">kg</span>
+              {palier && <div className="sub" style={{ marginTop: 6 }}>Palier {fmtNum(palier.level_kg, 1)} kg tenu</div>}
             </div>
-            <div style={{ textAlign: "right" }}>
-              <div className="big-number" style={{ fontSize: 34 }}>{Math.ceil(d.days_left / 7)}</div>
-              <div className="sub">semaines</div>
-            </div>
-          </div>
-          <div className="hero-track" aria-hidden><div style={{ width: `${pct}%` }} /></div>
-        </section>
-
-        <section className="card">
-          <div className="card-title"><span className="dot" style={{ background: "var(--green)" }} />Régularité</div>
-          <div className="row" style={{ gap: 18 }}>
-            <Ring value={week?.sessions ?? 0} max={2}>
-              <div>
-                <div style={{ fontFamily: "var(--round)", fontWeight: 700, fontSize: 24 }}>{week?.sessions ?? 0}</div>
-                <div className="foot" style={{ fontSize: 11 }}>{(week?.sessions ?? 0) > 1 ? "séances" : "séance"}</div>
+            {trend.length > 1 && (
+              <div style={{ width: "48%", height: 64 }} aria-hidden>
+                <ResponsiveContainer>
+                  <LineChart data={trend}>
+                    <YAxis hide domain={["dataMin - 0.3", "dataMax + 0.3"]} />
+                    {palier && <ReferenceLine y={palier.level_kg} stroke="rgba(255,255,255,.35)" strokeDasharray="4 4" />}
+                    <Line type="monotone" dataKey="trend" stroke="var(--green)" strokeWidth={3} dot={false} isAnimationActive={false} />
+                  </LineChart>
+                </ResponsiveContainer>
               </div>
-            </Ring>
-            <div className="stack" style={{ gap: 4 }}>
-              <div><span className="big-number" style={{ fontSize: 32 }}>{c.held_count}</span><span className="unit">sur {c.total} semaines tenues</span></div>
-              <div className="sub">{d.message_of_day}</div>
-              <div className="foot">{c.active_days_month} jours actifs ce mois-ci</div>
-            </div>
-          </div>
-          <div className="weeks" aria-label="Semaines depuis le début">
-            {c.weeks.map((w) => (
-              <span key={w.start} className={`${w.held ? "held" : ""} ${w.current ? "current" : ""}`} title={`Semaine du ${fmtDay(w.start)} : ${w.sessions} séance(s)`}>
-                {w.held ? "✓" : ""}
-              </span>
-            ))}
+            )}
           </div>
         </section>
 
-        <button className="cta span-2" onClick={() => setSheet(true)}>
-          <span className="icon" aria-hidden>⚡️</span>
-          <span className="stack" style={{ gap: 2 }}>
-            <span className="title">Séance compensation</span>
-            <span className="sub">Pas de matériel ? 10 minutes de pompes et gainage suffisent.</span>
-          </span>
-          <span className="chevron" aria-hidden>›</span>
+        {ACTIONABLE.includes(d.recommendation.kind) && <RecommendationCard rec={d.recommendation} />}
+
+        <button className="glass cta span-2" onClick={() => setSheet(true)}>
+          <span aria-hidden>⚡️</span> Séance express
         </button>
-
-        {d.stall_alert && (
-          <section className="card span-2">
-            <div className="banner">
-              <span className="badge" style={{ background: "var(--orange)" }} aria-hidden>↗</span>
-              <span className="sub" style={{ color: "var(--label)" }}>{d.stall_alert.message}</span>
-            </div>
-          </section>
-        )}
-
-        <section className="card">
-          <div className="card-title">
-            <span className="dot" style={{ background: "var(--blue)" }} />Poids · tendance
-            <span className="spacer" />
-            {d.weight.palier && <span className="chip">Palier {fmtNum(d.weight.palier.level_kg, 1)} kg · {d.weight.palier.days_held} j</span>}
-          </div>
-          <div>
-            <span className="big-number">{fmtNum(d.weight.trend, 1)}</span><span className="unit">kg</span>
-            <span className="chip blue" style={{ marginLeft: 10, verticalAlign: "middle" }}>{fmtSigned(d.weight.slope_kg_per_week)} kg/sem</span>
-          </div>
-          <WeightChart weight={d.weight} days={42} height={170} />
-          <p className="foot" style={{ margin: "4px 0 0" }}>Trait bleu : moyenne sur 7 jours. Les points gris sont les pesées du jour — le bruit, pas le signal.</p>
-        </section>
-
-        <RecommendationCard rec={d.recommendation} />
-
-        <section className="card">
-          <div className="card-title">
-            <span className="dot" style={{ background: "var(--pink)" }} />Volume de la semaine
-            <span className="spacer" />
-            <Link to="/entrainement" className="foot" style={{ color: "var(--blue)", textDecoration: "none" }}>Détails</Link>
-          </div>
-          <VolumeBars volume={d.volume_week} />
-        </section>
-
-        <section className="card">
-          <div className="card-title"><span className="dot" style={{ background: "var(--teal)" }} />Récupération{m ? ` · ${fmtDay(m.date)}` : ""}</div>
-          {m ? (
-            <div className="row" style={{ justifyContent: "space-around", textAlign: "center" }}>
-              <div><div className="big-number" style={{ fontSize: 26 }}>{fmtNum(m.steps)}</div><div className="foot">pas</div></div>
-              <div><div className="big-number" style={{ fontSize: 26 }}>{fmtSleep(m.sleep_seconds)}</div><div className="foot">sommeil</div></div>
-              <div><div className="big-number" style={{ fontSize: 26 }}>{fmtNum(m.body_battery_high)}</div><div className="foot">Body Battery</div></div>
-            </div>
-          ) : <p className="sub" style={{ margin: 0 }}>Connecte Garmin dans Réglages pour voir tes pas et ton sommeil.</p>}
-          {d.garmin.state !== "ok" && (
-            <p className="foot" style={{ margin: "12px 0 0" }}>
-              Garmin : {d.garmin.state === "needs_login" ? "connexion à faire" : "synchro en pause"} — <Link to="/reglages" style={{ color: "var(--blue)" }}>voir Réglages</Link>
-            </p>
-          )}
-        </section>
       </div>
 
       {sheet && <CompensationSheet onClose={() => setSheet(false)} />}
-    </>
+    </div>
   );
 }

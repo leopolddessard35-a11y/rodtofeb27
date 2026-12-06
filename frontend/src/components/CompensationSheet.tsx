@@ -29,7 +29,7 @@ export function CompensationSheet({ onClose }: { onClose: () => void }) {
       qc.invalidateQueries();
       onClose();
       toast({
-        text: `${w.label?.split(" · ")[0] ?? "Séance"} enregistrée 💪`,
+        text: "Séance enregistrée 💪",
         action: { label: "Annuler", run: () => undo.mutate(w.id) },
       });
     },
@@ -42,10 +42,7 @@ export function CompensationSheet({ onClose }: { onClose: () => void }) {
   ];
 
   return (
-    <Sheet title="Séance compensation" onClose={onClose}>
-      <p className="sub" style={{ margin: "0 4px 14px" }}>
-        Un clic suffit. Même 10 minutes comptent pour ta semaine.
-      </p>
+    <Sheet title="Séance express" onClose={onClose}>
       <div className="segmented" style={{ marginBottom: 10 }} role="group" aria-label="Jour de la séance">
         {dayChoices.map((d) => (
           <button key={d.iso} aria-pressed={date === d.iso} onClick={() => setDate(d.iso)}>
@@ -68,26 +65,24 @@ export function CompensationSheet({ onClose }: { onClose: () => void }) {
         </label>
       </div>
       <div className="segmented" style={{ marginBottom: 16 }} role="group" aria-label="Intensité">
-        <button aria-pressed={!easy} onClick={() => setEasy(false)}>Proche de l'échec</button>
-        <button aria-pressed={easy} onClick={() => setEasy(true)}>Facile (compte ½)</button>
+        <button aria-pressed={!easy} onClick={() => setEasy(false)}>Intense</button>
+        <button aria-pressed={easy} onClick={() => setEasy(true)}>Léger</button>
       </div>
-      {presets.isLoading && <div className="skeleton" style={{ height: 220 }} />}
+      {presets.isLoading && <div className="skeleton" />}
       {presets.data?.map((p) => (
         <button
-          key={p.id} className="preset" disabled={log.isPending}
+          key={p.id} className="glass preset" disabled={log.isPending}
           onClick={() => log.mutate({ preset_id: p.id, date, effort: easy ? "easy" : "hard" })}
         >
           <span className="emoji" aria-hidden>{p.emoji}</span>
           <span className="stack grow" style={{ gap: 2, flex: 1 }}>
-            <span className="title" style={{ fontWeight: 600 }}>{p.name} <span className="sub">· {p.duration}</span></span>
-            <span className="foot">
-              {p.exercises.map((e) => `${e.sets}× ${e.name.toLowerCase()}`).join(" · ")}
-            </span>
+            <span style={{ fontWeight: 700 }}>{p.name}</span>
+            <span className="sub">{p.duration}</span>
           </span>
-          <span className="chevron" aria-hidden>+</span>
+          
         </button>
       ))}
-      {log.isError && <p className="foot" style={{ color: "var(--pink)" }}>{(log.error as Error).message}</p>}
+      {log.isError && <p className="sub" style={{ color: "var(--pink)" }}>{(log.error as Error).message}</p>}
     </Sheet>
   );
 }

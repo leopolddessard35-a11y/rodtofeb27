@@ -48,7 +48,7 @@ def current_recommendation(session: Session) -> dict:
     if dismissed:
         return Recommendation(
             "hold", 0, rec.trend_kg_per_week,
-            "Ok, on garde ton objectif actuel. On refera le point dans quelques jours.", rec.notes,
+            "Objectif inchangé.", rec.notes,
         ).as_dict() | {"id": None, "kcal_target": out["kcal_target"]}
 
     pending = session.exec(

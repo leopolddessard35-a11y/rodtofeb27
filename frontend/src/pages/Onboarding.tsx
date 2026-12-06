@@ -17,10 +17,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
   const digits = (v: string) => v.replace(/[^\d.,]/g, "").replace(",", ".");
 
   return (
-    <Sheet title="Bienvenue 👋" onClose={onDone}>
-      <p className="sub" style={{ margin: "0 4px 16px" }}>
-        Trois infos pour démarrer. Le reste arrive tout seul depuis Garmin, Liftosaur et Yazio.
-      </p>
+    <Sheet title="Pour démarrer" onClose={onDone}>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -31,9 +28,9 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
           });
         }}
       >
-        <div className="list">
+        <div className="glass list">
           <div className="list-row field">
-            <label htmlFor="o-kcal">Objectif calories actuel dans Yazio</label>
+            <label htmlFor="o-kcal">Objectif Yazio (kcal)</label>
             <input id="o-kcal" inputMode="numeric" required placeholder="2 700" value={f.kcal} onChange={(e) => setF({ ...f, kcal: e.target.value.replace(/\D/g, "") })} />
           </div>
           <div className="list-row field">
@@ -45,8 +42,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
             <input id="o-p" inputMode="numeric" placeholder={suggested ? String(suggested) : "120"} value={f.protein} onChange={(e) => setF({ ...f, protein: e.target.value.replace(/\D/g, "") })} />
           </div>
         </div>
-        <p className="foot" style={{ margin: "8px 18px 16px" }}>Protéines : on propose 1,8 g par kilo de poids de corps.</p>
-        <button className="btn primary" type="submit" style={{ width: "100%" }} disabled={!f.kcal || save.isPending}>
+        <button className="btn primary" type="submit" style={{ width: "100%", marginTop: 16 }} disabled={!f.kcal || save.isPending}>
           C'est parti
         </button>
       </form>

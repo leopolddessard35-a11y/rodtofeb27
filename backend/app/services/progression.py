@@ -83,8 +83,6 @@ def stall_alert(lifts: list[dict]) -> dict | None:
         if lift["stalled"]:
             return {
                 "exercise": lift["exercise"],
-                "message": f"Plateau sur {lift['label']} depuis 2 séances — c'est normal, "
-                "ça arrive à tout le monde. Piste : vise +1 rep sur ta dernière série avant "
-                "de monter la charge.",
+                "message": f"Plateau sur {lift['label']} : vise +1 rep.",
             }
     return None

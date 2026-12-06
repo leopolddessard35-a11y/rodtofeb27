@@ -2,8 +2,8 @@ import { NavLink } from "react-router-dom";
 import { IconNutrition, IconSettings, IconToday, IconTraining } from "./Icons";
 
 const TABS = [
-  { to: "/", label: "Aujourd'hui", Icon: IconToday },
-  { to: "/entrainement", label: "Entraînement", Icon: IconTraining },
+  { to: "/", label: "Accueil", Icon: IconToday },
+  { to: "/entrainement", label: "Muscu", Icon: IconTraining },
   { to: "/nutrition", label: "Nutrition", Icon: IconNutrition },
   { to: "/reglages", label: "Réglages", Icon: IconSettings },
 ];

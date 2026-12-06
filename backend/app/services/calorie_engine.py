@@ -115,36 +115,32 @@ def evaluate(
     if recent_weighins < MIN_WEIGHINS or slope is None:
         return Recommendation(
             "insufficient_data", 0, slope,
-            "Pas assez de pesées récentes pour juger la tendance. Une pesée le matin, "
-            "quand tu y penses, suffit — on ajuste dès qu'on y voit clair.",
+            "Pas assez de pesées pour juger.",
         )
 
     logged = [k for d, k in kcal_by_day.items() if k and 0 <= (today - d).days < 7]
     avg_kcal = mean(logged) if len(logged) >= MIN_LOGGED_KCAL else None
     if avg_kcal is None:
-        notes.append("Moins de 4 jours loggés dans Yazio cette semaine : décision basée sur le poids seul.")
+        notes.append("Peu de jours loggés dans Yazio : basé sur le poids.")
 
     s7 = [v for d, v in steps_by_day.items() if v and 0 <= (today - d).days < 7]
     s28 = [v for d, v in steps_by_day.items() if v and 0 <= (today - d).days < 28]
     if s7 and s28 and mean(s7) > mean(s28) + STEPS_SPIKE:
         notes.append(
-            f"Tu marches plus que d'habitude (~{round(mean(s7)):,} pas/jour) : "
-            "ça brûle des calories et peut expliquer un poids qui stagne.".replace(",", " ")
+            "Plus de pas que d'habitude : ça peut freiner la prise."
         )
 
     if last_applied_on and (today - last_applied_on).days < COOLDOWN_DAYS:
         left = COOLDOWN_DAYS - (today - last_applied_on).days
         return Recommendation(
             "hold", 0, slope,
-            f"Dernier ajustement il y a {(today - last_applied_on).days} jours : on lui laisse "
-            f"le temps d'agir (encore {left} j). Rien à changer.", notes,
+            f"Ajustement récent : on le laisse agir encore {left} j.", notes,
         )
 
     if slope > FAST_MAX:
         return Recommendation(
             "decrease", -STEP, slope,
-            f"Ça monte un peu vite ({fr(slope)} kg/sem). On lisse avec −{STEP} kcal pour que "
-            "ce soit surtout du muscle.", notes,
+            f"Ça monte vite ({fr(slope)} kg/sem). On lisse.", notes,
         )
 
     palier = current_palier(trend, today)
@@ -152,8 +148,7 @@ def evaluate(
     if palier and latest is not None and latest < palier.level_kg - PALIER_SLACK:
         return Recommendation(
             "consolidate", CONSOLIDATE_STEP, slope,
-            f"Petit retour sous ton palier de {fr(palier.level_kg, '.1f')} kg — c'est normal après une "
-            f"période moins cadrée. +{CONSOLIDATE_STEP} kcal quelques jours pour y revenir.",
+            f"Léger recul sous ton palier de {fr(palier.level_kg, '.1f')} kg. Normal, on y revient.",
             notes, TIPS[:2],
         )
 
@@ -162,17 +157,15 @@ def evaluate(
         if target_kcal and avg_kcal is not None and avg_kcal < target_kcal - 100:
             return Recommendation(
                 "hold", 0, slope,
-                f"Le poids est stable, mais tu es en moyenne à {round(avg_kcal)} kcal pour un "
-                f"objectif de {target_kcal}. L'objectif actuel suffit — voici 3 façons faciles de l'atteindre.",
+                f"Ton objectif de {target_kcal} kcal suffit : vise-le avant d'augmenter.",
                 notes, TIPS,
             )
         return Recommendation(
             "increase", STEP, slope,
-            f"Poids stable depuis 10 jours alors que tu manges ce qu'il faut : ton corps s'est "
-            f"adapté. On monte doucement de +{STEP} kcal dans Yazio.", notes, TIPS[:1],
+            "Poids stable depuis 10 jours : on monte doucement.", notes, TIPS[:1],
         )
 
     return Recommendation(
         "hold", 0, slope,
-        f"Tu es dans la bonne zone ({fr(slope)} kg/sem). Continue comme ça, rien à changer.", notes,
+        "Bonne zone. Rien à changer.", notes,
     )
