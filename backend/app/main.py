@@ -10,7 +10,7 @@ from fastapi.staticfiles import StaticFiles
 
 from .config import REPO_ROOT, get_settings
 from .db import get_engine, init_db
-from .routers import garmin, imports, nutrition, recommendations, workouts, settings as settings_router
+from .routers import dashboard, garmin, imports, nutrition, recommendations, workouts, settings as settings_router
 
 DIST = REPO_ROOT / "frontend" / "dist"
 
@@ -58,6 +58,7 @@ def create_app() -> FastAPI:
     app.include_router(nutrition.router)
     app.include_router(garmin.router)
     app.include_router(recommendations.router)
+    app.include_router(dashboard.router)
 
     @app.get("/api/health")
     def health() -> dict:

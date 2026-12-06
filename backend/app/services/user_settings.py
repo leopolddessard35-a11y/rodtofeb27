@@ -1,4 +1,6 @@
 """User-editable settings stored in the settings table."""
+from datetime import timedelta
+
 from sqlmodel import Session, select
 
 from ..config import today
@@ -42,6 +44,9 @@ def read_settings(session: Session) -> dict:
 
 
 def update_settings(session: Session, data: dict) -> dict:
+    if data.get("kcal_target") and kv_get(session, "program_start") is None:
+        t = today()
+        kv_set(session, "program_start", (t - timedelta(days=t.weekday())).isoformat())
     if data.get("kcal_target"):
         set_kcal_target(session, int(data["kcal_target"]), "Réglage manuel")
     for key in KEYS:
