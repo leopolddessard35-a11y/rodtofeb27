@@ -310,17 +310,6 @@ code { font-size: 13px; background: var(--tile-2); padding: 2px 6px; border-radi
   .tile { min-height: 170px; padding: 18px 18px 16px; }
   .tiles { gap: 14px; }
 }
-/* In the 4-column layout the express button sits beside the dial: make it a proper action tile */
-@media (min-width: 880px) {
-  .pill.wide {
-    position: relative; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 14px;
-    border-radius: var(--radius); padding: 22px;
-  }
-  .pill.wide .dot { width: 64px; height: 64px; font-size: 26px; position: absolute; top: 22px; left: 22px; }
-  .pill.wide .t { font-size: 30px; letter-spacing: -0.03em; }
-  .pill.wide .s { font-size: 14px; margin-top: 4px; }
-  .pill.wide .chev { position: absolute; top: 24px; right: 22px; width: 40px; height: 40px; border-radius: 99px; display: grid; place-items: center; background: var(--hero-2); }
-}
 
 /* ======================================================================
    Glass layer — recipe adapted from genesis.live:
@@ -405,7 +394,6 @@ body::before {
 /* inner wells stay a touch darker than the glass so meters/toggles read */
 .tile .meter, .tile .toggle:not(.on), .tile .days7 span:not(.on), .segmented, .tile .go, .chip:not(.accent):not(.good), .preset .ico, .mini-bars span:not(.on) { background: var(--well); }
 .tile.dark .meter, .tile.dark .go, .tile.dark .mini-bars span:not(.on), .tile.dark .chip { background: var(--hero-well); }
-@media (min-width: 880px) { .pill.wide .chev { background: var(--hero-well); } }
 @media (hover: hover) and (pointer: fine) {
   button.tile:hover, .preset:hover { box-shadow: var(--shadow), 0 18px 38px rgba(60, 45, 30, 0.12); }
 }
@@ -416,3 +404,18 @@ body::before {
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tab-ind { background: rgba(255, 255, 255, 0.14); } }
 :root[data-theme="dark"] .tab-ind { background: rgba(255, 255, 255, 0.14); }
+
+/* Header actions: the compact express button only shows on wide screens,
+   where the dial spans two rows and the four small tiles sit beside it (2 × 2). */
+.head-actions { display: flex; align-items: center; gap: 10px; }
+.head-express { display: none; gap: 8px; align-items: center; box-shadow: 0 8px 22px rgba(240, 102, 42, 0.28); }
+@media (min-width: 880px) {
+  .head-express { display: inline-flex; }
+  .tiles > .pill.wide { display: none; }
+  .tiles > .tall { grid-row: span 2; }
+  .tiles > .tall .dial { margin-block: auto; width: 280px !important; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .head-express { transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease); }
+  .head-express:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(240, 102, 42, 0.36); }
+}

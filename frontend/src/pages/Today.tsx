@@ -56,13 +56,18 @@ export function Today() {
           <div className="eyebrow">{fmtLongToday(d.today)}</div>
           <h1>Bonjour</h1>
         </div>
-        <button className="round" onClick={() => sync.mutate()} aria-label="Synchroniser Garmin" disabled={sync.isPending}>
+        <div className="head-actions">
+          <button className="btn primary head-express" onClick={() => setOpen("express")}>
+            <span aria-hidden>⚡</span> Séance express
+          </button>
+          <button className="round" onClick={() => sync.mutate()} aria-label="Synchroniser Garmin" disabled={sync.isPending}>
           <span className={sync.isPending ? "spin" : ""} style={{ display: "inline-block" }}>↻</span>
-        </button>
+          </button>
+        </div>
       </header>
 
       <div className="tiles">
-        <Tile label="Road to Feb 27" dark className="wide" onOpen={() => setOpen("countdown")}>
+        <Tile label="Road to Feb 27" dark className="wide tall" onOpen={() => setOpen("countdown")}>
           <Dial value={elapsed} size={230} onDark>
             <div>
               <div className="muted">jours restants</div>

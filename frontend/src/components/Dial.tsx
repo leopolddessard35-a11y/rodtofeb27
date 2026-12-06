@@ -44,7 +44,7 @@ export function Dial({ value, size = 220, ticks = 44, onDark, children }: Props)
     );
   });
   return (
-    <div className="dial" style={{ position: "relative", width: size, maxWidth: "100%", aspectRatio: "1 / 0.86", margin: "0 auto" }}>
+    <div className="dial" style={{ position: "relative", width: size, maxWidth: "100%", aspectRatio: "1 / 0.86", marginInline: "auto" }}>
       <svg viewBox={`0 0 ${size} ${size}`} width="100%" aria-hidden style={{ position: "absolute", top: 0, left: 0 }}>{lines}</svg>
       <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", textAlign: "center", paddingTop: size * 0.06 }}>
         {children}
