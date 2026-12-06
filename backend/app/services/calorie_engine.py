@@ -46,6 +46,11 @@ class Recommendation:
         return asdict(self)
 
 
+def fr(n: float, fmt: str = "+.2f") -> str:
+    """French decimal formatting for user-facing messages."""
+    return format(n, fmt).replace(".", ",").replace("-", "−")
+
+
 def trend_series(weights: dict[date, float]) -> dict[date, float]:
     """Trailing 7-day mean of the available weigh-ins, for every day that has one in its window."""
     if not weights:
@@ -138,7 +143,7 @@ def evaluate(
     if slope > FAST_MAX:
         return Recommendation(
             "decrease", -STEP, slope,
-            f"Ça monte un peu vite (+{slope:.2f} kg/sem). On lisse avec −{STEP} kcal pour que "
+            f"Ça monte un peu vite ({fr(slope)} kg/sem). On lisse avec −{STEP} kcal pour que "
             "ce soit surtout du muscle.", notes,
         )
 
@@ -147,7 +152,7 @@ def evaluate(
     if palier and latest is not None and latest < palier.level_kg - PALIER_SLACK:
         return Recommendation(
             "consolidate", CONSOLIDATE_STEP, slope,
-            f"Petit retour sous ton palier de {palier.level_kg:.1f} kg — c'est normal après une "
+            f"Petit retour sous ton palier de {fr(palier.level_kg, '.1f')} kg — c'est normal après une "
             f"période moins cadrée. +{CONSOLIDATE_STEP} kcal quelques jours pour y revenir.",
             notes, TIPS[:2],
         )
@@ -169,5 +174,5 @@ def evaluate(
 
     return Recommendation(
         "hold", 0, slope,
-        f"Tu es dans la bonne zone ({slope:+.2f} kg/sem). Continue comme ça, rien à changer.", notes,
+        f"Tu es dans la bonne zone ({fr(slope)} kg/sem). Continue comme ça, rien à changer.", notes,
     )

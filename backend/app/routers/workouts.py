@@ -8,6 +8,7 @@ from ..config import today
 from ..db import get_session
 from ..models import Exercise, Workout, WorkoutSet
 from ..services.compensation import list_presets, log_compensation
+from ..services.progression import display_name
 from ..services.volume import set_weight
 
 router = APIRouter(prefix="/api", tags=["workouts"])
@@ -27,7 +28,7 @@ def workout_summary(session: Session, w: Workout) -> dict:
     ).all()
     exercises: dict[str, dict] = {}
     for s, ex in rows:
-        e = exercises.setdefault(ex.name, {"name": ex.name, "sets": 0, "best": None})
+        e = exercises.setdefault(ex.name, {"name": display_name(ex.name), "sets": 0, "best": None})
         if set_weight(s):
             e["sets"] += 1
             if s.weight_kg and (e["best"] is None or s.weight_kg > e["best"]["weight_kg"]):

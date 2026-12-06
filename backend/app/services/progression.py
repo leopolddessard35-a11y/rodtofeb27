@@ -14,6 +14,17 @@ FRENCH = {
     "chin up": "Tractions supination",
     "lateral raise": "Élévations latérales",
     "bent over one arm row": "Rowing haltère",
+    "bicep curl": "Curl biceps",
+    "crunch": "Crunchs",
+    "triceps extension": "Extension triceps",
+    "bench press": "Développé couché",
+    "shoulder press": "Développé militaire",
+    "overhead press": "Développé militaire",
+    "chest fly": "Écarté",
+    "reverse fly": "Oiseau",
+    "hammer curl": "Curl marteau",
+    "shrug": "Haussements d'épaules",
+    "plank": "Gainage",
 }
 
 

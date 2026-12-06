@@ -1,0 +1,159 @@
+export type Muscle = "pecs" | "dos" | "epaules" | "bras" | "abdos";
+export type Volume = Record<Muscle, number>;
+
+export interface Recommendation {
+  id: number | null;
+  kind: "increase" | "decrease" | "hold" | "consolidate" | "insufficient_data";
+  delta_kcal: number;
+  trend_kg_per_week: number | null;
+  message: string;
+  notes: string[];
+  tips: string[];
+  kcal_target: number | null;
+}
+
+export interface LiftSession {
+  date: string;
+  e1rm: number;
+  best_set: { weight_kg: number | null; reps: number };
+}
+
+export interface KeyLift {
+  exercise: string;
+  label: string;
+  sessions: LiftSession[];
+  stalled: boolean;
+}
+
+export interface Week {
+  start: string;
+  sessions: number;
+  held: boolean;
+  current: boolean;
+}
+
+export interface GarminStatus {
+  state: "ok" | "needs_login" | "error";
+  last_sync: string | null;
+  error: string | null;
+}
+
+export interface Dashboard {
+  today: string;
+  goal_date: string;
+  days_left: number;
+  message_of_day: string;
+  consistency: { weeks: Week[]; held_count: number; total: number; active_days_month: number };
+  weight: {
+    trend: number | null;
+    slope_kg_per_week: number | null;
+    palier: { level_kg: number; since: string; days_held: number } | null;
+    points: { date: string; weight: number | null; trend: number }[];
+  };
+  recommendation: Recommendation;
+  nutrition: {
+    avg_kcal_7d: number | null;
+    avg_protein_7d: number | null;
+    logged_days_7d: number;
+    kcal_target: number | null;
+    protein_target_g: number | null;
+  };
+  volume_week: Volume;
+  volume_history: ({ week_start: string } & Volume)[];
+  key_lifts: KeyLift[];
+  stall_alert: { exercise: string; message: string } | null;
+  latest_metrics: {
+    date: string;
+    weight_kg: number | null;
+    steps: number | null;
+    sleep_seconds: number | null;
+    sleep_score: number | null;
+    body_battery_high: number | null;
+  } | null;
+  garmin: GarminStatus;
+  onboarded: boolean;
+}
+
+export interface Preset {
+  id: string;
+  name: string;
+  duration: string;
+  emoji: string;
+  exercises: { name: string; sets: number; reps?: number; seconds?: number }[];
+}
+
+export interface WorkoutSummary {
+  id: number;
+  date: string;
+  source: "liftosaur" | "compensation" | "manual";
+  label: string | null;
+  exercises: { name: string; sets: number; best: { weight_kg: number; reps: number } | null }[];
+}
+
+export interface Settings {
+  kcal_target: number | null;
+  protein_target_g: number | null;
+  start_weight_kg: number | null;
+  key_lifts: string[];
+  lower_body_rest: boolean;
+  onboarded: boolean;
+}
+
+export interface NutritionDay {
+  date: string;
+  kcal: number | null;
+  protein_g: number | null;
+  carbs_g: number | null;
+  fat_g: number | null;
+  source: string;
+}
+
+export interface ImportResult {
+  workouts_added: number;
+  workouts_skipped: number;
+  sets_added: number;
+  lower_body_exercises: string[];
+  already_imported: boolean;
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(path, init);
+  if (!res.ok) {
+    let detail = "";
+    try {
+      detail = (await res.json()).detail ?? "";
+    } catch {
+      /* not json */
+    }
+    throw new Error(detail || "Le serveur n'a pas répondu. Vérifie que l'app tourne sur le Mac.");
+  }
+  return res.json() as Promise<T>;
+}
+
+const json = (method: string, body?: unknown): RequestInit => ({
+  method,
+  headers: { "Content-Type": "application/json" },
+  body: body === undefined ? undefined : JSON.stringify(body),
+});
+
+export const api = {
+  dashboard: () => request<Dashboard>("/api/dashboard"),
+  presets: () => request<Preset[]>("/api/compensation/presets"),
+  logCompensation: (body: { preset_id: string; date?: string; effort?: "hard" | "easy" }) =>
+    request<WorkoutSummary>("/api/compensation", json("POST", body)),
+  workouts: (limit = 40) => request<WorkoutSummary[]>(`/api/workouts?limit=${limit}`),
+  deleteWorkout: (id: number) => request<{ deleted: number }>(`/api/workouts/${id}`, json("DELETE")),
+  settings: () => request<Settings>("/api/settings"),
+  saveSettings: (body: Partial<Settings>) => request<Settings>("/api/settings", json("PUT", body)),
+  nutrition: (days = 28) => request<{ days: NutritionDay[] }>(`/api/nutrition?days=${days}`),
+  saveNutrition: (body: { date: string; kcal: number; protein_g?: number | null }) =>
+    request<{ saved: number }>("/api/nutrition/manual", json("POST", body)),
+  decide: (id: number, action: "apply" | "dismiss") =>
+    request<{ status: string }>(`/api/recommendation/${id}/${action}`, json("POST")),
+  garminSync: () => request<GarminStatus>("/api/garmin/sync", json("POST")),
+  importLiftosaur: (file: File) => {
+    const fd = new FormData();
+    fd.append("file", file);
+    return request<ImportResult>("/api/import/liftosaur", { method: "POST", body: fd });
+  },
+};
