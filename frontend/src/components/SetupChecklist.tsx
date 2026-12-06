@@ -1,15 +1,14 @@
 import { useState } from "react";
 import type { Dashboard } from "../api";
-import { GuideSheet, isStandalone, type GuideId } from "../details/Guides";
+import { GuideSheet, PROGRAM_COPIED, isStandalone, type GuideId } from "../details/Guides";
 
 const KEY = "rtf27-setup-hidden";
-const PROGRAM_KEY = "rtf27-program-copied";
 
 /** "Bien démarrer": one line per connection, each opening its step-by-step guide. */
 export function SetupChecklist({ d, onGoals }: { d: Dashboard; onGoals: () => void }) {
   const [hidden, setHidden] = useState(() => localStorage.getItem(KEY) === "1");
   const [open, setOpen] = useState<GuideId | null>(null);
-  const [programDone, setProgramDone] = useState(() => localStorage.getItem(PROGRAM_KEY) === "1");
+  const [programDone, setProgramDone] = useState(() => localStorage.getItem(PROGRAM_COPIED) === "1");
   const s = d.setup;
   const steps: { id: GuideId; label: string; done: boolean }[] = [
     { id: "goals", label: "Objectifs calories et protéines", done: s.goals },
@@ -22,12 +21,10 @@ export function SetupChecklist({ d, onGoals }: { d: Dashboard; onGoals: () => vo
   const left = steps.filter((x) => !x.done).length;
   if (hidden || left === 0) return null;
 
-  const openStep = (id: GuideId) => {
-    if (id === "program") {
-      localStorage.setItem(PROGRAM_KEY, "1");
-      setProgramDone(true);
-    }
-    setOpen(id);
+  const openStep = (id: GuideId) => setOpen(id);
+  const closeStep = () => {
+    setProgramDone(localStorage.getItem(PROGRAM_COPIED) === "1");
+    setOpen(null);
   };
 
   return (
@@ -48,7 +45,7 @@ export function SetupChecklist({ d, onGoals }: { d: Dashboard; onGoals: () => vo
           </li>
         ))}
       </ul>
-      {open && <GuideSheet id={open} onClose={() => setOpen(null)} onGoals={() => { setOpen(null); onGoals(); }} />}
+      {open && <GuideSheet id={open} onClose={closeStep} onGoals={() => { closeStep(); onGoals(); }} />}
     </section>
   );
 }

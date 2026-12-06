@@ -5,6 +5,8 @@ import { Sheet } from "../components/Sheet";
 import { useToast } from "../components/Toast";
 import { copyText } from "../clipboard";
 
+export const PROGRAM_COPIED = "rtf27-program-copied";
+
 export type GuideId = "goals" | "garmin" | "program" | "liftosaur" | "yazio" | "home" | "widget" | "weighin";
 
 export const isStandalone = () =>
@@ -78,9 +80,11 @@ export function GarminConnect({ onDone }: { onDone?: () => void }) {
 export function ProgramSheet({ onClose }: { onClose: () => void }) {
   const toast = useToast();
   const program = useQuery({ queryKey: ["program"], queryFn: api.program, staleTime: Infinity });
-  const copy = () =>
-    program.data &&
+  const copy = () => {
+    if (!program.data) return;
+    localStorage.setItem(PROGRAM_COPIED, "1");
     toast({ text: copyText(program.data.text) ? "Programme copié ✓" : "Copie impossible : sélectionne le texte en bas" });
+  };
   return (
     <Sheet title="Programme Liftosaur" onClose={onClose}>
       <div className="section">
@@ -100,7 +104,9 @@ export function ProgramSheet({ onClose }: { onClose: () => void }) {
       {program.data?.days.map((d) => (
         <div className="section" key={d.name}>
           <h3>{d.name}</h3>
-          <ul className="plain">{d.exercises.map((e) => <li key={e}>{e}</li>)}</ul>
+          <ul className="exlist">{d.exercises.map((e, i) => (
+            <li key={i}><span><span className="fr">{e.label}</span><span className="en">{e.name}</span></span><span className="sch">{e.scheme}</span></li>
+          ))}</ul>
         </div>
       ))}
       {program.data && (

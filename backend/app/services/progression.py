@@ -27,11 +27,25 @@ FRENCH = {
     "hammer curl": "Curl marteau",
     "shrug": "Haussements d'épaules",
     "plank": "Gainage",
+    "incline row": "Rowing incliné sur banc",
+    "hanging knee raise": "Relevés de genoux à la barre",
+    "arnold press": "Développé Arnold",
+    "push up": "Pompes",
+    "pike push up": "Pompes piquées",
+    "diamond push up": "Pompes diamant",
+    "side plank": "Gainage latéral",
 }
+EQUIPMENT_FR = {"band": "élastique", "barbell": "barre", "cable": "poulie"}
 
 
 def display_name(name: str) -> str:
-    return FRENCH.get(normalize_lift_name(name), name)
+    """'Lateral Raise, Band' → 'Élévations latérales (élastique)'. Unknown names stay as they are."""
+    base, _, equipment = name.partition(", ")
+    fr = FRENCH.get(normalize_lift_name(name)) or FRENCH.get(base.strip().lower())
+    if fr is None:
+        return name
+    extra = EQUIPMENT_FR.get(equipment.strip().lower())
+    return f"{fr} ({extra})" if extra else fr
 
 
 def epley(weight: float, reps: int) -> float:

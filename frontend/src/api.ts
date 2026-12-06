@@ -164,9 +164,11 @@ export interface Settings {
   onboarded: boolean;
 }
 
+export interface ProgramExercise { name: string; label: string; scheme: string }
+
 export interface ProgramDay {
   name: string;
-  exercises: string[];
+  exercises: ProgramExercise[];
 }
 
 export interface NutritionDay {

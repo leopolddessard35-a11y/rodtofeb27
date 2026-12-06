@@ -49,16 +49,22 @@ export function SourcesAlert({ d, onOpen }: { d: Dashboard; onOpen: () => void }
 
 const SEEN = "rtf27-record-seen";
 
-export function RecordCard({ r }: { r: LiftRecord }) {
-  const key = `${r.exercise}|${r.date}`;
-  const [hidden, setHidden] = useState(() => localStorage.getItem(SEEN) === key);
-  if (hidden) return null;
+/** One celebration at a time: a fresh record first, otherwise the Sunday review. */
+export function Celebration({ d, onReview }: { d: Dashboard; onReview: () => void }) {
+  const r = d.new_record;
+  const key = r ? `${r.exercise}|${r.date}` : "";
+  const [seen, setSeen] = useState(() => localStorage.getItem(SEEN));
+  if (r && seen !== key) return <RecordCard r={r} onThanks={() => { localStorage.setItem(SEEN, key); setSeen(key); }} />;
+  return <ReviewTile d={d} onOpen={onReview} />;
+}
+
+function RecordCard({ r, onThanks }: { r: LiftRecord; onThanks: () => void }) {
   return (
     <section className="tile wide full record" aria-live="polite">
       <div className="confetti" aria-hidden>{Array.from({ length: 14 }, (_, i) => <i key={i} style={{ ["--i" as string]: i }} />)}</div>
       <div className="top">
         <span className="label">Nouveau record 🏆</span>
-        <button className="btn small ghost" onClick={() => { localStorage.setItem(SEEN, key); setHidden(true); }}>Merci !</button>
+        <button className="btn small ghost" onClick={onThanks}>Merci !</button>
       </div>
       <strong className="plan-title">{r.label} : {r.text}</strong>
       <div className="muted">{fmtDay(r.date, { weekday: "long", day: "numeric", month: "long" })} · ta meilleure performance sur cet exercice.</div>
@@ -114,7 +120,7 @@ export function MilestonesTile({ d, onOpen }: { d: Dashboard; onOpen: () => void
   const done = ms.filter((m) => m.done).length;
   const next = [...ms].filter((m) => !m.done).sort((a, b) => b.progress - a.progress)[0];
   return (
-    <Tile label="Étapes vers le 1er février" className="wide full compact" onOpen={onOpen}>
+    <Tile label="Étapes vers le 1er février" className="wide compact" onOpen={onOpen}>
       <div className="milestone-row">
         <div className="badges" aria-hidden>{ms.filter((m) => m.done).slice(-6).map((m) => <span key={m.id}>{m.emoji}</span>)}</div>
         <div className="num s">{done}<small>/ {ms.length}</small></div>

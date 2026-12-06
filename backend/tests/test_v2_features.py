@@ -282,3 +282,15 @@ def test_next_target_never_exceeds_the_32kg_dumbbells():
     nxt = next_target([(32, 10), (32, 10), (32, 10)], "Bent Over One Arm Row")
     assert nxt["weight_kg"] == 32 and nxt["reps"] == 11 and nxt["kind"] == "reps"
     assert "tempo" in nxt["text"]
+
+
+def test_program_days_carry_french_labels_and_scheme(client):
+    days = client.get("/api/program").json()["days"]
+    first = days[0]["exercises"][0]
+    assert first["name"] == "Incline Bench Press, Dumbbell"
+    assert first["label"] == "Développé incliné haltères" and first["scheme"] == "4 × 6 · 20 kg"
+    labels = {e["label"] for d in days for e in d["exercises"]}
+    assert "Élévations latérales (élastique)" in labels and "Pompes" in labels
+    import re
+
+    assert not [lab for lab in labels if re.search(r"\b(Press|Raise|Row|Push|Fly|Curl Up)\b", lab)], labels

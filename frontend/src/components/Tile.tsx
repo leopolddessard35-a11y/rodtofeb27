@@ -17,9 +17,10 @@ export function Tile({ label, onOpen, dark, className = "", badge, children }: P
     </div>
   );
   return onOpen ? (
-    <button className={cls} onClick={onOpen} aria-label={`${label} — détails`}>
+    <button className={cls} onClick={onOpen}>
       {top}
       {children}
+      <span className="sr-only"> · voir le détail</span>
     </button>
   ) : (
     <section className={cls}>

@@ -203,7 +203,9 @@ export function NextSessionDetail({ d, onClose }: P) {
       {day && (
         <div className="section">
           <h3>Au programme</h3>
-          <ul className="plain">{day.exercises.map((e) => <li key={e}>{e}</li>)}</ul>
+          <ul className="exlist">{day.exercises.map((e, i) => (
+            <li key={i}><span><span className="fr">{e.label}</span><span className="en">{e.name}</span></span><span className="sch">{e.scheme}</span></li>
+          ))}</ul>
         </div>
       )}
     </Sheet>
