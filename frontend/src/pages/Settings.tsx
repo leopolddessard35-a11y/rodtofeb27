@@ -47,7 +47,7 @@ export function Settings() {
     if (f) upload.mutate(f);
   };
   const garmin = dash.data?.garmin;
-  const ingestUrl = `${window.location.origin}/api/nutrition/ingest`;
+  const ingestUrl = `${window.location.origin}/api/nutrition/health`;
 
   return (
     <>

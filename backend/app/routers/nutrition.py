@@ -8,7 +8,7 @@ from sqlmodel import Session, select
 from ..config import today
 from ..db import get_session
 from ..models import NutritionDay
-from ..services.yazio_import import ingest_nutrition
+from ..services.yazio_import import ingest_health_lines, ingest_nutrition
 
 router = APIRouter(prefix="/api/nutrition", tags=["nutrition"])
 
@@ -28,6 +28,19 @@ class ManualIn(BaseModel):
 @router.post("/ingest")
 def ingest(body: IngestIn, session: Session = Depends(get_session)) -> dict:
     return {"saved": ingest_nutrition(session, body.days, "yazio_shortcut")}
+
+
+class HealthLinesIn(BaseModel):
+    kcal: str | None = None
+    protein_g: str | None = None
+    carbs_g: str | None = None
+    fat_g: str | None = None
+
+
+@router.post("/health")
+def health_lines(body: HealthLinesIn, session: Session = Depends(get_session)) -> dict:
+    """Simple format for the iOS Shortcut: one 'YYYY-MM-DD;value' line per day."""
+    return {"saved": ingest_health_lines(session, body.model_dump())}
 
 
 @router.post("/manual")
