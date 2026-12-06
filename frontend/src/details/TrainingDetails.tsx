@@ -69,6 +69,17 @@ export function LiftDetail({ l, onClose }: { l: KeyLift; onClose: () => void }) 
           {last ? `Dernière séance · ${fmtDay(last.date, { weekday: "long", day: "numeric", month: "short" })}` : "Pas encore de séance"}
         </div>
       </div>
+      {l.next && (
+        <div className="section">
+          <h3>Prochaine cible</h3>
+          <div className="num s" style={{ color: "var(--accent)" }}>{l.next.text}</div>
+          <p className="prose muted" style={{ marginTop: 8 }}>
+            {l.next.kind === "weight"
+              ? `Toutes les séries au sommet (${l.range[1]} reps) : on monte la charge et on repart à ${l.range[0]}.`
+              : `+1 rep sur la même charge. Fourchette ${l.range[0]}–${l.range[1]} reps.`}
+          </p>
+        </div>
+      )}
       {l.stalled && (
         <div className="section">
           <h3>Petit plateau</h3>
@@ -124,7 +135,7 @@ export function SessionsDetail({ onClose }: { onClose: () => void }) {
             <span className="grow">
               <div style={{ fontWeight: 600 }}>{fmtDay(w.date, { weekday: "short", day: "numeric", month: "short" })}</div>
               <div className="muted ellipsis">
-                {w.source === "compensation" ? `⚡ ${w.label}` : w.exercises.map((e) => e.name).join(" · ")}
+                {w.source === "compensation" ? `⚡ ${w.label}` : w.source === "rescue" ? `🌙 ${w.label}` : w.exercises.map((e) => e.name).join(" · ")}
               </div>
             </span>
             {confirmId === w.id ? (

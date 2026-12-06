@@ -124,6 +124,23 @@ export function CaloriesDetail({ d, onClose }: P) {
         <div className="muted" style={{ marginTop: 6 }}>Objectif {fmtNum(n.kcal_target)} kcal · {n.logged_days_7d}/7 jours loggés</div>
       </div>
       <div className="section">
+        <h3>Aujourd'hui</h3>
+        <div className="macros">
+          <span><b>{fmtNum(n.today.kcal)}</b><small>kcal</small></span>
+          <span><b>{fmtNum(n.today.protein_g)}</b><small>prot. g</small></span>
+          <span><b>{fmtNum(n.today.carbs_g)}</b><small>gluc. g</small></span>
+          <span><b>{fmtNum(n.today.fat_g)}</b><small>lip. g</small></span>
+        </div>
+        {d.refuel.status === "gap" || d.refuel.status === "ok" ? (
+          <p className="prose" style={{ marginTop: 12, fontWeight: 600 }}>{d.refuel.message}</p>
+        ) : n.today.gap != null && n.today.gap > 0 ? (
+          <p className="prose muted" style={{ marginTop: 12 }}>Encore {fmtNum(n.today.gap)} kcal pour atteindre l'objectif.</p>
+        ) : null}
+        {d.refuel.status === "gap" && d.refuel.ideas.length > 0 && (
+          <ul className="plain" style={{ marginTop: 8 }}>{d.refuel.ideas.map((i) => <li key={i}>{i}</li>)}</ul>
+        )}
+      </div>
+      <div className="section">
         <h3>Conseil</h3>
         <p className="prose" style={{ fontWeight: 600 }}>{rec.message}</p>
         {rec.notes.map((t) => <p key={t} className="prose muted">{t}</p>)}
@@ -153,6 +170,42 @@ export function CaloriesDetail({ d, onClose }: P) {
         <h3>Comment l'app décide</h3>
         <p className="prose muted">+150 kcal si le poids stagne 10 jours alors que tu atteins ton objectif. −150 seulement si ça monte de plus de 0,4 kg/semaine. Jamais deux changements en moins de 10 jours.</p>
       </div>
+    </Sheet>
+  );
+}
+
+export function NextSessionDetail({ d, onClose }: P) {
+  const program = useQuery({ queryKey: ["program"], queryFn: api.program, staleTime: Infinity });
+  const name = d.today_plan.next_day;
+  const day = program.data?.days.find((x) => x.name === name);
+  return (
+    <Sheet title="Prochaine séance" onClose={onClose}>
+      <div className="section">
+        <div className="num s">{name}</div>
+        <p className="prose muted" style={{ marginTop: 8 }}>Rotation A → B → C, dans l'ordre, quel que soit le jour. Mercredi et jeudi soir : renfo léger seulement.</p>
+      </div>
+      <div className="section rows">
+        {d.key_lifts.map((l) => (
+          <div key={l.exercise}>
+            <span className="grow">
+              <div style={{ fontWeight: 600 }}>{l.label}</div>
+              <div className="muted">fourchette {l.range[0]}–{l.range[1]} reps</div>
+            </span>
+            <span className="v" style={{ fontWeight: 600, color: "var(--accent)" }}>{l.next?.text ?? "—"}</span>
+          </div>
+        ))}
+      </div>
+      <div className="section">
+        <h3>La règle (double progression)</h3>
+        <p className="prose">Même charge, +1 rep par séance. Quand toutes les séries atteignent le haut de la fourchette, +2 kg et on repart du bas.</p>
+        <p className="prose muted">Rater la cible n'est pas un échec : on refait la même la fois suivante.</p>
+      </div>
+      {day && (
+        <div className="section">
+          <h3>Au programme</h3>
+          <ul className="plain">{day.exercises.map((e) => <li key={e}>{e}</li>)}</ul>
+        </div>
+      )}
     </Sheet>
   );
 }

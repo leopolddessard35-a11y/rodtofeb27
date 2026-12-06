@@ -10,7 +10,7 @@ MON = date(2026, 12, 7)
 
 def test_presets_available():
     ids = [p["id"] for p in list_presets()]
-    assert ids == ["express", "complete", "elastique"]
+    assert ids == ["express", "complete", "elastique", "renfo20"]
 
 
 def test_express_volume(session):

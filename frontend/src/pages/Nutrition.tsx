@@ -16,7 +16,7 @@ const axis = { tickLine: false, axisLine: false, tick: { fontSize: 11 } } as con
 function AddDay({ onClose }: { onClose: () => void }) {
   const qc = useQueryClient();
   const toast = useToast();
-  const [f, setF] = useState({ date: isoToday(), kcal: "", protein: "" });
+  const [f, setF] = useState({ date: isoToday(), kcal: "", protein: "", carbs: "", fat: "" });
   const save = useMutation({
     mutationFn: api.saveNutrition,
     onSuccess: () => {
@@ -30,7 +30,8 @@ function AddDay({ onClose }: { onClose: () => void }) {
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          save.mutate({ date: f.date, kcal: Number(f.kcal), protein_g: f.protein ? Number(f.protein) : null });
+          const num = (v: string) => (v ? Number(v) : null);
+          save.mutate({ date: f.date, kcal: Number(f.kcal), protein_g: num(f.protein), carbs_g: num(f.carbs), fat_g: num(f.fat) });
         }}
       >
         <div className="section">
@@ -45,6 +46,14 @@ function AddDay({ onClose }: { onClose: () => void }) {
           <div className="field">
             <label htmlFor="n-prot">Protéines (g)</label>
             <input id="n-prot" inputMode="numeric" placeholder="130" value={f.protein} onChange={(e) => setF({ ...f, protein: e.target.value.replace(/\D/g, "") })} />
+          </div>
+          <div className="field">
+            <label htmlFor="n-carbs">Glucides (g)</label>
+            <input id="n-carbs" inputMode="numeric" placeholder="350" value={f.carbs} onChange={(e) => setF({ ...f, carbs: e.target.value.replace(/\D/g, "") })} />
+          </div>
+          <div className="field">
+            <label htmlFor="n-fat">Lipides (g)</label>
+            <input id="n-fat" inputMode="numeric" placeholder="90" value={f.fat} onChange={(e) => setF({ ...f, fat: e.target.value.replace(/\D/g, "") })} />
           </div>
         </div>
         <p className="prose muted" style={{ margin: "0 6px 14px" }}>Utile si le raccourci Yazio n'a pas tourné. Une journée déjà présente est remplacée.</p>
@@ -92,7 +101,7 @@ function History({ kind, onClose }: { kind: "kcal" | "protein"; onClose: () => v
         {[...data].reverse().slice(0, 10).map((x) => (
           <div key={x.date}>
             <span className="grow">{fmtDay(x.date, { weekday: "short", day: "numeric", month: "short" })}</span>
-            <span className="v">{fmtNum(isK ? x.kcal : x.protein_g)} {isK ? "kcal" : "g"}</span>
+            <span className="v">{fmtNum(isK ? x.kcal : x.protein_g)} {isK ? "kcal" : "g"}{isK && x.protein_g != null ? ` · P ${fmtNum(x.protein_g)} G ${fmtNum(x.carbs_g)} L ${fmtNum(x.fat_g)}` : ""}</span>
           </div>
         ))}
         {data.length === 0 && <div className="muted">Aucune journée. Le raccourci Yazio les ajoutera chaque soir.</div>}
@@ -159,9 +168,23 @@ export function Nutrition() {
 
         <Tile label="Protéines" onOpen={() => setOpen("protein")}>
           <div className="num s"><CountUp value={n.avg_protein_7d} format={(v) => fmtNum(v)} /><small>g</small></div>
-          <div className="muted">sur {fmtNum(n.protein_target_g)} g</div>
+          <div className="muted">sur {fmtNum(n.protein_target_g)} g · G {fmtNum(n.avg_carbs_7d)} · L {fmtNum(n.avg_fat_7d)}</div>
           <span className="spacer" />
           <div className="meter"><span style={{ width: `${pRatio * 100}%`, background: "var(--hero)" }} /></div>
+        </Tile>
+
+        <Tile label="Aujourd'hui" className="wide compact" onOpen={() => setOpen("kcal")}>
+          <div className="macros">
+            <span><b>{fmtNum(n.today.kcal)}</b><small>kcal</small></span>
+            <span><b>{fmtNum(n.today.protein_g)}</b><small>prot. g</small></span>
+            <span><b>{fmtNum(n.today.carbs_g)}</b><small>gluc. g</small></span>
+            <span><b>{fmtNum(n.today.fat_g)}</b><small>lip. g</small></span>
+          </div>
+          <div className="muted">
+            {d.refuel.status === "gap" ? d.refuel.message
+              : n.today.kcal == null ? "Pas encore reçu de Yazio aujourd'hui."
+              : n.today.gap != null && n.today.gap > 0 ? `Encore ${fmtNum(n.today.gap)} kcal d'ici ce soir.` : "Objectif du jour atteint ✓"}
+          </div>
         </Tile>
 
         <Tile label="Journées notées" onOpen={() => setOpen("logged")}>

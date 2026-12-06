@@ -5,9 +5,10 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 from sqlmodel import Session, select
 
-from ..config import today
+from ..config import now_local, today
 from ..db import get_session
 from ..models import NutritionDay
+from ..services.refuel import refuel
 from ..services.yazio_import import ingest_health_lines, ingest_nutrition
 
 router = APIRouter(prefix="/api/nutrition", tags=["nutrition"])
@@ -39,8 +40,19 @@ class HealthLinesIn(BaseModel):
 
 @router.post("/health")
 def health_lines(body: HealthLinesIn, session: Session = Depends(get_session)) -> dict:
-    """Simple format for the iOS Shortcut: one 'YYYY-MM-DD;value' line per day."""
-    return {"saved": ingest_health_lines(session, body.model_dump())}
+    """Simple format for the iOS Shortcut: one 'YYYY-MM-DD;value' line per day.
+
+    `notification` is a ready-to-show line (empty when there is nothing to say): the evening
+    Shortcut displays it, which is how the « Ravitaillement » reminder reaches the iPhone.
+    """
+    saved = ingest_health_lines(session, body.model_dump())
+    r = refuel(session, now_local())
+    return {"saved": saved, "notification": r["message"] if r["status"] in ("gap", "ok") else ""}
+
+
+@router.get("/refuel")
+def get_refuel(session: Session = Depends(get_session)) -> dict:
+    return refuel(session, now_local())
 
 
 @router.post("/manual")

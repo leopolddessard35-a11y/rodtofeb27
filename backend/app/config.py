@@ -43,3 +43,10 @@ def get_settings() -> AppConfig:
 def today() -> date:
     cfg = get_settings()
     return cfg.today or datetime.now(cfg.zone).date()
+
+
+def now_local() -> datetime:
+    """Local wall-clock time (date part follows the `today` override used by demos/tests)."""
+    cfg = get_settings()
+    n = datetime.now(cfg.zone)
+    return n.replace(year=cfg.today.year, month=cfg.today.month, day=cfg.today.day) if cfg.today else n

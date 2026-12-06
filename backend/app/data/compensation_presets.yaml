@@ -26,3 +26,14 @@
     - {name: Face pull élastique, sets: 2, reps: 15, muscles: {epaules: 1.0, dos: 0.5}}
     - {name: Curl élastique, sets: 2, reps: 15, muscles: {bras: 1.0}}
     - {name: Pompes, sets: 2, reps: 15, muscles: {pecs: 1.0, epaules: 0.5, bras: 0.5}}
+- id: renfo20
+  name: Renfo PDC
+  duration: 20 min
+  emoji: "🌙"
+  exercises:
+    - {name: Pompes, sets: 3, reps: 12, muscles: {pecs: 1.0, epaules: 0.5, bras: 0.5}}
+    - {name: Pike push-ups, sets: 3, reps: 8, muscles: {epaules: 1.0, bras: 0.5}}
+    - {name: Pompes diamant, sets: 2, reps: 10, muscles: {bras: 1.0, pecs: 0.5}}
+    - {name: Oiseau élastique, sets: 3, reps: 15, muscles: {epaules: 1.0, dos: 0.5}}
+    - {name: Gainage latéral, sets: 2, seconds: 30, muscles: {abdos: 1.0}}
+    - {name: Gainage, sets: 2, seconds: 45, muscles: {abdos: 1.0}}

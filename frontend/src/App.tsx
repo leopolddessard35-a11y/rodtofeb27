@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Route, Routes } from "react-router-dom";
 import { api } from "./api";
 import { TabBar } from "./components/TabBar";
@@ -11,7 +11,11 @@ import { Training } from "./pages/Training";
 
 export function App() {
   const settings = useQuery({ queryKey: ["settings"], queryFn: api.settings });
-  const [skipped, setSkipped] = useState(false);
+  const [onboarding, setOnboarding] = useState(false);
+  // Latch: stays open through its last step even once the goals are saved.
+  useEffect(() => {
+    if (settings.data && !settings.data.onboarded) setOnboarding(true);
+  }, [settings.data?.onboarded]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <main className="app">
       <Routes>
@@ -22,7 +26,7 @@ export function App() {
         <Route path="*" element={<Today />} />
       </Routes>
       <TabBar />
-      {settings.data && !settings.data.onboarded && !skipped && <Onboarding onDone={() => setSkipped(true)} />}
+      {onboarding && <Onboarding onDone={() => setOnboarding(false)} />}
     </main>
   );
 }

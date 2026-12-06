@@ -2,15 +2,18 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { api } from "../api";
 import { CompensationSheet } from "../components/CompensationSheet";
+import { RescueSheet } from "../components/RescueSheet";
+import { SetupChecklist } from "../components/SetupChecklist";
+import { GoalsSheet } from "../details/GoalsSheet";
 import { CountUp } from "../components/CountUp";
 import { Dial } from "../components/Dial";
 import { Spark } from "../components/Spark";
 import { Tile } from "../components/Tile";
 import { useToast } from "../components/Toast";
-import { CaloriesDetail, CountdownDetail, RecoveryDetail, WeekDetail, WeightDetail } from "../details/TodayDetails";
+import { CaloriesDetail, CountdownDetail, NextSessionDetail, RecoveryDetail, WeekDetail, WeightDetail } from "../details/TodayDetails";
 import { fmtLongToday, fmtNum, fmtSigned, fmtSleep } from "../format";
 
-type Open = null | "countdown" | "week" | "weight" | "calories" | "recovery" | "express";
+type Open = null | "countdown" | "week" | "weight" | "calories" | "recovery" | "express" | "rescue" | "next" | "goals";
 const ACTIONABLE = ["increase", "decrease", "consolidate"];
 
 export function Today() {
@@ -26,6 +29,13 @@ export function Today() {
     },
   });
   const close = () => setOpen(null);
+  const renfo = useMutation({
+    mutationFn: () => api.logCompensation({ preset_id: "renfo20" }),
+    onSuccess: (w) => {
+      qc.invalidateQueries();
+      toast({ text: "Renfo enregistré 🌙", action: { label: "Annuler", run: () => api.deleteWorkout(w.id).then(() => qc.invalidateQueries()) } });
+    },
+  });
 
   if (q.isError) {
     return (
@@ -46,7 +56,14 @@ export function Today() {
   const elapsed = Math.max(0.02, 1 - d.days_left / span);
   const n = d.nutrition;
   const action = ACTIONABLE.includes(d.recommendation.kind);
-  const kcalPct = n.avg_kcal_7d && n.kcal_target ? Math.min(100, (n.avg_kcal_7d / n.kcal_target) * 100) : 0;
+  const todayK = n.today.kcal;
+  const kcalPct = n.kcal_target ? Math.min(100, ((todayK ?? n.avg_kcal_7d ?? 0) / n.kcal_target) * 100) : 0;
+  const plan = d.today_plan;
+  const nextLifts = d.key_lifts.filter((l) => l.next);
+  const kcalLine = action
+    ? `${d.recommendation.delta_kcal > 0 ? "+" : "−"}${Math.abs(d.recommendation.delta_kcal)} conseillé`
+    : todayK == null ? `pas encore noté · moy. ${fmtNum(n.avg_kcal_7d)}`
+    : n.today.gap != null && n.today.gap > 0 ? `il manque ${fmtNum(n.today.gap)}` : "objectif atteint ✓";
   const m = d.latest_metrics;
 
   return (
@@ -67,6 +84,7 @@ export function Today() {
       </header>
 
       <div className="tiles">
+        <SetupChecklist d={d} onGoals={() => setOpen("goals")} />
         <Tile label="Road to Feb 27" dark className="wide tall" onOpen={() => setOpen("countdown")}>
           <Dial value={elapsed} size={230} onDark>
             <div>
@@ -86,9 +104,42 @@ export function Today() {
           <span className="chev" aria-hidden>›</span>
         </button>
 
+        {plan && (
+          <section className={`tile wide plan ${plan.kind}`}>
+            <div className="top">
+              <span className="label">Aujourd'hui</span>
+              <span className="chip">{plan.kind === "renfo" ? "🌙 soir léger" : plan.kind === "done" ? "✓ fait" : "💪 séance"}</span>
+            </div>
+            <strong className="plan-title">{plan.title}</strong>
+            <div className="muted">{plan.text}</div>
+            {d.refuel.status === "gap" && <div className="refuel">🍽️ {d.refuel.message}</div>}
+            {plan.kind !== "done" && (
+              <div className="plan-actions">
+                {plan.kind === "renfo" && (
+                  <button className="btn primary small" onClick={() => renfo.mutate()} disabled={renfo.isPending}>Renfo 20 min fait</button>
+                )}
+                <button className="btn small" onClick={() => setOpen("rescue")}>Jour sans</button>
+              </div>
+            )}
+          </section>
+        )}
+
+        <Tile label="Prochaine séance" className="wide next" onOpen={() => setOpen("next")}>
+          <strong className="plan-title">{plan?.next_day ?? "Haut A · Poussée"}</strong>
+          {nextLifts.length ? (
+            <div className="targets">
+              {nextLifts.map((l) => (
+                <span key={l.exercise}><span className="muted">{l.label}</span><b>{l.next!.text}</b></span>
+              ))}
+            </div>
+          ) : (
+            <div className="muted">Les objectifs par exercice apparaîtront après ta première séance Liftosaur.</div>
+          )}
+        </Tile>
+
         <Tile label="Semaine" onOpen={() => setOpen("week")}>
           <div className="num">{Math.min(sessions, 9)}<small>/ 2</small></div>
-          <div className="muted">séances</div>
+          <div className="muted">séances · {weeks.active_days_total} jours actifs</div>
           <span className="spacer" />
           <div className="toggles" aria-hidden>
             <span className={`toggle ${sessions >= 1 ? "on" : ""}`} />
@@ -104,8 +155,8 @@ export function Today() {
         </Tile>
 
         <Tile label="Calories" onOpen={() => setOpen("calories")} badge={action ? <span className="badge-dot" aria-label="Action conseillée" /> : undefined}>
-          <div className="num s"><CountUp value={n.avg_kcal_7d} format={(v) => fmtNum(v)} /></div>
-          <div className="muted">{action ? `${d.recommendation.delta_kcal > 0 ? "+" : "−"}${Math.abs(d.recommendation.delta_kcal)} conseillé` : "moy. 7 jours"}</div>
+          <div className="num s"><CountUp value={todayK ?? n.avg_kcal_7d} format={(v) => fmtNum(v)} />{todayK != null && n.kcal_target ? <small>/ {fmtNum(n.kcal_target)}</small> : null}</div>
+          <div className="muted">{todayK != null ? "aujourd'hui · " : ""}{kcalLine}</div>
           <span className="spacer" />
           <div className="meter"><span style={{ width: `${kcalPct}%` }} /></div>
         </Tile>
@@ -124,6 +175,9 @@ export function Today() {
       {open === "calories" && <CaloriesDetail d={d} onClose={close} />}
       {open === "recovery" && <RecoveryDetail d={d} onClose={close} />}
       {open === "express" && <CompensationSheet onClose={close} />}
+      {open === "rescue" && <RescueSheet onClose={close} onExpress={() => setOpen("express")} />}
+      {open === "next" && <NextSessionDetail d={d} onClose={close} />}
+      {open === "goals" && <GoalsSheet onClose={close} />}
     </>
   );
 }

@@ -16,3 +16,34 @@ def status(session: Session = Depends(get_session)) -> dict:
 @router.post("/sync")
 async def sync(session: Session = Depends(get_session)) -> dict:
     return await run_in_threadpool(run_sync, session)
+
+
+from fastapi import HTTPException  # noqa: E402
+from pydantic import BaseModel  # noqa: E402
+
+from ..services.garmin_login import LoginError, finish_login, start_login  # noqa: E402
+
+
+class LoginIn(BaseModel):
+    email: str
+    password: str
+
+
+class MfaIn(BaseModel):
+    code: str
+
+
+@router.post("/login")
+async def login(body: LoginIn) -> dict:
+    try:
+        return await run_in_threadpool(start_login, body.email, body.password)
+    except LoginError as e:
+        raise HTTPException(400, str(e)) from e
+
+
+@router.post("/mfa")
+async def mfa(body: MfaIn) -> dict:
+    try:
+        return await run_in_threadpool(finish_login, body.code)
+    except LoginError as e:
+        raise HTTPException(400, str(e)) from e

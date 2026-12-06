@@ -8,6 +8,7 @@ from ..config import today
 from ..db import get_session
 from ..models import Exercise, Workout, WorkoutSet
 from ..services.compensation import list_presets, log_compensation
+from ..services.rescue import log_rescue
 from ..services.progression import display_name
 from ..services.volume import set_weight
 
@@ -51,6 +52,20 @@ def post_compensation(body: CompensationIn, session: Session = Depends(get_sessi
     except KeyError as e:
         raise HTTPException(404, "Séance inconnue") from e
     return workout_summary(session, w)
+
+
+class RescueIn(BaseModel):
+    date: dt.date | None = None
+    kind: str = "mini"
+
+
+@router.post("/rescue")
+def post_rescue(body: RescueIn, session: Session = Depends(get_session)) -> dict:
+    try:
+        w = log_rescue(session, body.date or today(), body.kind)
+    except KeyError as e:
+        raise HTTPException(400, "Type de Jour Sans inconnu") from e
+    return workout_summary(session, w) | {"label": w.label}
 
 
 @router.get("/workouts")

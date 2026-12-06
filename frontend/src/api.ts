@@ -23,6 +23,23 @@ export interface KeyLift {
   label: string;
   sessions: LiftSession[];
   stalled: boolean;
+  range: [number, number];
+  next: { weight_kg: number | null; reps: number; kind: "reps" | "weight"; text: string } | null;
+}
+
+export interface Refuel {
+  status: "no_target" | "early" | "unlogged" | "gap" | "ok";
+  gap: number | null;
+  message: string;
+  ideas: string[];
+}
+
+export interface TodayPlan {
+  kind: "seance" | "renfo" | "done";
+  title: string;
+  text: string;
+  next_day: string;
+  preset_id: string | null;
 }
 
 export interface Week {
@@ -43,7 +60,7 @@ export interface Dashboard {
   goal_date: string;
   days_left: number;
   message_of_day: string;
-  consistency: { weeks: Week[]; held_count: number; total: number; active_days_month: number };
+  consistency: { weeks: Week[]; held_count: number; total: number; active_days_month: number; active_days_total: number };
   weight: {
     trend: number | null;
     slope_kg_per_week: number | null;
@@ -57,7 +74,13 @@ export interface Dashboard {
     logged_days_7d: number;
     kcal_target: number | null;
     protein_target_g: number | null;
+    avg_carbs_7d: number | null;
+    avg_fat_7d: number | null;
+    today: { kcal: number | null; protein_g: number | null; carbs_g: number | null; fat_g: number | null; gap: number | null };
   };
+  refuel: Refuel;
+  today_plan: TodayPlan;
+  setup: { goals: boolean; garmin: boolean; liftosaur: boolean; yazio: boolean };
   volume_week: Volume;
   volume_history: ({ week_start: string } & Volume)[];
   key_lifts: KeyLift[];
@@ -94,7 +117,7 @@ export interface Preset {
 export interface WorkoutSummary {
   id: number;
   date: string;
-  source: "liftosaur" | "compensation" | "manual";
+  source: "liftosaur" | "compensation" | "manual" | "rescue";
   label: string | null;
   exercises: { name: string; sets: number; best: { weight_kg: number; reps: number } | null }[];
 }
@@ -105,7 +128,13 @@ export interface Settings {
   start_weight_kg: number | null;
   key_lifts: string[];
   lower_body_rest: boolean;
+  rest_evenings: number[];
   onboarded: boolean;
+}
+
+export interface ProgramDay {
+  name: string;
+  exercises: string[];
 }
 
 export interface NutritionDay {
@@ -155,13 +184,18 @@ export const api = {
   settings: () => request<Settings>("/api/settings"),
   saveSettings: (body: Partial<Settings>) => request<Settings>("/api/settings", json("PUT", body)),
   nutrition: (days = 28) => request<{ days: NutritionDay[] }>(`/api/nutrition?days=${days}`),
-  saveNutrition: (body: { date: string; kcal: number; protein_g?: number | null }) =>
+  saveNutrition: (body: { date: string; kcal: number; protein_g?: number | null; carbs_g?: number | null; fat_g?: number | null }) =>
     request<{ saved: number }>("/api/nutrition/manual", json("POST", body)),
   decide: (id: number, action: "apply" | "dismiss") =>
     request<{ status: string }>(`/api/recommendation/${id}/${action}`, json("POST")),
   importStatus: () => request<{ inbox_ready: boolean; last_auto_import: { at: string; workouts_added: number } | null }>("/api/import/status"),
   scanNow: () => request<{ files: number; workouts_added: number }>("/api/import/scan", json("POST")),
   garminSync: () => request<GarminStatus>("/api/garmin/sync", json("POST")),
+  garminLogin: (body: { email: string; password: string }) =>
+    request<{ state: "ok" | "needs_mfa" }>("/api/garmin/login", json("POST", body)),
+  garminMfa: (code: string) => request<{ state: "ok" }>("/api/garmin/mfa", json("POST", { code })),
+  rescue: (kind: "mini" | "rest") => request<WorkoutSummary>("/api/rescue", json("POST", { kind })),
+  program: () => request<{ text: string; days: ProgramDay[] }>("/api/program"),
   importLiftosaur: (file: File) => {
     const fd = new FormData();
     fd.append("file", file);

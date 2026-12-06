@@ -4,13 +4,15 @@ from statistics import mean
 from fastapi import APIRouter, Depends
 from sqlmodel import Session, select
 
-from ..config import get_settings, today
+from ..config import get_settings, now_local, today
 from ..db import get_session, kv_get
-from ..models import DailyMetric
+from ..models import DailyMetric, Workout
 from ..services.backup import last_backup
 from ..services.calorie_engine import current_palier, slope_kg_per_week, trend_series
 from ..services.consistency import message_of_day, weeks_summary
 from ..services.garmin_sync import garmin_status
+from ..services.plan import today_plan
+from ..services.refuel import refuel
 from ..services.progression import key_lift_history, stall_alert
 from ..services.recommendation_service import current_recommendation, load_series
 from ..services.user_settings import read_settings
@@ -47,6 +49,15 @@ def dashboard(session: Session = Depends(get_session)) -> dict:
     from ..models import NutritionDay
 
     food = session.exec(select(NutritionDay).where(NutritionDay.date > t - timedelta(days=7))).all()
+    eaten = session.get(NutritionDay, t)
+    target = settings["kcal_target"]
+    today_food = {
+        "kcal": eaten.kcal if eaten else None,
+        "protein_g": eaten.protein_g if eaten else None,
+        "carbs_g": eaten.carbs_g if eaten else None,
+        "fat_g": eaten.fat_g if eaten else None,
+        "gap": (target - eaten.kcal) if eaten and eaten.kcal and target else None,
+    }
     return {
         "today": t.isoformat(),
         "goal_date": cfg.goal_date.isoformat(),
@@ -65,7 +76,11 @@ def dashboard(session: Session = Depends(get_session)) -> dict:
             "avg_kcal_7d": _avg(n.kcal for n in food), "avg_protein_7d": _avg(n.protein_g for n in food),
             "logged_days_7d": len(food), "kcal_target": settings["kcal_target"],
             "protein_target_g": settings["protein_target_g"],
+            "avg_carbs_7d": _avg(n.carbs_g for n in food), "avg_fat_7d": _avg(n.fat_g for n in food),
+            "today": today_food,
         },
+        "refuel": refuel(session, now_local()),
+        "today_plan": today_plan(session, t),
         "volume_week": weekly_volume(session, t),
         "volume_history": volume_history(session, t, 8),
         "key_lifts": lifts,
@@ -75,4 +90,11 @@ def dashboard(session: Session = Depends(get_session)) -> dict:
         "last_backup": last_backup(),
         "garmin": garmin_status(session),
         "onboarded": settings["onboarded"],
+        "setup": {
+            "goals": settings["onboarded"],
+            "garmin": garmin_status(session)["state"] == "ok",
+            "liftosaur": session.exec(select(Workout.id).where(Workout.source == "liftosaur")).first() is not None,
+            "yazio": session.exec(
+                select(NutritionDay.date).where(NutritionDay.source == "yazio_shortcut")).first() is not None,
+        },
     }

@@ -13,7 +13,7 @@ DEFAULT_KEY_LIFTS = [
     "Lateral Raise",
     "Bent Over One Arm Row",
 ]
-KEYS = ("protein_target_g", "start_weight_kg", "key_lifts", "lower_body_rest")
+KEYS = ("protein_target_g", "start_weight_kg", "key_lifts", "lower_body_rest", "rest_evenings")
 
 
 def current_target(session: Session) -> CalorieTarget | None:
@@ -39,6 +39,7 @@ def read_settings(session: Session) -> dict:
         "start_weight_kg": kv_get(session, "start_weight_kg"),
         "key_lifts": kv_get(session, "key_lifts", DEFAULT_KEY_LIFTS),
         "lower_body_rest": kv_get(session, "lower_body_rest", True),
+        "rest_evenings": kv_get(session, "rest_evenings", [2, 3]),
         "onboarded": target is not None,
     }
 

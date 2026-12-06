@@ -5,13 +5,18 @@ Tourne sur ton Mac, s'ouvre dans le navigateur du Mac et dans Safari sur l'iPhon
 
 Chaque écran est une grille de tuiles. Touche une tuile pour ouvrir le détail (graphique et explications).
 
-- **Aujourd'hui** : compte à rebours (cadran), « Séance express » en un clic, semaine (2 séances = tenue),
-  poids (tendance + paliers), calories (conseil à appliquer), récup (sommeil, Body Battery, pas).
-- **Entraînement** : volume de la semaine par muscle (8 semaines), les 4 exercices clés (1RM estimé), séances.
-- **Nutrition** : calories et protéines vs objectifs, jours notés (Yazio via Apple Santé), ajout manuel.
-- **Réglages** : Liftosaur, Garmin, objectifs, Yazio, sauvegarde, apparence (Auto / Clair / Sombre, par appareil).
+- **Aujourd'hui** : compte à rebours (cadran), « Bien démarrer » (tutoriels de connexion), la séance du jour
+  ou le soir léger (mer./jeu. : renfo 20 min), **Jour sans** (minimum ou repos validé), prochaine séance avec
+  la cible de chaque exercice, semaine (2 séances = tenue, jours actifs), poids, calories du jour
+  (+ « Ravitaillement » le soir), récup.
+- **Entraînement** : volume par muscle, les 4 exercices clés (1RM estimé + prochaine cible), programme Liftosaur à copier, séances.
+- **Nutrition** : calories, protéines, glucides et lipides du jour et sur 7 jours, jours notés, ajout manuel.
+- **Réglages** : Liftosaur (CSV ou JSON), Garmin (connexion dans l'app), objectifs, ma semaine, programme, Yazio,
+  guides, sauvegarde, apparence.
 
 ## Installation sur le Mac (≈ 10 min, une seule fois)
+
+👉 **Guide complet pas à pas (Mac, iPhone, Garmin, Liftosaur, Yazio) : [`docs/INSTALL.md`](docs/INSTALL.md).** Résumé :
 
 Copie-colle ces lignes une par une dans le **Terminal** :
 
@@ -43,7 +48,8 @@ Si macOS demande l'accès à « Téléchargements » ou « iCloud Drive » pour 
 |---|---|
 | **Mises à jour de l'app** | Le Mac récupère seul les nouvelles versions depuis GitHub (au démarrage puis toutes les 6 h) et redémarre l'app. |
 | **Garmin** | Synchro au démarrage puis toutes les heures. |
-| **Liftosaur** | Sur l'iPhone : Liftosaur → exporter en CSV → **Enregistrer dans Fichiers → iCloud Drive → RoadToFeb27**. Le Mac l'importe dans les 5 min. (Un export enregistré dans Téléchargements du Mac marche aussi.) |
+| **Programme** | 3 séances haut du corps + renfo 20 min, prêtes à coller dans Liftosaur : [`liftosaur/programme-roadtofeb27.txt`](liftosaur/programme-roadtofeb27.txt) (ou Réglages › Programme › Copier). |
+| **Liftosaur** | Sur l'iPhone : Liftosaur → exporter en CSV ou sauvegarde JSON → **Enregistrer dans Fichiers → iCloud Drive → RoadToFeb27**. Le Mac l'importe dans les 5 min. (Un export enregistré dans Téléchargements du Mac marche aussi.) |
 | **Yazio** | Raccourci iOS automatique chaque soir : [`shortcuts/yazio_shortcut.md`](shortcuts/yazio_shortcut.md). |
 
 ### Sur l'iPhone
@@ -58,7 +64,7 @@ réglable dans **Réglages → Apparence**.
 |---|---|
 | `./run.sh install` | installation complète (une fois) |
 | `./run.sh` | démarre l'app à la main |
-| `./run.sh garmin-login` | (re)connexion Garmin avec 2FA |
+| `./run.sh garmin-login` | (re)connexion Garmin avec 2FA (aussi possible dans l'app : Réglages › Garmin) |
 | `./run.sh garmin-sync 30` | resynchronise 30 jours |
 | `./run.sh autostart` / `autostart-off` | lancement automatique on/off |
 | `./run.sh demo` | version démo (données fictives, port 8001, séparée des tiennes) |

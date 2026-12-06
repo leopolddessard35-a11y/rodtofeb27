@@ -54,3 +54,37 @@ def is_lower_body(target: list[str]) -> bool:
 def overrides() -> dict[str, dict[str, float]]:
     path = Path(__file__).resolve().parents[1] / "data" / "exercise_overrides.yaml"
     return yaml.safe_load(path.read_text()) or {}
+
+
+# --- Name-based guess, for the JSON backup which carries no muscle data. ---
+# Ordered: the first matching rule wins. Our own keyword rules (not Liftosaur's tables).
+_RULES: list[tuple[tuple[str, ...], dict[str, float]]] = [
+    (("crunch", "plank", "sit up", "knee raise", "leg raise", "ab wheel", "v up", "twist", "side bend",
+      "hollow", "dead bug", "pallof"), {"abdos": 1.0}),
+    (("reverse fly", "face pull", "rear delt"), {"epaules": 1.0, "dos": 0.5}),
+    (("lateral raise", "front raise", "upright row"), {"epaules": 1.0}),
+    (("shoulder press", "overhead press", "arnold", "pike push", "handstand", "military", "push press"),
+     {"epaules": 1.0, "bras": 0.5}),
+    (("pull up", "chin up", "pulldown", "pull down", "muscle up"), {"dos": 1.0, "bras": 0.5}),
+    (("row", "pullover", "shrug"), {"dos": 1.0, "epaules": 0.5, "bras": 0.5}),
+    (("curl",), {"bras": 1.0}),
+    (("triceps", "tricep", "skullcrusher", "kickback", "pushdown", "diamond"), {"bras": 1.0, "pecs": 0.5}),
+    (("bench", "push up", "dip", "chest", "fly", "crossover", "pec deck"),
+     {"pecs": 1.0, "epaules": 0.5, "bras": 0.5}),
+]
+_LEGS = ("squat", "lunge", "deadlift", "leg press", "leg curl", "leg extension", "calf", "glute", "hip ",
+         "hip thrust", "step up", "nordic", "good morning", "split squat", "abductor", "adductor", "clam")
+
+
+def guess_muscles(name: str) -> tuple[dict[str, float], bool]:
+    """(muscles, is_lower_body) from an exercise name."""
+    n = name.lower()
+    abs_words, abs_muscles = _RULES[0]
+    if any(w in n for w in abs_words):  # "Hanging Leg Raise" is abs, not legs
+        return dict(abs_muscles), False
+    if any(w in n for w in _LEGS):  # "Leg Curl" is legs, not arms
+        return {}, True
+    for words, muscles in _RULES[1:]:
+        if any(w in n for w in words):
+            return dict(muscles), False
+    return {}, False

@@ -1,4 +1,4 @@
-"""Automatic Liftosaur import from watched folders (iCloud Drive/RoadToFeb27, Downloads).
+"""Automatic Liftosaur import (CSV export or JSON backup) from watched folders (iCloud Drive/RoadToFeb27, Downloads).
 
 Already-imported files are recognised by their content hash, so scanning is idempotent.
 """
@@ -9,7 +9,7 @@ from sqlmodel import Session
 
 from ..db import kv_set
 from ..models import now
-from .liftosaur_import import import_liftosaur_csv
+from .liftosaur_json import import_liftosaur_any
 
 log = logging.getLogger(__name__)
 MAX_BYTES = 20 * 1024 * 1024
@@ -19,7 +19,7 @@ def _candidates(folder: Path, dedicated: bool) -> list[Path]:
     try:
         if not folder.is_dir():
             return []
-        files = [p for p in folder.iterdir() if p.is_file() and p.suffix.lower() == ".csv"]
+        files = [p for p in folder.iterdir() if p.is_file() and p.suffix.lower() in (".csv", ".json")]
     except OSError as e:  # e.g. macOS privacy refusal on Downloads / iCloud Drive
         log.info("Dossier %s illisible : %s", folder, e)
         return []
@@ -36,7 +36,7 @@ def scan_folders(session: Session, folders: list[Path], dedicated: list[Path] | 
         is_dedicated = folder.exists() and folder.resolve() in dedicated_set
         for path in _candidates(folder, is_dedicated):
             try:
-                res = import_liftosaur_csv(session, path.read_bytes(), path.name)
+                res = import_liftosaur_any(session, path.read_bytes(), path.name)
             except (ValueError, OSError) as e:
                 log.info("Auto-import: %s ignoré (%s)", path.name, e)
                 continue

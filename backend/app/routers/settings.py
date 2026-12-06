@@ -14,6 +14,7 @@ class SettingsIn(BaseModel):
     start_weight_kg: float | None = None
     key_lifts: list[str] | None = None
     lower_body_rest: bool | None = None
+    rest_evenings: list[int] | None = None
 
 
 @router.get("")

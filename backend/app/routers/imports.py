@@ -6,7 +6,7 @@ from sqlmodel import Session
 from ..config import get_settings
 from ..db import get_session, kv_get
 from ..services.auto_import import scan_folders
-from ..services.liftosaur_import import import_liftosaur_csv
+from ..services.liftosaur_json import import_liftosaur_any
 
 router = APIRouter(prefix="/api/import", tags=["import"])
 
@@ -15,7 +15,7 @@ router = APIRouter(prefix="/api/import", tags=["import"])
 async def import_liftosaur(file: UploadFile, session: Session = Depends(get_session)) -> dict:
     content = await file.read()
     try:
-        return asdict(import_liftosaur_csv(session, content, file.filename))
+        return asdict(import_liftosaur_any(session, content, file.filename))
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e)) from e
 

@@ -1,10 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { api } from "../api";
 import { Sheet } from "../components/Sheet";
 import { Tile } from "../components/Tile";
 import { useToast } from "../components/Toast";
 import { fmtDay, fmtNum } from "../format";
+import { GoalsSheet } from "../details/GoalsSheet";
+import { GarminConnect, GuideSheet, ProgramSheet, type GuideId } from "../details/Guides";
+import { DAYS, DayChips } from "./Onboarding";
 import { getTheme, setTheme, type ThemeChoice } from "../theme";
 
 const THEMES: { id: ThemeChoice; label: string }[] = [
@@ -55,16 +58,16 @@ function LiftosaurSheet({ onClose }: { onClose: () => void }) {
           onDragLeave={() => setOver(false)}
           onDrop={(e) => { e.preventDefault(); setOver(false); onFiles(e.dataTransfer.files); }}
         >
-          <strong>{upload.isPending ? "Import…" : "Choisir l'export CSV"}</strong>
+          <strong>{upload.isPending ? "Import…" : "Choisir l'export (CSV ou JSON)"}</strong>
           <div className="muted" style={{ marginTop: 4 }}>ou le glisser ici</div>
-          <input ref={fileRef} type="file" accept=".csv,text/csv" hidden onChange={(e) => onFiles(e.target.files)} />
+          <input ref={fileRef} type="file" accept=".csv,.json,text/csv,application/json" hidden onChange={(e) => onFiles(e.target.files)} />
         </div>
         {note && <p className="prose" role="status" style={{ marginTop: 12, fontWeight: 600 }}>{note}</p>}
       </div>
       <div className="section">
         <h3>Automatique</h3>
         <p className="prose">
-          Dans Liftosaur : Réglages › Exporter en CSV › Enregistrer dans Fichiers ›{" "}
+          Dans Liftosaur : Réglages › Exporter en CSV (ou sauvegarde JSON) › Enregistrer dans Fichiers ›{" "}
           <strong>{status.data?.inbox_ready ? "iCloud Drive › RoadToFeb27" : "Téléchargements (Mac)"}</strong>.
           L'app le récupère toute seule en moins de 5 minutes.
         </p>
@@ -100,53 +103,21 @@ function GarminSheet({ onClose }: { onClose: () => void }) {
         <div><span className="grow">Dernière synchro</span><span className="v">{ago(g?.last_sync)}</span></div>
         <div><span className="grow">Fréquence</span><span className="v">toutes les heures</span></div>
       </div>
-      <button className="btn dark block" onClick={() => sync.mutate()} disabled={sync.isPending} style={{ marginBottom: 12 }}>
-        {sync.isPending ? "Synchro…" : "Synchroniser maintenant"}
-      </button>
+      {g?.state === "ok" ? (
+        <button className="btn dark block" onClick={() => sync.mutate()} disabled={sync.isPending} style={{ marginBottom: 12 }}>
+          {sync.isPending ? "Synchro…" : "Synchroniser maintenant"}
+        </button>
+      ) : (
+        <div style={{ marginBottom: 12 }}><GarminConnect /></div>
+      )}
       <div className="section">
         <h3>Ce qui est récupéré</h3>
         <p className="prose">Poids, pas, calories actives, sommeil et Body Battery des 14 derniers jours.</p>
         {g?.state !== "ok" && (
-          <p className="prose muted">Pour connecter (une seule fois, sur le Mac) : <code>./run.sh garmin-login</code>. La connexion reste ensuite enregistrée.</p>
+          <p className="prose muted">Plan B, sur le Mac dans le Terminal : <code>./run.sh garmin-login</code>.</p>
         )}
         {g?.error && <p className="prose muted">Détail : {g.error}</p>}
       </div>
-    </Sheet>
-  );
-}
-
-function GoalsSheet({ onClose }: { onClose: () => void }) {
-  const qc = useQueryClient();
-  const toast = useToast();
-  const settings = useQuery({ queryKey: ["settings"], queryFn: api.settings });
-  const [goals, setGoals] = useState({ kcal: "", protein: "" });
-  useEffect(() => {
-    if (settings.data) setGoals({ kcal: String(settings.data.kcal_target ?? ""), protein: String(settings.data.protein_target_g ?? "") });
-  }, [settings.data]);
-  const save = useMutation({
-    mutationFn: api.saveSettings,
-    onSuccess: () => {
-      qc.invalidateQueries();
-      onClose();
-      toast({ text: "Objectifs enregistrés ✓" });
-    },
-  });
-  return (
-    <Sheet title="Objectifs" onClose={onClose}>
-      <form onSubmit={(e) => { e.preventDefault(); save.mutate({ kcal_target: Number(goals.kcal) || undefined, protein_target_g: Number(goals.protein) || undefined }); }}>
-        <div className="section">
-          <div className="field">
-            <label htmlFor="s-kcal">Calories / jour</label>
-            <input id="s-kcal" inputMode="numeric" value={goals.kcal} onChange={(e) => setGoals({ ...goals, kcal: e.target.value.replace(/\D/g, "") })} />
-          </div>
-          <div className="field">
-            <label htmlFor="s-prot">Protéines (g)</label>
-            <input id="s-prot" inputMode="numeric" value={goals.protein} onChange={(e) => setGoals({ ...goals, protein: e.target.value.replace(/\D/g, "") })} />
-          </div>
-        </div>
-        <p className="prose muted" style={{ margin: "0 6px 14px" }}>Garde le même chiffre que dans Yazio. L'app te proposera elle-même les ajustements.</p>
-        <button className="btn primary block" type="submit" disabled={save.isPending}>Enregistrer</button>
-      </form>
     </Sheet>
   );
 }
@@ -192,6 +163,63 @@ function YazioSheet({ onClose }: { onClose: () => void }) {
   );
 }
 
+function PlanningSheet({ onClose }: { onClose: () => void }) {
+  const qc = useQueryClient();
+  const toast = useToast();
+  const settings = useQuery({ queryKey: ["settings"], queryFn: api.settings });
+  const [rest, setRest] = useState<number[] | null>(null);
+  const value = rest ?? settings.data?.rest_evenings ?? [2, 3];
+  const save = useMutation({
+    mutationFn: api.saveSettings,
+    onSuccess: () => {
+      qc.invalidateQueries();
+      onClose();
+      toast({ text: "Semaine enregistrée ✓" });
+    },
+  });
+  return (
+    <Sheet title="Ma semaine" onClose={onClose}>
+      <div className="section">
+        <h3>Soirs sans séance</h3>
+        <DayChips value={value} onChange={setRest} />
+        <p className="prose muted" style={{ marginTop: 12 }}>Ces soirs-là, l'écran Aujourd'hui propose 20 min de renfo au poids du corps (facultatif) au lieu d'une séance.</p>
+      </div>
+      <div className="section">
+        <h3>Semaine type</h3>
+        <p className="prose">Lun A · Mar B · Mer–Jeu renfo léger · Ven C · week-end en bonus.</p>
+        <p className="prose muted">Peu importe le jour : l'app suit la rotation A → B → C. Deux séances (ou une + un jour sans) suffisent à tenir la semaine.</p>
+      </div>
+      <button className="btn primary block" onClick={() => save.mutate({ rest_evenings: value })} disabled={save.isPending}>Enregistrer</button>
+    </Sheet>
+  );
+}
+
+const GUIDES: { id: GuideId; label: string }[] = [
+  { id: "program", label: "Coller le programme dans Liftosaur" },
+  { id: "garmin", label: "Connecter Garmin" },
+  { id: "liftosaur", label: "Envoyer ses séances Liftosaur" },
+  { id: "yazio", label: "Raccourci Yazio + rappel du soir" },
+  { id: "home", label: "Mettre l'app sur l'écran d'accueil" },
+];
+
+function GuidesSheet({ onClose }: { onClose: () => void }) {
+  const [open, setOpen] = useState<GuideId | null>(null);
+  if (open) return <GuideSheet id={open} onClose={() => setOpen(null)} />;
+  return (
+    <Sheet title="Guides" onClose={onClose}>
+      <ul className="checklist section">
+        {GUIDES.map((x) => (
+          <li key={x.id}><button onClick={() => setOpen(x.id)}><span className="grow">{x.label}</span><span className="chev" aria-hidden>›</span></button></li>
+        ))}
+      </ul>
+      <div className="section">
+        <p className="prose muted">L'installation sur le Mac est expliquée pas à pas dans <code>docs/INSTALL.md</code> du projet. Pour revoir l'accueil, touche le bouton ci-dessous.</p>
+        <button className="btn small" style={{ marginTop: 12 }} onClick={() => { localStorage.removeItem("rtf27-setup-hidden"); onClose(); }}>Réafficher « Bien démarrer »</button>
+      </div>
+    </Sheet>
+  );
+}
+
 function AppearanceSheet({ onClose }: { onClose: () => void }) {
   const [theme, setThemeState] = useState<ThemeChoice>(getTheme());
   return (
@@ -208,7 +236,7 @@ function AppearanceSheet({ onClose }: { onClose: () => void }) {
   );
 }
 
-type Open = null | "liftosaur" | "garmin" | "goals" | "backup" | "yazio" | "appearance";
+type Open = null | "liftosaur" | "garmin" | "goals" | "backup" | "yazio" | "appearance" | "planning" | "program" | "guides";
 
 export function Settings() {
   const settings = useQuery({ queryKey: ["settings"], queryFn: api.settings });
@@ -231,7 +259,7 @@ export function Settings() {
 
       <div className="tiles">
         <Tile label="Liftosaur" onOpen={() => setOpen("liftosaur")}>
-          <div className="num s">CSV</div>
+          <div className="num s">CSV · JSON</div>
           <div className="muted">{auto ? `auto ${ago(auto.at)}` : status.data?.inbox_ready ? "dossier iCloud prêt" : "Téléchargements"}</div>
         </Tile>
 
@@ -247,6 +275,16 @@ export function Settings() {
           </div>
         </Tile>
 
+        <Tile label="Ma semaine" onOpen={() => setOpen("planning")}>
+          <div className="num s" style={{ fontSize: 22 }}>{(settings.data?.rest_evenings ?? []).map((i) => DAYS[i]).join(" · ") || "Aucun"}</div>
+          <div className="muted">soirs légers (renfo 20 min)</div>
+        </Tile>
+
+        <Tile label="Programme" onOpen={() => setOpen("program")}>
+          <div className="num s" style={{ fontSize: 22 }}>A · B · C</div>
+          <div className="muted">à coller dans Liftosaur</div>
+        </Tile>
+
         <Tile label="Yazio" onOpen={() => setOpen("yazio")}>
           <div className="num s" style={{ fontSize: 22 }}>Raccourci</div>
           <div className="muted">via Santé, chaque soir</div>
@@ -257,7 +295,12 @@ export function Settings() {
           <div className="muted">copie quotidienne</div>
         </Tile>
 
-        <Tile label="Apparence" className="wide compact" onOpen={() => setOpen("appearance")}>
+        <Tile label="Guides" onOpen={() => setOpen("guides")}>
+          <div className="num s" style={{ fontSize: 22 }}>Pas à pas</div>
+          <div className="muted">connexions et installation</div>
+        </Tile>
+
+        <Tile label="Apparence" onOpen={() => setOpen("appearance")}>
           <div className="num s" style={{ fontSize: 22 }}>{themeLabel}</div>
         </Tile>
       </div>
@@ -268,6 +311,9 @@ export function Settings() {
       {open === "backup" && <BackupSheet last={dash.data?.last_backup ?? null} icloud={!!status.data?.inbox_ready} onClose={close} />}
       {open === "yazio" && <YazioSheet onClose={close} />}
       {open === "appearance" && <AppearanceSheet onClose={close} />}
+      {open === "planning" && <PlanningSheet onClose={close} />}
+      {open === "program" && <ProgramSheet onClose={close} />}
+      {open === "guides" && <GuidesSheet onClose={close} />}
     </>
   );
 }

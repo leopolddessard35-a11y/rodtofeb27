@@ -5,10 +5,11 @@ import type { KeyLift } from "../api";
 import { CountUp } from "../components/CountUp";
 import { Spark } from "../components/Spark";
 import { Tile } from "../components/Tile";
+import { ProgramSheet } from "../details/Guides";
 import { LiftDetail, SessionsDetail, VolumeDetail } from "../details/TrainingDetails";
 import { MUSCLES, fmtDay, fmtNum } from "../format";
 
-type Open = null | "volume" | "sessions" | KeyLift;
+type Open = null | "volume" | "sessions" | "program" | KeyLift;
 
 function trendLabel(l: KeyLift) {
   const s = l.sessions;
@@ -73,6 +74,7 @@ export function Training() {
                 {s?.best_set.weight_kg ? <small>kg</small> : null}
               </div>
               <div className="muted">{s ? `× ${s.best_set.reps} reps` : "pas encore"}</div>
+              {l.next && <div className="target-line">→ {l.next.text}</div>}
               <span className="spacer" />
               {l.sessions.length > 1 ? <Spark data={l.sessions} k="e1rm" height={36} /> : <div style={{ height: 36 }} />}
               {trendLabel(l)}
@@ -80,16 +82,22 @@ export function Training() {
           );
         })}
 
+        <Tile label="Programme" className="wide compact" onOpen={() => setOpen("program")}>
+          <div className="num s" style={{ fontSize: 22 }}>A · B · C + renfo</div>
+          <div className="muted">À copier dans Liftosaur · {d.today_plan.next_day} ensuite</div>
+        </Tile>
+
         <Tile label="Séances" className="wide compact" onOpen={() => setOpen("sessions")}>
           <div className="num s">{workouts.data?.length ?? "—"}<small>au total</small></div>
           <div className="muted ellipsis">
-            {last ? `Dernière : ${fmtDay(last.date, { weekday: "long", day: "numeric" })}${last.source === "compensation" ? " · express" : ""}` : "Importe Liftosaur dans Réglages."}
+            {last ? `Dernière : ${fmtDay(last.date, { weekday: "long", day: "numeric" })}${last.source === "compensation" ? " · express" : last.source === "rescue" ? " · jour sans" : ""}` : "Importe Liftosaur dans Réglages."}
           </div>
         </Tile>
       </div>
 
       {open === "volume" && <VolumeDetail d={d} onClose={close} />}
       {open === "sessions" && <SessionsDetail onClose={close} />}
+      {open === "program" && <ProgramSheet onClose={close} />}
       {open && typeof open === "object" && <LiftDetail l={open} onClose={close} />}
     </>
   );

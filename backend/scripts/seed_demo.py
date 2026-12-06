@@ -16,6 +16,8 @@ from app.config import today  # noqa: E402
 from app.db import get_engine, init_db, kv_set  # noqa: E402
 from app.models import CalorieTarget, DailyMetric, NutritionDay, Workout, WorkoutSet  # noqa: E402
 from app.services.compensation import log_compensation  # noqa: E402
+from app.services.plan import PROGRAM_CYCLE  # noqa: E402
+from app.services.rescue import log_rescue  # noqa: E402
 from app.services.exercises import get_or_create_exercise  # noqa: E402
 
 LIFTS = {  # name: (muscles, start kg, reps)
@@ -61,8 +63,8 @@ def main() -> None:
                 s.add(NutritionDay(date=d, kcal=target + random.randint(-250, 150),
                                    protein_g=random.randint(105, 140), carbs_g=random.randint(280, 360),
                                    fat_g=random.randint(70, 100), source="yazio_shortcut"))
-            if d.weekday() in (0, 2, 4) and not (d.weekday() == 4 and (d - start).days in (18,)):
-                w = Workout(date=d, source="liftosaur", dedup_key=f"demo:{d}", label="Haut du corps")
+            if d.weekday() in (0, 1, 4) and not (d.weekday() == 4 and (d - start).days in (18,)):
+                w = Workout(date=d, source="liftosaur", dedup_key=f"demo:{d}", label=PROGRAM_CYCLE[i % 3])
                 s.add(w)
                 s.flush()
                 for name, (muscles, kg, reps) in LIFTS.items():
@@ -79,7 +81,8 @@ def main() -> None:
             d += timedelta(days=1)
         s.commit()
         log_compensation(s, "express", start + timedelta(days=19))
-        log_compensation(s, "complete", t - timedelta(days=1))
+        log_compensation(s, "renfo20", start + timedelta(days=23))
+        log_rescue(s, start + timedelta(days=30), "rest")
     print(f"Démo prête : 6 semaines depuis {start}.")
 
 

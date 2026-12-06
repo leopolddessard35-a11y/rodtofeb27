@@ -6,13 +6,13 @@ import signal
 from contextlib import asynccontextmanager, suppress
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from .config import REPO_ROOT, get_settings
 from .db import get_engine, init_db
-from .routers import dashboard, garmin, imports, nutrition, recommendations, workouts, settings as settings_router
+from .routers import dashboard, garmin, imports, nutrition, program, recommendations, workouts, settings as settings_router
 
 DIST = REPO_ROOT / "frontend" / "dist"
 
@@ -93,6 +93,7 @@ def create_app() -> FastAPI:
     app.include_router(garmin.router)
     app.include_router(recommendations.router)
     app.include_router(dashboard.router)
+    app.include_router(program.router)
 
     @app.get("/api/health")
     def health() -> dict:
@@ -103,6 +104,8 @@ def create_app() -> FastAPI:
 
         @app.get("/{path:path}", include_in_schema=False)
         def spa(path: str):
+            if path == "api" or path.startswith("api/"):  # unknown API route: a real 404, not the app page
+                raise HTTPException(404, "Route inconnue")
             f = DIST / path
             if path and f.is_file() and DIST in f.resolve().parents:
                 return FileResponse(f)

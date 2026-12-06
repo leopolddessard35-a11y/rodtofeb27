@@ -1,0 +1,202 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { api } from "../api";
+import { Sheet } from "../components/Sheet";
+import { useToast } from "../components/Toast";
+
+export type GuideId = "goals" | "garmin" | "program" | "liftosaur" | "yazio" | "home";
+
+export const isStandalone = () =>
+  window.matchMedia?.("(display-mode: standalone)").matches || (navigator as { standalone?: boolean }).standalone === true;
+
+function Steps({ items }: { items: React.ReactNode[] }) {
+  return (
+    <ol className="steps">
+      {items.map((t, i) => <li key={i}><span className="n">{i + 1}</span><span>{t}</span></li>)}
+    </ol>
+  );
+}
+
+/** Email + password, then the 2FA code if Garmin asks for one. Password is never stored. */
+export function GarminConnect({ onDone }: { onDone?: () => void }) {
+  const qc = useQueryClient();
+  const toast = useToast();
+  const [f, setF] = useState({ email: "", password: "", code: "" });
+  const [mfa, setMfa] = useState(false);
+  const ok = () => {
+    qc.invalidateQueries();
+    toast({ text: "Garmin connecté ✓" });
+    onDone?.();
+  };
+  const login = useMutation({
+    mutationFn: api.garminLogin,
+    onSuccess: (r) => (r.state === "needs_mfa" ? setMfa(true) : ok()),
+  });
+  const code = useMutation({ mutationFn: api.garminMfa, onSuccess: ok });
+  const err = (login.error ?? code.error) as Error | null;
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (mfa) code.mutate(f.code.trim());
+        else login.mutate({ email: f.email.trim(), password: f.password });
+      }}
+    >
+      <div className="section">
+        {!mfa ? (
+          <>
+            <div className="field">
+              <label htmlFor="g-mail">E-mail Garmin</label>
+              <input id="g-mail" type="email" placeholder="toi@exemple.fr" autoComplete="username" required value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} style={{ width: "auto", flex: "1 1 120px", minWidth: 0 }} />
+            </div>
+            <div className="field">
+              <label htmlFor="g-pw">Mot de passe</label>
+              <input id="g-pw" type="password" placeholder="••••••••" autoComplete="current-password" required value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} style={{ width: "auto", flex: "1 1 120px", minWidth: 0 }} />
+            </div>
+          </>
+        ) : (
+          <div className="field">
+            <label htmlFor="g-code">Code reçu (e-mail ou SMS)</label>
+            <input id="g-code" inputMode="numeric" autoComplete="one-time-code" required value={f.code} onChange={(e) => setF({ ...f, code: e.target.value.replace(/\D/g, "") })} />
+          </div>
+        )}
+      </div>
+      {err && <p className="prose" role="alert" style={{ margin: "0 6px 12px", color: "#d23a3a" }}>{err.message}</p>}
+      <button className="btn primary block" type="submit" disabled={login.isPending || code.isPending}>
+        {login.isPending || code.isPending ? "Connexion… (jusqu'à 1 min)" : mfa ? "Valider le code" : "Se connecter"}
+      </button>
+      <p className="prose muted" style={{ margin: "12px 6px 0" }}>
+        Le mot de passe sert une seule fois et n'est jamais enregistré : seul un jeton de connexion reste sur le Mac.
+        Fais-le à la maison (Wi-Fi du Mac).
+      </p>
+    </form>
+  );
+}
+
+export function ProgramSheet({ onClose }: { onClose: () => void }) {
+  const toast = useToast();
+  const program = useQuery({ queryKey: ["program"], queryFn: api.program, staleTime: Infinity });
+  const copy = () =>
+    program.data &&
+    navigator.clipboard?.writeText(program.data.text).then(
+      () => toast({ text: "Programme copié ✓" }),
+      () => toast({ text: "Copie impossible : sélectionne le texte en bas" }),
+    );
+  return (
+    <Sheet title="Programme Liftosaur" onClose={onClose}>
+      <div className="section">
+        <p className="prose">3 séances haut du corps en rotation (A → B → C) + un renfo de 20 min pour les soirs légers. Zéro jambes, zéro cardio.</p>
+        <button className="btn primary block" style={{ marginTop: 14 }} onClick={copy} disabled={!program.data}>Copier le programme</button>
+      </div>
+      <div className="section">
+        <h3>Le coller dans Liftosaur (iPhone)</h3>
+        <Steps items={[
+          "Copie le programme avec le bouton ci-dessus.",
+          <>Dans Liftosaur : onglet <strong>Programme</strong> › <strong>Créer un programme</strong>, nomme-le « RoadToFeb27 ».</>,
+          <>Passe en mode texte (<strong>Full program</strong>), efface le contenu et colle.</>,
+          "Enregistre, puis choisis ce programme comme programme actif.",
+          "Ajuste les charges de départ si besoin : Liftosaur fera monter tout seul (+1 rep, puis +2 kg).",
+        ]} />
+      </div>
+      {program.data?.days.map((d) => (
+        <div className="section" key={d.name}>
+          <h3>{d.name}</h3>
+          <ul className="plain">{d.exercises.map((e) => <li key={e}>{e}</li>)}</ul>
+        </div>
+      ))}
+      {program.data && (
+        <details className="section">
+          <summary className="muted">Voir le texte brut</summary>
+          <pre className="code">{program.data.text}</pre>
+        </details>
+      )}
+      {program.isError && <p className="prose muted">Programme introuvable : mets l'app à jour.</p>}
+    </Sheet>
+  );
+}
+
+const TITLES: Record<GuideId, string> = {
+  goals: "Tes objectifs",
+  garmin: "Connecter Garmin",
+  program: "Programme Liftosaur",
+  liftosaur: "Envoyer tes séances",
+  yazio: "Calories Yazio",
+  home: "Sur l'écran d'accueil",
+};
+
+export function GuideSheet({ id, onClose, onGoals }: { id: GuideId; onClose: () => void; onGoals?: () => void }) {
+  const toast = useToast();
+  if (id === "program") return <ProgramSheet onClose={onClose} />;
+  const url = `${window.location.origin}/api/nutrition/health`;
+  return (
+    <Sheet title={TITLES[id]} onClose={onClose}>
+      {id === "goals" && (
+        <div className="section">
+          <Steps items={[
+            "Ouvre Yazio et regarde ton objectif calorique du jour.",
+            "Entre le même chiffre ici : l'app le comparera à ce que tu manges vraiment.",
+            "Protéines : environ 1,8 g par kg de poids suffit.",
+          ]} />
+          {onGoals && <button className="btn primary block" style={{ marginTop: 14 }} onClick={onGoals}>Entrer mes objectifs</button>}
+        </div>
+      )}
+      {id === "garmin" && (
+        <>
+          <div className="section">
+            <p className="prose">Poids, pas, sommeil et Body Battery arrivent tout seuls, chaque heure. Une seule connexion suffit.</p>
+          </div>
+          <GarminConnect onDone={onClose} />
+          <div className="section" style={{ marginTop: 12 }}>
+            <h3>Si ça bloque</h3>
+            <p className="prose muted">Sur le Mac, dans le Terminal : <code>./run.sh garmin-login</code>. Même résultat.</p>
+          </div>
+        </>
+      )}
+      {id === "liftosaur" && (
+        <>
+          <div className="section">
+            <h3>Après une séance (30 s)</h3>
+            <Steps items={[
+              <>Liftosaur › <strong>Réglages</strong> › <strong>Exporter en CSV</strong> (ou <strong>Sauvegarde JSON</strong>).</>,
+              <>Partager › <strong>Enregistrer dans Fichiers</strong> › <strong>iCloud Drive › RoadToFeb27</strong>.</>,
+              "C'est tout : le Mac récupère le fichier en moins de 5 minutes.",
+            ]} />
+          </div>
+          <div className="section">
+            <h3>Plus simple encore</h3>
+            <p className="prose muted">Réglages › Liftosaur : tu peux aussi déposer le fichier directement depuis le Mac. Les séances déjà connues ne sont jamais doublées.</p>
+          </div>
+        </>
+      )}
+      {id === "yazio" && (
+        <>
+          <div className="section">
+            <h3>Une fois pour toutes</h3>
+            <Steps items={[
+              <>Yazio › Profil › Réglages › <strong>Santé</strong> : active l'écriture des calories et macros.</>,
+              <>Copie l'adresse ci-dessous, puis crée le raccourci décrit dans <code>shortcuts/yazio_shortcut.md</code>.</>,
+              <>App Raccourcis › Automatisation › <strong>Tous les jours à 22:00</strong> › lancer le raccourci, sans demander.</>,
+              <>Facultatif : une 2ᵉ automatisation à <strong>19:00</strong> pour le rappel « Ravitaillement ».</>,
+            ]} />
+          </div>
+          <div className="section">
+            <h3>Adresse à coller</h3>
+            <p className="prose" style={{ wordBreak: "break-all", fontWeight: 600 }}>{url}</p>
+            <button className="btn small" style={{ marginTop: 12 }} onClick={() => navigator.clipboard?.writeText(url).then(() => toast({ text: "Adresse copiée" }))}>Copier</button>
+          </div>
+        </>
+      )}
+      {id === "home" && (
+        <div className="section">
+          <Steps items={[
+            <>Dans Safari, ouvre cette page (adresse <strong>{window.location.host}</strong>).</>,
+            <>Touche <strong>Partager</strong> (le carré avec la flèche).</>,
+            <><strong>Sur l'écran d'accueil</strong> › Ajouter.</>,
+            "Lance l'app depuis la nouvelle icône : plein écran, comme une vraie app. Pareil sur l'iPad.",
+          ]} />
+          {isStandalone() && <p className="prose" style={{ marginTop: 12, fontWeight: 600 }}>C'est déjà fait sur cet appareil ✓</p>}
+        </div>
+      )}
+    </Sheet>
+  );
+}

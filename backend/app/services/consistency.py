@@ -1,4 +1,4 @@
-"""Weeks held (≥ 2 sessions, any kind). No daily streak that can break."""
+"""Weeks held (≥ 2 sessions, any kind; at most one Jour Sans counts). No daily streak that can break."""
 from datetime import date, timedelta
 
 from sqlmodel import Session, select
@@ -11,11 +11,16 @@ SESSIONS_FOR_HELD = 2
 
 def weeks_summary(session: Session, start: date, today: date) -> dict:
     first, current = week_start(start), week_start(today)
-    dates = session.exec(select(Workout.date).where(Workout.date >= first, Workout.date <= today)).all()
+    rows = session.exec(
+        select(Workout.date, Workout.source).where(Workout.date >= first, Workout.date <= today)
+    ).all()
+    dates = [d for d, _ in rows]
     weeks = []
     ws = first
     while ws <= current:
-        n = sum(1 for d in dates if ws <= d < ws + timedelta(days=7))
+        in_week = [src for d, src in rows if ws <= d < ws + timedelta(days=7)]
+        rescues = sum(1 for src in in_week if src == "rescue")
+        n = len(in_week) - rescues + min(1, rescues)
         weeks.append({
             "start": ws.isoformat(), "sessions": n,
             "held": n >= SESSIONS_FOR_HELD, "current": ws == current,
@@ -24,7 +29,9 @@ def weeks_summary(session: Session, start: date, today: date) -> dict:
     held = sum(w["held"] for w in weeks)
     total = sum(1 for w in weeks if not w["current"] or w["held"])
     month = {d for d in dates if d.year == today.year and d.month == today.month}
-    return {"weeks": weeks, "held_count": held, "total": total, "active_days_month": len(month)}
+    active = {d for d in dates if d >= start}
+    return {"weeks": weeks, "held_count": held, "total": total, "active_days_month": len(month),
+            "active_days_total": len(active)}
 
 
 def message_of_day(this_week: dict, today: date) -> str:
