@@ -150,6 +150,8 @@ export const api = {
     request<{ saved: number }>("/api/nutrition/manual", json("POST", body)),
   decide: (id: number, action: "apply" | "dismiss") =>
     request<{ status: string }>(`/api/recommendation/${id}/${action}`, json("POST")),
+  importStatus: () => request<{ inbox_ready: boolean; last_auto_import: { at: string; workouts_added: number } | null }>("/api/import/status"),
+  scanNow: () => request<{ files: number; workouts_added: number }>("/api/import/scan", json("POST")),
   garminSync: () => request<GarminStatus>("/api/garmin/sync", json("POST")),
   importLiftosaur: (file: File) => {
     const fd = new FormData();

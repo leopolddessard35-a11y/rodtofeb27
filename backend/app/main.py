@@ -1,6 +1,8 @@
 """FastAPI entry point. Serves the API and the compiled frontend on one port."""
 import asyncio
 import logging
+import os
+import signal
 from contextlib import asynccontextmanager, suppress
 from pathlib import Path
 
@@ -16,37 +18,61 @@ DIST = REPO_ROOT / "frontend" / "dist"
 
 
 log = logging.getLogger("roadtofeb27")
+UPDATE_HOURS = 6
 
 
-def _sync_once() -> None:
+def _with_session(fn):
     from sqlmodel import Session
 
+    with Session(get_engine()) as s:
+        return fn(s)
+
+
+def _garmin_once() -> None:
     from .services.garmin_sync import run_sync, tokens_present
 
     if tokens_present():
-        with Session(get_engine()) as s:
-            run_sync(s)
+        _with_session(run_sync)
 
 
-async def _garmin_loop() -> None:
-    """Sync at startup, then every `garmin_sync_minutes` while the server runs."""
+def _scan_once() -> None:
+    from .services.auto_import import scan_folders
+
+    cfg = get_settings()
+    _with_session(lambda s: scan_folders(s, [cfg.inbox_dir, cfg.downloads_dir], dedicated=[cfg.inbox_dir]))
+
+
+def _update_once() -> None:
+    from .services.updater import pull_updates
+
+    if pull_updates(REPO_ROOT):
+        log.warning("Nouvelle version récupérée : redémarrage.")
+        os.kill(os.getpid(), signal.SIGTERM)  # launchd (KeepAlive) relaunches run.sh
+
+
+async def _every(minutes: float, job) -> None:
+    """Run `job` now, then every `minutes`, in a thread. Never crashes the server."""
     while True:
         try:
-            await asyncio.to_thread(_sync_once)
-        except Exception as e:  # never kill the server for Garmin
-            log.warning("Garmin background sync: %s", e)
-        await asyncio.sleep(get_settings().garmin_sync_minutes * 60)
+            await asyncio.to_thread(job)
+        except Exception as e:
+            log.warning("%s: %s", job.__name__, e)
+        await asyncio.sleep(minutes * 60)
 
 
 def create_app() -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         init_db()
-        task = None
-        if not get_settings().disable_background:
-            task = asyncio.create_task(_garmin_loop())
+        cfg = get_settings()
+        tasks = []
+        if not cfg.disable_background:
+            tasks.append(asyncio.create_task(_every(cfg.garmin_sync_minutes, _garmin_once)))
+            tasks.append(asyncio.create_task(_every(cfg.import_scan_minutes, _scan_once)))
+            if cfg.auto_update:
+                tasks.append(asyncio.create_task(_every(UPDATE_HOURS * 60, _update_once)))
         yield
-        if task:
+        for task in tasks:
             task.cancel()
             with suppress(asyncio.CancelledError):
                 await task

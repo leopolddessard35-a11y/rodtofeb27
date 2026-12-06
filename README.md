@@ -11,43 +11,51 @@ Tourne sur ton Mac, s'ouvre dans le navigateur du Mac et dans Safari sur l'iPhon
 
 ## Installation sur le Mac (≈ 10 min, une seule fois)
 
-1. **Python 3.11+** : `python3 --version`. Si c'est plus ancien : `brew install python@3.12`.
-2. **Démarrer** : dans le Terminal, depuis ce dossier :
+Copie-colle ces lignes une par une dans le **Terminal** :
+
+1. Homebrew (si tu ne l'as pas déjà — vérifie avec `brew -v`) :
    ```bash
-   ./run.sh
+   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
    ```
-   Le premier lancement installe tout. L'app affiche les adresses Mac et iPhone.
-   Au premier affichage, elle te demande ton objectif calorique Yazio, ton poids et tes protéines.
-3. **Garmin** (2FA une seule fois) : dans un autre onglet du Terminal :
+2. Python et l'outil GitHub :
    ```bash
-   ./run.sh garmin-login
+   brew install python@3.12 gh
    ```
-   Ensuite la synchro est automatique (au démarrage puis toutes les heures).
-4. **Lancement automatique** (recommandé) : l'app démarre toute seule à chaque ouverture de session.
+3. Connexion à GitHub (une page s'ouvre dans le navigateur, tu valides) :
    ```bash
-   ./run.sh autostart
+   gh auth login --web --git-protocol https && gh auth setup-git
    ```
-5. **iPhone** : ouvre dans Safari l'adresse affichée (`http://<nom-du-mac>.local:8000`), puis
-   **Partager → Sur l'écran d'accueil**. Ensuite, crée le Raccourci Yazio : voir
-   [`shortcuts/yazio_shortcut.md`](shortcuts/yazio_shortcut.md).
+4. Récupérer l'app et tout installer :
+   ```bash
+   gh repo clone leopolddessard35-a11y/rodtofeb27 ~/RoadToFeb27 && ~/RoadToFeb27/run.sh install
+   ```
+   Ça installe tout, lance l'app au démarrage du Mac, crée le dossier iCloud Drive
+   **RoadToFeb27**, propose la connexion Garmin (code 2FA une seule fois) et ouvre l'app.
 
-Liftosaur : exporte l'historique en CSV et dépose le fichier dans **Réglages** (sur Mac ou iPhone).
-Tu peux réimporter l'export complet à chaque fois, les doublons sont ignorés.
+Si macOS demande l'accès à « Téléchargements » ou « iCloud Drive » pour Python : **Autoriser**
+(c'est l'import automatique de Liftosaur).
 
-## En déplacement
+### Ensuite, tout est automatique
 
-Le Mac voyage avec toi : tant que le Mac et l'iPhone sont sur le même Wi-Fi, tout marche.
-Si un Wi-Fi d'hôtel bloque les appareils entre eux, deux options :
-- partage de connexion de l'iPhone pour le Mac, ou **Tailscale** (gratuit, Mac + iPhone) pour une adresse qui marche partout ;
-- sinon, rattrape plus tard : le bouton compensation permet de choisir la date (hier, avant-hier…).
+| Quoi | Comment |
+|---|---|
+| **Mises à jour de l'app** | Le Mac récupère seul les nouvelles versions depuis GitHub (au démarrage puis toutes les 6 h) et redémarre l'app. |
+| **Garmin** | Synchro au démarrage puis toutes les heures. |
+| **Liftosaur** | Sur l'iPhone : Liftosaur → exporter en CSV → **Enregistrer dans Fichiers → iCloud Drive → RoadToFeb27**. Le Mac l'importe dans les 5 min. (Un export enregistré dans Téléchargements du Mac marche aussi.) |
+| **Yazio** | Raccourci iOS automatique chaque soir : [`shortcuts/yazio_shortcut.md`](shortcuts/yazio_shortcut.md). |
 
-Le Mac ne doit pas être en veille pour répondre (Réglages système → Écran verrouillé / Batterie).
+### Sur l'iPhone
+
+Ouvre dans Safari l'adresse affichée à la fin de l'installation (`http://<nom-du-mac>.local:8000`),
+puis **Partager → Sur l'écran d'accueil**. Apparence claire ou sombre : automatique (suit l'iPhone),
+réglable dans **Réglages → Apparence**.
 
 ## Commandes utiles
 
 | Commande | Effet |
 |---|---|
-| `./run.sh` | démarre l'app |
+| `./run.sh install` | installation complète (une fois) |
+| `./run.sh` | démarre l'app à la main |
 | `./run.sh garmin-login` | (re)connexion Garmin avec 2FA |
 | `./run.sh garmin-sync 30` | resynchronise 30 jours |
 | `./run.sh autostart` / `autostart-off` | lancement automatique on/off |

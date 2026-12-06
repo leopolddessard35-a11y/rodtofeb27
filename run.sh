@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # RoadToFeb27 — lanceur. Usage :
+#   ./run.sh install         installation complète sur le Mac (à faire une fois)
 #   ./run.sh                 démarre l'app (installe ce qu'il faut au premier lancement)
 #   ./run.sh garmin-login    première connexion Garmin (2FA, une seule fois)
 #   ./run.sh garmin-sync     synchronise Garmin maintenant
@@ -13,6 +14,7 @@ ROOT="$(cd "$(dirname "$0")" && pwd)"
 VENV="$ROOT/.venv"
 PORT="${PORT:-8000}"
 LABEL="com.roadtofeb27.app"
+ICLOUD="$HOME/Library/Mobile Documents/com~apple~CloudDocs"
 PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
 
 find_python() {
@@ -61,7 +63,35 @@ serve() {
   exec "$VENV/bin/uvicorn" app.main:app --host 0.0.0.0 --port "$PORT" --log-level warning
 }
 
+ensure_inbox() {
+  if [ -d "$ICLOUD" ]; then
+    mkdir -p "$ICLOUD/RoadToFeb27"
+    echo "📂 Dossier iCloud Drive « RoadToFeb27 » prêt : les exports Liftosaur déposés là s'importent seuls."
+  else
+    echo "ℹ️  iCloud Drive non activé : l'import auto surveillera seulement Téléchargements."
+  fi
+}
+
+install_all() {
+  echo "=== Installation de RoadToFeb27 ==="
+  ensure_venv
+  ensure_frontend
+  ensure_inbox
+  "$0" autostart
+  if [ ! -d "$ROOT/data/garmin_tokens" ] || [ -z "$(ls -A "$ROOT/data/garmin_tokens" 2>/dev/null)" ]; then
+    echo
+    read -r -p "Connecter Garmin maintenant ? (o/n) " answer || answer=n
+    case "$answer" in o|O|y|Y|oui) "$VENV/bin/python" "$ROOT/backend/scripts/garmin_login.py" || true ;; esac
+  fi
+  echo
+  echo "🎉 C'est prêt. L'app tourne et redémarrera seule avec le Mac."
+  echo "   Elle se met aussi à jour toute seule depuis GitHub."
+  lan_url
+  command -v open >/dev/null && open "http://localhost:$PORT" || true
+}
+
 case "${1:-serve}" in
+  install) install_all ;;
   serve) serve ;;
   garmin-login) ensure_venv; "$VENV/bin/python" "$ROOT/backend/scripts/garmin_login.py" ;;
   garmin-sync) ensure_venv; "$VENV/bin/python" "$ROOT/backend/scripts/garmin_sync.py" "${2:-14}" ;;
@@ -74,6 +104,7 @@ case "${1:-serve}" in
   build) (cd "$ROOT/frontend" && npm install --silent && npm run build) ;;
   test) ensure_venv; cd "$ROOT/backend" && "$VENV/bin/pytest" -q ;;
   autostart)
+    if ! command -v launchctl >/dev/null; then echo "Lancement automatique : disponible sur macOS uniquement."; exit 0; fi
     ensure_venv; ensure_frontend
     mkdir -p "$HOME/Library/LaunchAgents" "$ROOT/data"
     sed -e "s#__ROOT__#$ROOT#g" "$ROOT/macos/$LABEL.plist" > "$PLIST"

@@ -3,7 +3,7 @@ const LOCALE = "fr-FR";
 export const MUSCLES = [
   { key: "pecs", label: "Pecs", color: "var(--green)" },
   { key: "dos", label: "Dos", color: "var(--purple)" },
-  { key: "epaules", label: "Épaules", color: "#ffffff" },
+  { key: "epaules", label: "Épaules", color: "var(--text)" },
   { key: "bras", label: "Bras", color: "var(--green)" },
   { key: "abdos", label: "Abdos", color: "var(--purple)" },
 ] as const;

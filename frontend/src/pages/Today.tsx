@@ -77,7 +77,7 @@ export function Today() {
                 <ResponsiveContainer>
                   <LineChart data={trend}>
                     <YAxis hide domain={["dataMin - 0.3", "dataMax + 0.3"]} />
-                    {palier && <ReferenceLine y={palier.level_kg} stroke="rgba(255,255,255,.35)" strokeDasharray="4 4" />}
+                    {palier && <ReferenceLine y={palier.level_kg} stroke="var(--text-3)" strokeDasharray="4 4" />}
                     <Line type="monotone" dataKey="trend" stroke="var(--green)" strokeWidth={3} dot={false} isAnimationActive={false} />
                   </LineChart>
                 </ResponsiveContainer>

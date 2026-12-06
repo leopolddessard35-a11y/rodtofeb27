@@ -18,6 +18,10 @@ class AppConfig(BaseSettings):
     today: date | None = None  # override for demos/tests
     disable_background: bool = False
     garmin_sync_minutes: int = 60
+    import_scan_minutes: int = 5
+    inbox_dir: Path = Path.home() / "Library/Mobile Documents/com~apple~CloudDocs/RoadToFeb27"
+    downloads_dir: Path = Path.home() / "Downloads"
+    auto_update: bool = False  # set by the macOS autostart: pull new versions from GitHub
 
     @property
     def db_path(self) -> Path:
