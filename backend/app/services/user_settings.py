@@ -1,0 +1,51 @@
+"""User-editable settings stored in the settings table."""
+from sqlmodel import Session, select
+
+from ..config import today
+from ..db import kv_get, kv_set
+from ..models import CalorieTarget
+
+DEFAULT_KEY_LIFTS = [
+    "Incline Bench Press, Dumbbell",
+    "Pull Up",
+    "Lateral Raise, Dumbbell",
+    "Bent Over One Arm Row, Dumbbell",
+]
+KEYS = ("protein_target_g", "start_weight_kg", "key_lifts", "lower_body_rest")
+
+
+def current_target(session: Session) -> CalorieTarget | None:
+    return session.exec(
+        select(CalorieTarget)
+        .where(CalorieTarget.effective_from <= today())
+        .order_by(CalorieTarget.effective_from.desc(), CalorieTarget.id.desc())
+    ).first() or session.exec(select(CalorieTarget).order_by(CalorieTarget.id.desc())).first()
+
+
+def set_kcal_target(session: Session, kcal: int, reason: str) -> None:
+    cur = current_target(session)
+    if cur and cur.kcal == kcal:
+        return
+    session.add(CalorieTarget(effective_from=today(), kcal=kcal, reason=reason))
+
+
+def read_settings(session: Session) -> dict:
+    target = current_target(session)
+    return {
+        "kcal_target": target.kcal if target else None,
+        "protein_target_g": kv_get(session, "protein_target_g"),
+        "start_weight_kg": kv_get(session, "start_weight_kg"),
+        "key_lifts": kv_get(session, "key_lifts", DEFAULT_KEY_LIFTS),
+        "lower_body_rest": kv_get(session, "lower_body_rest", True),
+        "onboarded": target is not None,
+    }
+
+
+def update_settings(session: Session, data: dict) -> dict:
+    if data.get("kcal_target"):
+        set_kcal_target(session, int(data["kcal_target"]), "Réglage manuel")
+    for key in KEYS:
+        if key in data and data[key] is not None:
+            kv_set(session, key, data[key])
+    session.commit()
+    return read_settings(session)
