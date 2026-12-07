@@ -130,6 +130,7 @@ export function SessionsDetail({ onClose }: { onClose: () => void }) {
   return (
     <Sheet title="Séances" onClose={onClose}>
       <div className="section rows">
+        {!!workouts.data?.length && <p className="prose muted" style={{ margin: "0 0 8px" }}>Retirer une séance l'enlève aussi des futurs imports : elle ne reviendra pas.</p>}
         {workouts.data?.length === 0 && <div className="muted">Aucune séance. Exporte Liftosaur ou lance une séance express.</div>}
         {workouts.data?.map((w) => (
           <div key={w.id}>
@@ -145,7 +146,7 @@ export function SessionsDetail({ onClose }: { onClose: () => void }) {
                 <button className="btn small ghost" onClick={() => setConfirmId(null)}>Garder</button>
               </>
             ) : (
-              <button className="btn small ghost" aria-label={`Retirer la séance du ${fmtDay(w.date)}`} onClick={() => setConfirmId(w.id)}>···</button>
+              <button className="btn small ghost" aria-label={`Retirer la séance du ${fmtDay(w.date)}`} onClick={() => setConfirmId(w.id)}>Retirer</button>
             )}
           </div>
         ))}

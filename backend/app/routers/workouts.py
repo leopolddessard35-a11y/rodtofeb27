@@ -5,9 +5,10 @@ from pydantic import BaseModel
 from sqlmodel import Session, select
 
 from ..config import today
-from ..db import get_session
+from ..db import get_session, kv_get, kv_set
 from ..models import Exercise, Workout, WorkoutSet
 from ..services.compensation import list_presets, log_compensation
+from ..services.liftosaur_import import DELETED_KEY
 from ..services.progression import display_name
 from ..services.rescue import log_rescue
 from ..services.volume import set_weight
@@ -79,6 +80,8 @@ def delete_workout(workout_id: int, session: Session = Depends(get_session)) -> 
     w = session.get(Workout, workout_id)
     if not w:
         raise HTTPException(404, "Séance introuvable")
+    if w.source == "liftosaur":  # an export that still contains it must not bring it back
+        kv_set(session, DELETED_KEY, sorted({*kv_get(session, DELETED_KEY, []), w.dedup_key}))
     for s in session.exec(select(WorkoutSet).where(WorkoutSet.workout_id == workout_id)):
         session.delete(s)
     session.delete(w)

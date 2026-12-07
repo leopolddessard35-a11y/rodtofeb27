@@ -16,9 +16,31 @@ type Open = null | "volume" | "sessions" | "program" | KeyLift;
 function trendLabel(l: KeyLift, recordDates: Set<string>) {
   const s = l.sessions;
   if (s.length && recordDates.has(`${l.exercise}|${s[s.length - 1].date}`)) return <span className="chip accent"><Icon name="trophy" /> Record</span>;
-  if (l.stalled) return <span className="chip accent">Plateau</span>;
-  if (s.length > 1 && s[s.length - 1].e1rm > s[0].e1rm) return <span className="chip good">↑ en progrès</span>;
+  const g = gain(l);
+  if (l.stalled) return <span className="chip">Stable</span>;
+  if (g != null && g > 0) return <span className="chip good">↑ +{fmtNum(g, 1)} kg</span>;
   return null;
+}
+
+/** Rep gauge: one segment per rep of the progression range, filled up to the last session. */
+function RepGauge({ l }: { l: KeyLift }) {
+  const [lo, hi] = l.range;
+  const last = l.sessions[l.sessions.length - 1]?.best_set.reps ?? 0;
+  const target = l.next?.kind === "reps" ? l.next.reps : null;
+  const reps = Array.from({ length: hi - lo + 1 }, (_, i) => lo + i);
+  return (
+    <div className="gauge" role="img" aria-label={`${last} répétitions sur une fourchette de ${lo} à ${hi}`}>
+      <div className="gauge-bar">
+        {reps.map((r) => <span key={r} className={`${r <= last ? "on" : ""} ${r === target ? "target" : ""}`} />)}
+      </div>
+      <div className="gauge-scale"><span>{lo}</span><span>{hi} reps</span></div>
+    </div>
+  );
+}
+
+function gain(l: KeyLift): number | null {
+  const s = l.sessions;
+  return s.length > 1 ? s[s.length - 1].e1rm - s[0].e1rm : null;
 }
 
 export function Training() {
@@ -34,7 +56,8 @@ export function Training() {
   const total = MUSCLES.reduce((s, x) => s + (d.volume_week[x.key] ?? 0), 0);
   const hist = d.volume_history.map((w) => MUSCLES.reduce((s, x) => s + (w[x.key] ?? 0), 0));
   const histMax = Math.max(1, ...hist);
-  const last = workouts.data?.[0];
+  const muscleMax = Math.max(1, ...MUSCLES.map((x) => d.volume_week[x.key] ?? 0));
+  const recent = workouts.data?.slice(0, 3) ?? [];
   const recordDates = new Set(d.records.map((r) => `${r.exercise}|${r.date}`));
 
   return (
@@ -47,7 +70,7 @@ export function Training() {
       </header>
 
       <div className="tiles">
-        <Tile label="Volume de la semaine" dark className="wide" onOpen={() => setOpen("volume")}>
+        <Tile label="Séries cette semaine" dark className="wide" onOpen={() => setOpen("volume")}>
           <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 16 }}>
             <div className="num xl"><CountUp value={total} format={(v) => fmtNum(v, total % 1 ? 1 : 0)} /><small>séries</small></div>
             <div className="mini-bars" style={{ width: 120 }} aria-hidden>
@@ -56,18 +79,34 @@ export function Training() {
               ))}
             </div>
           </div>
-          <span className="spacer" />
-          <div className="stackbar" aria-hidden>
-            {MUSCLES.map((x) => (d.volume_week[x.key] ?? 0) > 0 && (
-              <span key={x.key} style={{ flex: d.volume_week[x.key], background: x.color }} />
-            ))}
-            {total === 0 && <span style={{ flex: 1, background: "var(--hero-2)" }} />}
+          <div className="muscle-bars">
+            {MUSCLES.map((x) => {
+              const v = d.volume_week[x.key] ?? 0;
+              return (
+                <div key={x.key}>
+                  <span className="mb-label">{x.label}</span>
+                  <span className="mb-track"><span style={{ width: `${(v / muscleMax) * 100}%`, background: x.color }} /></span>
+                  <b>{fmtNum(v, v % 1 ? 1 : 0)}</b>
+                </div>
+              );
+            })}
           </div>
-          <div className="legend">
-            {MUSCLES.map((x) => (
-              <span key={x.key}><i style={{ background: x.color }} />{x.label} {fmtNum(d.volume_week[x.key], d.volume_week[x.key] % 1 ? 1 : 0)}</span>
+        </Tile>
+
+        <Tile label="Dernières séances" className="wide" onOpen={() => setOpen("sessions")}>
+          {recent.length === 0 && <div className="muted">Importe Liftosaur dans Réglages.</div>}
+          <ul className="recent">
+            {recent.map((w) => (
+              <li key={w.id}>
+                <span className="r-day">{fmtDay(w.date, { weekday: "short", day: "numeric" })}</span>
+                <span className="r-label ellipsis">
+                  {w.source === "compensation" ? <><Icon name="bolt" /> {w.label}</> : w.source === "rescue" ? <><Icon name="moon" /> {w.label}</> : w.label || w.exercises.map((e) => e.name).join(" · ")}
+                </span>
+                <span className="r-sets">{w.exercises.reduce((n, e) => n + e.sets, 0)} séries</span>
+              </li>
             ))}
-          </div>
+          </ul>
+          <div className="muted">{workouts.data?.length ?? 0} séances · toucher pour les voir ou en retirer</div>
         </Tile>
 
         {d.key_lifts.map((l) => {
@@ -77,11 +116,12 @@ export function Training() {
               <div className="num s">
                 {s ? (s.best_set.weight_kg ? fmtNum(s.best_set.weight_kg, s.best_set.weight_kg % 1 ? 1 : 0) : "PDC") : "—"}
                 {s?.best_set.weight_kg ? <small>kg</small> : null}
+                {s ? <small> × {s.best_set.reps}</small> : null}
               </div>
-              <div className="muted">{s ? `× ${s.best_set.reps} reps` : "pas encore"}</div>
+              {s ? <RepGauge l={l} /> : <div className="muted">pas encore</div>}
               {l.next && <div className="target-line">→ {l.next.text}</div>}
               <span className="spacer" />
-              {l.sessions.length > 1 ? <Spark data={l.sessions} k="e1rm" height={36} /> : <div style={{ height: 36 }} />}
+              {l.sessions.length > 1 ? <Spark data={l.sessions} k="e1rm" height={30} /> : <div style={{ height: 30 }} />}
               {trendLabel(l, recordDates)}
             </Tile>
           );
@@ -90,13 +130,6 @@ export function Training() {
         <Tile label="Programme" className="wide compact" onOpen={() => setOpen("program")}>
           <div className="num s" style={{ fontSize: 22 }}>A · B · C + renfo</div>
           <div className="muted">À copier dans Liftosaur · {d.today_plan.next_day} ensuite</div>
-        </Tile>
-
-        <Tile label="Séances" className="wide compact" onOpen={() => setOpen("sessions")}>
-          <div className="num s">{workouts.data?.length ?? "—"}<small>au total</small></div>
-          <div className="muted ellipsis">
-            {last ? `Dernière : ${fmtDay(last.date, { weekday: "long", day: "numeric" })}${last.source === "compensation" ? " · express" : last.source === "rescue" ? " · jour sans" : ""}` : "Importe Liftosaur dans Réglages."}
-          </div>
         </Tile>
       </div>
 

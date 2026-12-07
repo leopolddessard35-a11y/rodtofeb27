@@ -11,9 +11,10 @@ from datetime import datetime
 from sqlmodel import Session, select
 
 from ..config import get_settings
+from ..db import kv_get
 from ..models import ImportLog, Workout, WorkoutSet
 from .exercises import find_exercise, get_or_create_exercise
-from .liftosaur_import import LB_TO_KG, ImportResult
+from .liftosaur_import import DELETED_KEY, LB_TO_KG, ImportResult
 from .muscles import guess_muscles
 
 
@@ -54,13 +55,14 @@ def import_liftosaur_json(session: Session, content: bytes, filename: str | None
 
     zone = get_settings().zone
     res = ImportResult()
+    dead = set(kv_get(session, DELETED_KEY, []))
     lower: set[str] = set()
     for record in history:
         stamp = record.get("date")
         if not stamp or record.get("vtype", "history_record") != "history_record":
             continue
         key = f"liftosaur:{stamp}"
-        if session.exec(select(Workout).where(Workout.dedup_key == key)).first():
+        if key in dead or session.exec(select(Workout).where(Workout.dedup_key == key)).first():
             res.workouts_skipped += 1
             continue
         try:

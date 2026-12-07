@@ -8,10 +8,12 @@ from datetime import datetime
 from sqlmodel import Session, select
 
 from ..config import get_settings
+from ..db import kv_get
 from ..models import ImportLog, Workout, WorkoutSet
 from .exercises import get_or_create_exercise
 from .muscles import is_lower_body, map_muscles
 
+DELETED_KEY = "deleted_workouts"  # dedup keys of removed Liftosaur sessions: imports skip them
 LB_TO_KG = 0.45359237
 REQUIRED = {"Workout DateTime", "Exercise", "Completed Reps"}
 
@@ -57,10 +59,11 @@ def import_liftosaur_csv(session: Session, content: bytes, filename: str | None)
 
     zone = get_settings().zone
     res = ImportResult()
+    dead = set(kv_get(session, DELETED_KEY, []))
     lower: set[str] = set()
     for stamp, rows in groups.items():
         key = f"liftosaur:{stamp}"
-        if session.exec(select(Workout).where(Workout.dedup_key == key)).first():
+        if key in dead or session.exec(select(Workout).where(Workout.dedup_key == key)).first():
             res.workouts_skipped += 1
             continue
         try:
