@@ -725,3 +725,28 @@ details.section summary { cursor: pointer; }
 .dot-inline { margin-right: 8px; vertical-align: middle; }
 .exlist .sch s { text-decoration: line-through; margin-right: 2px; }
 .paste-claude { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--fring); }
+
+/* Manual weigh-in */
+.weighin-fields { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; }
+.weighin-fields label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--ink-2); min-width: 0; }
+.weighin-fields input {
+  font: 600 16px/1.2 inherit; font-family: inherit; color: var(--ink); background: var(--tile-2);
+  border: 1px solid var(--fring); border-radius: 12px; padding: 12px; min-height: 48px; width: 100%; box-sizing: border-box;
+}
+.weighin-fields input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.head-paste { align-self: flex-end; margin: 0 0 4px 12px; }
+@media (max-width: 520px) { .wide-only { display: none; } }
+
+/* Body map, dark theme: lighter silhouette so tired (dark) muscles stay visible */
+:root[data-theme="dark"] .bm-base, :root[data-theme="dark"] .bm-off { fill: #4a3e36; }
+:root[data-theme="dark"] .bm { stroke: rgba(255, 240, 225, 0.35); }
+:root[data-theme="dark"] { --f4: #22140b; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .bm-base, :root:not([data-theme="light"]) .bm-off { fill: #4a3e36; }
+  :root:not([data-theme="light"]) .bm { stroke: rgba(255, 240, 225, 0.35); }
+  :root:not([data-theme="light"]) { --f4: #22140b; }
+}
+/* gauges follow the same ramp as the body: pale = fresh, dark = worked */
+.fat-track .l-ready { background: var(--f1); }
+.fat-track .l-recovering { background: var(--f2); }
+.fat-track .l-tired { background: var(--f3); }

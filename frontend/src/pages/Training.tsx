@@ -72,7 +72,7 @@ export function Training() {
           <div className="eyebrow">Haut du corps</div>
           <h1>Entraînement</h1>
         </div>
-        <button className="btn small head-paste" onClick={() => setOpen("paste")}>Importer une séance</button>
+        <button className="btn small head-paste" onClick={() => setOpen("paste")} aria-label="Importer une séance">Importer<span className="wide-only"> une séance</span></button>
       </header>
 
       <div className="tiles">

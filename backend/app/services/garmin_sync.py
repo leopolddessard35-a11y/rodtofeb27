@@ -9,6 +9,7 @@ from sqlmodel import Session
 from ..config import get_settings, today
 from ..db import kv_get, kv_set
 from ..models import DailyMetric, now
+from .weighins import has_manual
 
 log = logging.getLogger(__name__)
 
@@ -88,7 +89,10 @@ def sync_garmin(session: Session, client: GarminClientProtocol, end: date | None
     rows = client.fetch(end - timedelta(days=days - 1), end)
     for data in rows:
         row = session.get(DailyMetric, data.day) or DailyMetric(date=data.day)
+        manual = has_manual(session, data.day)  # a weigh-in typed in the app wins over Garmin's
         for f in fields(DailyData):
+            if f.name == "weight_kg" and manual:
+                continue
             if f.name != "day" and (v := getattr(data, f.name)) is not None:
                 setattr(row, f.name, v)  # never erase a known value with a gap
         row.synced_at = now()

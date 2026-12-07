@@ -1,6 +1,7 @@
 """SQLModel tables — see spec §7."""
 import datetime as dt
 
+from pydantic import NaiveDatetime
 from sqlalchemy import UniqueConstraint
 from sqlmodel import Field, SQLModel
 
@@ -22,6 +23,15 @@ class DailyMetric(SQLModel, table=True):
     body_battery_high: int | None = None
     body_battery_low: int | None = None
     synced_at: dt.datetime = Field(default_factory=now)
+
+
+class WeighIn(SQLModel, table=True):
+    """One weigh-in with its local wall-clock time (manual entry). The day's weight is the first one."""
+    __tablename__ = "weighins"
+    id: int | None = Field(default=None, primary_key=True)
+    at: NaiveDatetime = Field(index=True)  # local wall clock, as shown to the user
+    weight_kg: float
+    source: str = "manual"
 
 
 class NutritionDay(SQLModel, table=True):

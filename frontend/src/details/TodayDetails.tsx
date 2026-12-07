@@ -1,3 +1,4 @@
+import { WeighInForm, WeighInList } from "../components/WeighIn";
 import { chartAnim } from "../motion";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Area, Bar, BarChart, Cell, ComposedChart, Line, ReferenceDot, ReferenceLine, Scatter, Tooltip, XAxis, YAxis } from "recharts";
@@ -80,6 +81,10 @@ export function WeightDetail({ d, onClose }: P) {
         </div>
       </div>
       <div className="section">
+        <h3>Ajouter une pesée</h3>
+        <WeighInForm />
+      </div>
+      <div className="section">
         <h3>10 dernières semaines</h3>
         <ChartBox height={210}>
           <ComposedChart data={w.points}>
@@ -99,7 +104,14 @@ export function WeightDetail({ d, onClose }: P) {
       <div className="section">
         <h3>Lire la courbe</h3>
         <p className="prose">Le trait brun est la moyenne sur 7 jours (le point orange, c'est aujourd'hui) : c'est elle qui compte. Les points gris sont les pesées du jour, qui varient de ±1 kg avec l'eau et le sel.</p>
-        {w.palier && <p className="prose muted">Palier de {fmtNum(w.palier.level_kg, 1)} kg tenu depuis {w.palier.days_held} jours (ligne verte). Rester au-dessus, c'est déjà gagner.</p>}
+        {w.palier && <p className="prose muted">Palier de {fmtNum(w.palier.level_kg, 1)} kg tenu depuis {w.palier.days_held} jours (ligne pointillée). Rester au-dessus, c'est déjà gagner.</p>}
+      </div>
+      <div className="section">
+        <h3>Mes pesées</h3>
+        <WeighInList />
+        <p className="prose muted" style={{ marginTop: 10 }}>
+          Si tu te pèses plusieurs fois dans la journée, c'est la première pesée qui compte pour la courbe : le matin à jeun de préférence, le soir on pèse souvent 0,5 à 1 kg de plus. Une pesée saisie ici passe avant celle de Garmin.
+        </p>
       </div>
     </Sheet>
   );

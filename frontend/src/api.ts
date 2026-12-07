@@ -184,6 +184,14 @@ export interface NutritionDay {
   source: string;
 }
 
+export interface WeighInRow {
+  id: number;
+  at: string;
+  weight_kg: number;
+  source: string;
+  counts: boolean;
+}
+
 export interface ProgramUpdate {
   pending: boolean;
   changes: { day: string; label: string; before: string; after: string }[];
@@ -273,6 +281,9 @@ export const api = {
   program: () => request<{ text: string; days: ProgramDay[]; update?: ProgramUpdate }>("/api/program"),
   claudeBrief: (id: number) => request<{ text: string }>(`/api/workouts/${id}/claude`),
   claudeInstructions: () => request<{ text: string }>("/api/claude/instructions"),
+  weighins: () => request<WeighInRow[]>("/api/weighins"),
+  addWeighin: (body: { weight_kg: number; at: string }) => request<{ id: number }>("/api/weighins", json("POST", body)),
+  deleteWeighin: (id: number) => request<{ ok: boolean }>(`/api/weighins/${id}`, json("DELETE")),
   programCopied: (text: string) => request<{ ok: boolean }>("/api/program/copied", json("POST", { text })),
   importLiftosaurText: (text: string) => request<ImportResult>("/api/import/liftosaur-text", json("POST", { text })),
   importLiftosaur: (file: File) => {

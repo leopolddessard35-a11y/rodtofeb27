@@ -12,7 +12,7 @@ from fastapi.staticfiles import StaticFiles
 
 from .config import REPO_ROOT, get_settings
 from .db import get_engine, init_db
-from .routers import auth, dashboard, export, garmin, imports, nutrition, program, recommendations, version, widget, workouts
+from .routers import auth, dashboard, export, garmin, imports, nutrition, program, recommendations, version, weighins, widget, workouts
 from .routers import settings as settings_router
 from .services import access
 
@@ -109,6 +109,7 @@ def create_app() -> FastAPI:
     app.include_router(auth.router)
     app.include_router(settings_router.router)
     app.include_router(imports.router)
+    app.include_router(weighins.router)
     app.include_router(workouts.router)
     app.include_router(nutrition.router)
     app.include_router(garmin.router)
