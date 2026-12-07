@@ -51,6 +51,7 @@ def test_unreadable_folder_does_not_crash(session, tmp_path, monkeypatch):
     monkeypatch.setattr(auto_import.Path, "iterdir", boom)
     res = scan_folders(session, [tmp_path])
     assert (res["files"], res["workouts_added"], res["seen"]) == (0, 0, 0)
+    assert res["unreadable"] == 1  # macOS refuse l'accès : à dire, pas à taire
 
 
 def _counting(monkeypatch):
@@ -139,3 +140,13 @@ def test_scan_endpoint_says_whether_the_folder_exists(client, tmp_path, monkeypa
     monkeypatch.setenv("ROADTOFEB27_INBOX_DIR", str(tmp_path / "absent"))
     monkeypatch.setenv("ROADTOFEB27_DOWNLOADS_DIR", str(tmp_path / "dl"))
     assert client.post("/api/import/scan").json()["inbox_ready"] is False
+
+
+def test_real_liftosaur_json_backup_is_imported(session):
+    """Vrai export JSON de Liftosaur (séance du 7 déc., 2 exercices terminés, 3 non commencés)."""
+    raw = (Path(__file__).parent / "fixtures" / "liftosaur_real_2026-12-07.json").read_bytes()
+    from app.services.liftosaur_json import import_liftosaur_any
+
+    res = import_liftosaur_any(session, raw, "liftosaur-2026-12-07.json")
+    assert (res.workouts_added, res.sets_added) == (1, 8)
+    assert import_liftosaur_any(session, raw, "liftosaur-2026-12-07.json").already_imported

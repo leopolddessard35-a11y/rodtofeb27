@@ -4,6 +4,7 @@ export interface ScanResult {
   seen: number;
   known: number;
   waiting_icloud: number;
+  unreadable: number;
   latest_workout: string | null;
   inbox_ready: boolean;
 }
@@ -13,6 +14,7 @@ const DAY = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long" });
 /** Says what the Mac found, so « rien » never hides the real reason. */
 export function scanMessage(r: ScanResult): string {
   if (r.workouts_added > 0) return `${r.workouts_added} séance(s) ajoutée(s) ✓`;
+  if (r.unreadable > 0) return "macOS empêche l'app de lire le dossier iCloud. Sur le Mac, lance ./run.sh disk-access et suis les 3 étapes affichées.";
   if (r.waiting_icloud > 0) return "Le fichier est en cours de téléchargement par iCloud sur le Mac : réessaie dans une minute.";
   if (r.files > 0) return "Fichier lu, mais aucune nouvelle séance dedans. As-tu bien terminé la séance dans Liftosaur avant d'exporter ?";
   const last = r.latest_workout ? ` Dernière séance connue : ${DAY.format(new Date(`${r.latest_workout}T12:00:00`))}.` : "";

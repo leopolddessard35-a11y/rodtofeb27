@@ -191,6 +191,13 @@ L'app tourne sur le Mac : s'il dort, l'iPhone ne la joint plus (rien n'est perdu
 Pour qu'elle reste joignable : **Réglages Système › Batterie › Options** (ou **Économiseur d'énergie**),
 puis active **« Empêcher la suspension automatique lorsque l'écran est éteint »** quand le Mac est branché.
 
+## Si le Mac ne voit pas tes fichiers iCloud
+
+Symptôme : Réglages › Liftosaur affiche « Dernier import auto : jamais » alors que le fichier est bien dans
+iCloud Drive › RoadToFeb27. macOS interdit souvent aux programmes lancés tout seuls de lire iCloud Drive.
+Sur le Mac, lance `./run.sh disk-access` et suis les 3 étapes (Accès complet au disque), puis relance l'app.
+En attendant, « Choisir l'export » dans Réglages › Liftosaur importe le fichier directement.
+
 ## En déplacement
 
 - Sans le Mac, tu ne perds rien. Fais tes séances dans Liftosaur et exporte-les dans iCloud comme d'habitude.

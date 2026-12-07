@@ -33,6 +33,19 @@ def _candidates(folder: Path, dedicated: bool) -> list[Path]:
     return sorted(f for f in files if f.stat().st_size <= MAX_BYTES)
 
 
+def _is_unreadable(folder: Path) -> bool:
+    """The folder exists but macOS (privacy rules) refuses to list it: the app must be allowed in Réglages Système."""
+    try:
+        if not folder.is_dir():
+            return False
+        next(iter(folder.iterdir()), None)
+        return False
+    except PermissionError:
+        return True
+    except OSError:
+        return False
+
+
 def _icloud_placeholders(folder: Path, dedicated: bool) -> list[Path]:
     """Files iCloud lists but has not downloaded to the Mac yet (« .name.json.icloud »)."""
     try:
@@ -69,10 +82,13 @@ def scan_folders(session: Session, folders: list[Path], dedicated: list[Path] | 
     seen: dict[str, list[int]] = kv_get(session, SEEN_KEY, {})
     seen_now: dict[str, list[int]] = {}
     dedicated_set = {Path(d).resolve() for d in (dedicated if dedicated is not None else folders[:1])}
-    files = added = looked = known = waiting = 0
+    files = added = looked = known = waiting = unreadable = 0
     for folder in folders:
         folder = Path(folder)
         is_dedicated = folder.exists() and folder.resolve() in dedicated_set
+        if _is_unreadable(folder):
+            unreadable += 1
+            continue
         for pending in _icloud_placeholders(folder, is_dedicated):
             waiting += 1
             _ask_icloud_to_download(pending)
@@ -110,5 +126,5 @@ def scan_folders(session: Session, folders: list[Path], dedicated: list[Path] | 
         kv_set(session, SEEN_KEY, seen_now)
     session.commit()
     latest = session.exec(select(func.max(Workout.date)).where(Workout.source == "liftosaur")).one()
-    return {"files": files, "workouts_added": added, "seen": looked, "known": known, "waiting_icloud": waiting,
+    return {"files": files, "workouts_added": added, "seen": looked, "known": known, "waiting_icloud": waiting, "unreadable": unreadable,
             "latest_workout": latest.isoformat() if latest else None}

@@ -1,0 +1,1936 @@
+{
+  "id": 1796569067652,
+  "originalId": 1796569067652,
+  "reviewRequests": [],
+  "signupRequests": [],
+  "deletedHistory": [],
+  "deletedPrograms": [],
+  "deletedStats": [],
+  "tempUserId": "coisoufvzn",
+  "affiliates": {},
+  "progress": [],
+  "settings": {
+    "timers": {
+      "warmup": 90,
+      "workout": 180,
+      "reminder": 900,
+      "getReady": 5
+    },
+    "units": "kg",
+    "planner": {
+      "strengthSetsPct": 30,
+      "hypertrophySetsPct": 70,
+      "weeklyRangeSets": {
+        "chest": [
+          10,
+          18
+        ],
+        "lats": [
+          10,
+          18
+        ],
+        "upperBack": [
+          10,
+          18
+        ],
+        "frontDelts": [
+          10,
+          18
+        ],
+        "sideDelts": [
+          10,
+          18
+        ],
+        "rearDelts": [
+          10,
+          18
+        ],
+        "biceps": [
+          10,
+          18
+        ],
+        "triceps": [
+          10,
+          18
+        ],
+        "quadriceps": [
+          10,
+          18
+        ],
+        "hamstrings": [
+          10,
+          18
+        ],
+        "glutes": [
+          10,
+          18
+        ],
+        "calves": [
+          10,
+          18
+        ],
+        "abs": [
+          10,
+          18
+        ],
+        "shoulders": [
+          10,
+          12
+        ],
+        "back": [
+          10,
+          12
+        ],
+        "forearms": [
+          10,
+          12
+        ]
+      },
+      "weeklyFrequency": {
+        "chest": 2,
+        "lats": 2,
+        "upperBack": 2,
+        "frontDelts": 2,
+        "sideDelts": 2,
+        "rearDelts": 2,
+        "biceps": 2,
+        "triceps": 2,
+        "quadriceps": 2,
+        "hamstrings": 2,
+        "glutes": 2,
+        "calves": 2,
+        "abs": 2,
+        "shoulders": 2,
+        "back": 2,
+        "forearms": 2
+      },
+      "synergistMultiplier": 0.5
+    },
+    "graphsSettings": {
+      "isSameXAxis": false,
+      "isWithBodyweight": false,
+      "isWithOneRm": true
+    },
+    "exerciseData": {},
+    "graphOptions": {},
+    "exerciseStatsSettings": {
+      "ascendingSort": false
+    },
+    "gyms": [
+      {
+        "vtype": "gym",
+        "id": "default",
+        "name": "Main",
+        "equipment": {
+          "barbell": {
+            "vtype": "equipment_data",
+            "multiplier": 2,
+            "bar": {
+              "lb": {
+                "value": 45,
+                "unit": "lb"
+              },
+              "kg": {
+                "value": 20,
+                "unit": "kg"
+              }
+            },
+            "plates": [
+              {
+                "weight": {
+                  "value": 20,
+                  "unit": "kg"
+                },
+                "num": 8
+              },
+              {
+                "weight": {
+                  "value": 10,
+                  "unit": "kg"
+                },
+                "num": 4
+              },
+              {
+                "weight": {
+                  "value": 5,
+                  "unit": "kg"
+                },
+                "num": 4
+              },
+              {
+                "weight": {
+                  "value": 2.5,
+                  "unit": "kg"
+                },
+                "num": 4
+              },
+              {
+                "weight": {
+                  "value": 1.25,
+                  "unit": "kg"
+                },
+                "num": 4
+              },
+              {
+                "weight": {
+                  "value": 0.5,
+                  "unit": "kg"
+                },
+                "num": 2
+              }
+            ],
+            "fixed": [],
+            "isFixed": false,
+            "useBodyweightForBar": false,
+            "isAssisting": false,
+            "setup": {
+              "type": "plates",
+              "unit": "kg",
+              "base": 20,
+              "plates": [
+                {
+                  "weight": 20,
+                  "num": 8
+                },
+                {
+                  "weight": 10,
+                  "num": 4
+                },
+                {
+                  "weight": 5,
+                  "num": 4
+                },
+                {
+                  "weight": 2.5,
+                  "num": 4
+                },
+                {
+                  "weight": 1.25,
+                  "num": 4
+                },
+                {
+                  "weight": 0.5,
+                  "num": 2
+                }
+              ],
+              "sides": 2
+            },
+            "setupLegacyHash": "v2:32e966e1",
+            "isDeleted": true
+          },
+          "trapbar": {
+            "vtype": "equipment_data",
+            "multiplier": 2,
+            "bar": {
+              "lb": {
+                "value": 45,
+                "unit": "lb"
+              },
+              "kg": {
+                "value": 20,
+                "unit": "kg"
+              }
+            },
+            "plates": [
+              {
+                "weight": {
+                  "value": 20,
+                  "unit": "kg"
+                },
+                "num": 8
+              },
+              {
+                "weight": {
+                  "value": 10,
+                  "unit": "kg"
+                },
+                "num": 4
+              },
+              {
+                "weight": {
+                  "value": 5,
+                  "unit": "kg"
+                },
+                "num": 4
+              },
+              {
+                "weight": {
+                  "value": 2.5,
+                  "unit": "kg"
+                },
+                "num": 4
+              },
+              {
+                "weight": {
+                  "value": 1.25,
+                  "unit": "kg"
+                },
+                "num": 4
+              },
+              {
+                "weight": {
+                  "value": 0.5,
+                  "unit": "kg"
+                },
+                "num": 2
+              }
+            ],
+            "fixed": [],
+            "isFixed": false,
+            "useBodyweightForBar": false,
+            "isAssisting": false,
+            "setup": {
+              "type": "plates",
+              "unit": "kg",
+              "base": 20,
+              "plates": [
+                {
+                  "weight": 20,
+                  "num": 8
+                },
+                {
+                  "weight": 10,
+                  "num": 4
+                },
+                {
+                  "weight": 5,
+                  "num": 4
+                },
+                {
+                  "weight": 2.5,
+                  "num": 4
+                },
+                {
+                  "weight": 1.25,
+                  "num": 4
+                },
+                {
+                  "weight": 0.5,
+                  "num": 2
+                }
+              ],
+              "sides": 2
+            },
+            "setupLegacyHash": "v2:32e966e1",
+            "isDeleted": true
+          },
+          "leverageMachine": {
+            "vtype": "equipment_data",
+            "multiplier": 1,
+            "bar": {
+              "lb": {
+                "value": 0,
+                "unit": "lb"
+              },
+              "kg": {
+                "value": 0,
+                "unit": "kg"
+              }
+            },
+            "plates": [
+              {
+                "weight": {
+                  "value": 20,
+                  "unit": "kg"
+                },
+                "num": 8
+              },
+              {
+                "weight": {
+                  "value": 10,
+                  "unit": "kg"
+                },
+                "num": 4
+              },
+              {
+                "weight": {
+                  "value": 5,
+                  "unit": "kg"
+                },
+                "num": 4
+              },
+              {
+                "weight": {
+                  "value": 2.5,
+                  "unit": "kg"
+                },
+                "num": 4
+              },
+              {
+                "weight": {
+                  "value": 1.25,
+                  "unit": "kg"
+                },
+                "num": 4
+              },
+              {
+                "weight": {
+                  "value": 0.5,
+                  "unit": "kg"
+                },
+                "num": 2
+              }
+            ],
+            "fixed": [],
+            "isFixed": false,
+            "useBodyweightForBar": false,
+            "isAssisting": false,
+            "setup": {
+              "type": "plates",
+              "unit": "kg",
+              "base": 0,
+              "plates": [
+                {
+                  "weight": 20,
+                  "num": 8
+                },
+                {
+                  "weight": 10,
+                  "num": 4
+                },
+                {
+                  "weight": 5,
+                  "num": 4
+                },
+                {
+                  "weight": 2.5,
+                  "num": 4
+                },
+                {
+                  "weight": 1.25,
+                  "num": 4
+                },
+                {
+                  "weight": 0.5,
+                  "num": 2
+                }
+              ],
+              "sides": 1
+            },
+            "setupLegacyHash": "v2:c82e0835",
+            "isDeleted": true
+          },
+          "smith": {
+            "vtype": "equipment_data",
+            "multiplier": 2,
+            "bar": {
+              "lb": {
+                "value": 45,
+                "unit": "lb"
+              },
+              "kg": {
+                "value": 20,
+                "unit": "kg"
+              }
+            },
+            "plates": [
+              {
+                "weight": {
+                  "value": 20,
+                  "unit": "kg"
+                },
+                "num": 8
+              },
+              {
+                "weight": {
+                  "value": 10,
+                  "unit": "kg"
+                },
+                "num": 4
+              },
+              {
+                "weight": {
+                  "value": 5,
+                  "unit": "kg"
+                },
+                "num": 4
+              },
+              {
+                "weight": {
+                  "value": 2.5,
+                  "unit": "kg"
+                },
+                "num": 4
+              },
+              {
+                "weight": {
+                  "value": 1.25,
+                  "unit": "kg"
+                },
+                "num": 4
+              },
+              {
+                "weight": {
+                  "value": 0.5,
+                  "unit": "kg"
+                },
+                "num": 2
+              }
+            ],
+            "fixed": [],
+            "isFixed": false,
+            "useBodyweightForBar": false,
+            "isAssisting": false,
+            "setup": {
+              "type": "plates",
+              "unit": "kg",
+              "base": 20,
+              "plates": [
+                {
+                  "weight": 20,
+                  "num": 8
+                },
+                {
+                  "weight": 10,
+                  "num": 4
+                },
+                {
+                  "weight": 5,
+                  "num": 4
+                },
+                {
+                  "weight": 2.5,
+                  "num": 4
+                },
+                {
+                  "weight": 1.25,
+                  "num": 4
+                },
+                {
+                  "weight": 0.5,
+                  "num": 2
+                }
+              ],
+              "sides": 2
+            },
+            "setupLegacyHash": "v2:32e966e1",
+            "isDeleted": true
+          },
+          "dumbbell": {
+            "vtype": "equipment_data",
+            "multiplier": 1,
+            "bar": {
+              "lb": {
+                "value": 0,
+                "unit": "lb"
+              },
+              "kg": {
+                "value": 0,
+                "unit": "kg"
+              }
+            },
+            "plates": [],
+            "fixed": [
+              {
+                "value": 2,
+                "unit": "kg"
+              },
+              {
+                "value": 4,
+                "unit": "kg"
+              },
+              {
+                "value": 6,
+                "unit": "kg"
+              },
+              {
+                "value": 8,
+                "unit": "kg"
+              },
+              {
+                "value": 10,
+                "unit": "kg"
+              },
+              {
+                "value": 12.5,
+                "unit": "kg"
+              },
+              {
+                "value": 15,
+                "unit": "kg"
+              },
+              {
+                "value": 17.5,
+                "unit": "kg"
+              },
+              {
+                "value": 20,
+                "unit": "kg"
+              },
+              {
+                "value": 22.5,
+                "unit": "kg"
+              },
+              {
+                "value": 25,
+                "unit": "kg"
+              },
+              {
+                "value": 27.5,
+                "unit": "kg"
+              },
+              {
+                "value": 30,
+                "unit": "kg"
+              },
+              {
+                "value": 32.5,
+                "unit": "kg"
+              },
+              {
+                "value": 35,
+                "unit": "kg"
+              },
+              {
+                "value": 37.5,
+                "unit": "kg"
+              },
+              {
+                "value": 40,
+                "unit": "kg"
+              },
+              {
+                "value": 42.5,
+                "unit": "kg"
+              },
+              {
+                "value": 45,
+                "unit": "kg"
+              },
+              {
+                "value": 47.5,
+                "unit": "kg"
+              },
+              {
+                "value": 50,
+                "unit": "kg"
+              }
+            ],
+            "isFixed": true,
+            "useBodyweightForBar": false,
+            "isAssisting": false,
+            "setup": {
+              "type": "fixed",
+              "unit": "kg",
+              "ranges": [
+                {
+                  "from": 2,
+                  "to": 10,
+                  "step": 2
+                },
+                {
+                  "from": 12.5,
+                  "to": 50,
+                  "step": 2.5
+                }
+              ],
+              "values": []
+            },
+            "setupLegacyHash": "v2:fcd38a03"
+          },
+          "ezbar": {
+            "vtype": "equipment_data",
+            "multiplier": 2,
+            "bar": {
+              "lb": {
+                "value": 25,
+                "unit": "lb"
+              },
+              "kg": {
+                "value": 10,
+                "unit": "kg"
+              }
+            },
+            "plates": [
+              {
+                "weight": {
+                  "value": 20,
+                  "unit": "kg"
+                },
+                "num": 8
+              },
+              {
+                "weight": {
+                  "value": 10,
+                  "unit": "kg"
+                },
+                "num": 4
+              },
+              {
+                "weight": {
+                  "value": 5,
+                  "unit": "kg"
+                },
+                "num": 4
+              },
+              {
+                "weight": {
+                  "value": 2.5,
+                  "unit": "kg"
+                },
+                "num": 4
+              },
+              {
+                "weight": {
+                  "value": 1.25,
+                  "unit": "kg"
+                },
+                "num": 4
+              },
+              {
+                "weight": {
+                  "value": 0.5,
+                  "unit": "kg"
+                },
+                "num": 2
+              }
+            ],
+            "fixed": [],
+            "isFixed": false,
+            "useBodyweightForBar": false,
+            "isAssisting": false,
+            "setup": {
+              "type": "plates",
+              "unit": "kg",
+              "base": 10,
+              "plates": [
+                {
+                  "weight": 20,
+                  "num": 8
+                },
+                {
+                  "weight": 10,
+                  "num": 4
+                },
+                {
+                  "weight": 5,
+                  "num": 4
+                },
+                {
+                  "weight": 2.5,
+                  "num": 4
+                },
+                {
+                  "weight": 1.25,
+                  "num": 4
+                },
+                {
+                  "weight": 0.5,
+                  "num": 2
+                }
+              ],
+              "sides": 2
+            },
+            "setupLegacyHash": "v2:3ecd9204",
+            "isDeleted": true
+          },
+          "cable": {
+            "vtype": "equipment_data",
+            "multiplier": 1,
+            "bar": {
+              "lb": {
+                "value": 10,
+                "unit": "lb"
+              },
+              "kg": {
+                "value": 5,
+                "unit": "kg"
+              }
+            },
+            "plates": [
+              {
+                "weight": {
+                  "value": 5,
+                  "unit": "kg"
+                },
+                "num": 19
+              }
+            ],
+            "fixed": [],
+            "isFixed": false,
+            "useBodyweightForBar": false,
+            "isAssisting": false,
+            "setup": {
+              "type": "stack",
+              "unit": "kg",
+              "ranges": [
+                {
+                  "from": 5,
+                  "to": 100,
+                  "step": 5
+                }
+              ]
+            },
+            "setupLegacyHash": "v2:74ddf5e8",
+            "isDeleted": true
+          },
+          "kettlebell": {
+            "vtype": "equipment_data",
+            "multiplier": 1,
+            "bar": {
+              "lb": {
+                "value": 0,
+                "unit": "lb"
+              },
+              "kg": {
+                "value": 0,
+                "unit": "kg"
+              }
+            },
+            "plates": [],
+            "fixed": [
+              {
+                "value": 4,
+                "unit": "kg"
+              },
+              {
+                "value": 8,
+                "unit": "kg"
+              },
+              {
+                "value": 12,
+                "unit": "kg"
+              },
+              {
+                "value": 16,
+                "unit": "kg"
+              },
+              {
+                "value": 24,
+                "unit": "kg"
+              }
+            ],
+            "isFixed": true,
+            "useBodyweightForBar": false,
+            "isAssisting": false,
+            "setup": {
+              "type": "fixed",
+              "unit": "kg",
+              "ranges": [],
+              "values": [
+                4,
+                8,
+                12,
+                16,
+                24
+              ]
+            },
+            "setupLegacyHash": "v2:8b6e87e0",
+            "isDeleted": true
+          },
+          "band": {
+            "vtype": "equipment_data",
+            "multiplier": 1,
+            "bar": {
+              "lb": {
+                "value": 0,
+                "unit": "lb"
+              },
+              "kg": {
+                "value": 0,
+                "unit": "kg"
+              }
+            },
+            "plates": [],
+            "fixed": [
+              {
+                "value": 5,
+                "unit": "kg"
+              },
+              {
+                "value": 10,
+                "unit": "kg"
+              },
+              {
+                "value": 15,
+                "unit": "kg"
+              },
+              {
+                "value": 20,
+                "unit": "kg"
+              },
+              {
+                "value": 25,
+                "unit": "kg"
+              },
+              {
+                "value": 30,
+                "unit": "kg"
+              },
+              {
+                "value": 35,
+                "unit": "kg"
+              },
+              {
+                "value": 40,
+                "unit": "kg"
+              },
+              {
+                "value": 45,
+                "unit": "kg"
+              },
+              {
+                "value": 50,
+                "unit": "kg"
+              },
+              {
+                "value": 55,
+                "unit": "kg"
+              },
+              {
+                "value": 60,
+                "unit": "kg"
+              },
+              {
+                "value": 65,
+                "unit": "kg"
+              },
+              {
+                "value": 70,
+                "unit": "kg"
+              },
+              {
+                "value": 75,
+                "unit": "kg"
+              },
+              {
+                "value": 80,
+                "unit": "kg"
+              },
+              {
+                "value": 85,
+                "unit": "kg"
+              },
+              {
+                "value": 90,
+                "unit": "kg"
+              },
+              {
+                "value": 95,
+                "unit": "kg"
+              },
+              {
+                "value": 100,
+                "unit": "kg"
+              },
+              {
+                "value": 105,
+                "unit": "kg"
+              }
+            ],
+            "isFixed": true,
+            "useBodyweightForBar": false,
+            "isAssisting": false,
+            "setup": {
+              "type": "bands",
+              "unit": "kg",
+              "bands": [
+                {
+                  "name": "Yellow",
+                  "color": "yellow",
+                  "weight": 5,
+                  "num": 1
+                },
+                {
+                  "name": "Red",
+                  "color": "red",
+                  "weight": 10,
+                  "num": 1
+                },
+                {
+                  "name": "Blue",
+                  "color": "blue",
+                  "weight": 20,
+                  "num": 1
+                },
+                {
+                  "name": "Green",
+                  "color": "green",
+                  "weight": 30,
+                  "num": 1
+                },
+                {
+                  "name": "Black",
+                  "color": "black",
+                  "weight": 40,
+                  "num": 1
+                }
+              ],
+              "combine": true
+            },
+            "setupLegacyHash": "v2:96bee477",
+            "isDeleted": false
+          }
+        }
+      }
+    ],
+    "deletedGyms": [],
+    "volume": 1,
+    "vibration": false,
+    "startWeekFromMonday": false,
+    "lengthUnits": "in",
+    "workoutSettings": {
+      "targetType": "target"
+    },
+    "statsEnabled": {
+      "weight": {
+        "weight": true
+      },
+      "length": {},
+      "percentage": {}
+    },
+    "exercises": {},
+    "graphs": {
+      "graphs": [],
+      "vtype": "graphs"
+    },
+    "muscleGroups": {
+      "vtype": "muscle_groups_settings",
+      "data": {}
+    },
+    "appleHealthSyncWorkout": true,
+    "healthConfirmation": true,
+    "appleHealthSyncMeasurements": true,
+    "appleHealthSyncSleepNutrition": true
+  },
+  "version": "20261101120000",
+  "subscription": {
+    "apple": [],
+    "google": []
+  },
+  "dashboards": [
+    {
+      "vtype": "dashboard",
+      "id": "graphs",
+      "name": "Graphs",
+      "text": ""
+    }
+  ],
+  "currentDashboardId": "graphs",
+  "helps": [
+    "program.structure",
+    "program.updates",
+    "program.text",
+    "program.liftoscript",
+    "program.addExercise",
+    "program.editExercise",
+    "program.playground",
+    "workout.howItWorks",
+    "workout.completingSets",
+    "workout.editingProgram"
+  ],
+  "whatsNew": "20261206",
+  "subscriptionPrices": {
+    "com.liftosaur.subscription.ios_montly": "3,29 €",
+    "com.liftosaur.subscription.ios_yearly": "25,99 €",
+    "com.liftosaur.subscription.ios_lifetime": "64,99 €"
+  },
+  "_versions": {
+    "subscriptionPrices": {
+      "com.liftosaur.subscription.ios_montly": {
+        "vc": {
+          "ios_bnwablpx": 1
+        },
+        "t": 1796569068641
+      },
+      "com.liftosaur.subscription.ios_yearly": {
+        "vc": {
+          "ios_bnwablpx": 1
+        },
+        "t": 1796569068641
+      },
+      "com.liftosaur.subscription.ios_lifetime": {
+        "vc": {
+          "ios_bnwablpx": 1
+        },
+        "t": 1796569068641
+      }
+    },
+    "settings": {
+      "units": {
+        "vc": {
+          "ios_bnwablpx": 1
+        },
+        "t": 1796569072822
+      },
+      "gyms": {
+        "items": {
+          "default": {
+            "id": {
+              "vc": {
+                "ios_bnwablpx": 1
+              },
+              "t": 1796569072842,
+              "value": "default"
+            },
+            "equipment": {
+              "vc": {
+                "ios_bnwablpx": 10
+              },
+              "t": 1796569087811
+            }
+          }
+        },
+        "deleted": {}
+      },
+      "appleHealthSyncWorkout": {
+        "vc": {
+          "ios_bnwablpx": 1
+        },
+        "t": 1796639160593
+      },
+      "healthConfirmation": {
+        "vc": {
+          "ios_bnwablpx": 1
+        },
+        "t": 1796639160859
+      },
+      "appleHealthSyncMeasurements": {
+        "vc": {
+          "ios_bnwablpx": 1
+        },
+        "t": 1796639161218
+      },
+      "appleHealthSyncSleepNutrition": {
+        "vc": {
+          "ios_bnwablpx": 1
+        },
+        "t": 1796639161560
+      }
+    },
+    "hearAboutUs": {
+      "requests": {
+        "vc": {
+          "ios_bnwablpx": 1
+        },
+        "t": 1796569095477
+      },
+      "done": {
+        "vc": {
+          "ios_bnwablpx": 1
+        },
+        "t": 1796569095477
+      }
+    },
+    "programs": {
+      "items": {
+        "1796630188376": {
+          "clonedAt": {
+            "vc": {
+              "ios_bnwablpx": 1
+            },
+            "t": 1796630188376,
+            "value": "1796630188376"
+          },
+          "name": {
+            "vc": {
+              "ios_bnwablpx": 1
+            },
+            "t": 1796630188376
+          },
+          "nextDay": {
+            "vc": {
+              "ios_bnwablpx": 2
+            },
+            "t": 1796639126510
+          },
+          "planner": {
+            "vc": {
+              "ios_bnwablpx": 5
+            },
+            "t": 1796639126510
+          }
+        }
+      },
+      "deleted": {}
+    },
+    "currentProgramId": {
+      "vc": {
+        "ios_bnwablpx": 1
+      },
+      "t": 1796630188376
+    },
+    "helps": {
+      "vc": {
+        "ios_bnwablpx": 10
+      },
+      "t": 1796639048830
+    },
+    "progress": {
+      "items": {},
+      "deleted": {
+        "1796639045778": 1796639126510
+      }
+    },
+    "history": {
+      "items": {
+        "1796639045778": {
+          "vc": {
+            "ios_bnwablpx": 3
+          },
+          "t": 1796639234458
+        }
+      },
+      "deleted": {}
+    },
+    "workoutOutcomes": {
+      "items": {
+        "1796639045778": {
+          "vc": {
+            "ios_bnwablpx": 1
+          },
+          "t": 1796639126510
+        }
+      },
+      "deleted": {}
+    }
+  },
+  "hearAboutUs": {
+    "requests": [],
+    "done": true
+  },
+  "history": [
+    {
+      "vtype": "history_record",
+      "id": 1796639045778,
+      "date": "2026-12-07T10:24:05.781Z",
+      "programId": "opdylcqj",
+      "programName": "Sport",
+      "intervals": [
+        [
+          1796639072034,
+          1796639126483
+        ],
+        [
+          1796639211131,
+          1796639225106
+        ]
+      ],
+      "day": 1,
+      "week": 1,
+      "dayInWeek": 1,
+      "dayName": "Haut A · Poussée",
+      "startTime": 1796639045778,
+      "updatedAt": 1796639234458,
+      "entries": [
+        {
+          "vtype": "history_entry",
+          "id": "inclineBenchPress_dumbbell",
+          "index": 0,
+          "exercise": {
+            "id": "inclineBenchPress",
+            "name": "Incline Bench Press",
+            "defaultWarmup": 45,
+            "defaultEquipment": "barbell",
+            "types": [
+              "upper",
+              "push"
+            ],
+            "startingWeightLb": {
+              "value": 115,
+              "unit": "lb"
+            },
+            "startingWeightKg": {
+              "value": 50,
+              "unit": "kg"
+            },
+            "equipment": "dumbbell"
+          },
+          "programExerciseId": "inclinebenchpress_dumbbell",
+          "sets": [
+            {
+              "vtype": "set",
+              "id": "sdmqqx",
+              "reps": 6,
+              "index": 0,
+              "weight": {
+                "value": 20,
+                "unit": "kg"
+              },
+              "isUnilateral": false,
+              "timer": 120,
+              "logRpe": false,
+              "askWeight": false,
+              "originalWeight": {
+                "value": 20,
+                "unit": "kg"
+              },
+              "isAmrap": false,
+              "isCompleted": true,
+              "programSetIndex": 0,
+              "completedReps": 6,
+              "completedWeight": {
+                "value": 20,
+                "unit": "kg"
+              },
+              "timestamp": 1796639116942
+            },
+            {
+              "vtype": "set",
+              "id": "llfgao",
+              "reps": 6,
+              "index": 1,
+              "weight": {
+                "value": 20,
+                "unit": "kg"
+              },
+              "isUnilateral": false,
+              "timer": 90,
+              "logRpe": false,
+              "askWeight": false,
+              "originalWeight": {
+                "value": 20,
+                "unit": "kg"
+              },
+              "isAmrap": false,
+              "isCompleted": true,
+              "programSetIndex": 1,
+              "timestamp": 1796639211131,
+              "completedReps": 6,
+              "completedWeight": {
+                "value": 20,
+                "unit": "kg"
+              }
+            },
+            {
+              "vtype": "set",
+              "id": "etsdhm",
+              "reps": 6,
+              "index": 2,
+              "weight": {
+                "value": 20,
+                "unit": "kg"
+              },
+              "isUnilateral": false,
+              "timer": 90,
+              "logRpe": false,
+              "askWeight": false,
+              "originalWeight": {
+                "value": 20,
+                "unit": "kg"
+              },
+              "isAmrap": false,
+              "isCompleted": true,
+              "programSetIndex": 2,
+              "completedReps": 6,
+              "completedWeight": {
+                "value": 20,
+                "unit": "kg"
+              },
+              "timestamp": 1796639211781
+            },
+            {
+              "vtype": "set",
+              "id": "sxsvjx",
+              "reps": 6,
+              "index": 3,
+              "weight": {
+                "value": 20,
+                "unit": "kg"
+              },
+              "isUnilateral": false,
+              "timer": 90,
+              "logRpe": false,
+              "askWeight": false,
+              "originalWeight": {
+                "value": 20,
+                "unit": "kg"
+              },
+              "isAmrap": false,
+              "isCompleted": true,
+              "programSetIndex": 3,
+              "completedReps": 6,
+              "completedWeight": {
+                "value": 20,
+                "unit": "kg"
+              },
+              "timestamp": 1796639212373
+            }
+          ],
+          "warmupSets": [],
+          "state": {
+            "increment": {
+              "value": 2,
+              "unit": "kg"
+            },
+            "minReps": 6,
+            "maxReps": 10
+          },
+          "vars": {},
+          "descriptionSnapshot": "Banc incliné à 30°. Descends lentement (2 s), pousse fort."
+        },
+        {
+          "vtype": "history_entry",
+          "id": "shoulderPress_dumbbell",
+          "index": 1,
+          "exercise": {
+            "id": "shoulderPress",
+            "name": "Shoulder Press",
+            "defaultWarmup": 10,
+            "defaultEquipment": "dumbbell",
+            "types": [
+              "upper",
+              "push"
+            ],
+            "startingWeightLb": {
+              "value": 25,
+              "unit": "lb"
+            },
+            "startingWeightKg": {
+              "value": 10,
+              "unit": "kg"
+            },
+            "equipment": "dumbbell"
+          },
+          "programExerciseId": "shoulderpress_dumbbell",
+          "sets": [
+            {
+              "vtype": "set",
+              "id": "bcfovf",
+              "reps": 6,
+              "index": 0,
+              "weight": {
+                "value": 12.5,
+                "unit": "kg"
+              },
+              "isUnilateral": false,
+              "timer": 105,
+              "logRpe": false,
+              "askWeight": false,
+              "originalWeight": {
+                "value": 14,
+                "unit": "kg"
+              },
+              "isAmrap": false,
+              "isCompleted": true,
+              "programSetIndex": 0,
+              "completedReps": 6,
+              "completedWeight": {
+                "value": 12.5,
+                "unit": "kg"
+              },
+              "timestamp": 1796639218733
+            },
+            {
+              "vtype": "set",
+              "id": "xhjuhp",
+              "reps": 6,
+              "index": 1,
+              "weight": {
+                "value": 12.5,
+                "unit": "kg"
+              },
+              "isUnilateral": false,
+              "timer": 105,
+              "logRpe": false,
+              "askWeight": false,
+              "originalWeight": {
+                "value": 14,
+                "unit": "kg"
+              },
+              "isAmrap": false,
+              "isCompleted": true,
+              "programSetIndex": 1,
+              "completedReps": 6,
+              "completedWeight": {
+                "value": 12.5,
+                "unit": "kg"
+              },
+              "timestamp": 1796639219348
+            },
+            {
+              "vtype": "set",
+              "id": "mlzrhw",
+              "reps": 6,
+              "index": 2,
+              "weight": {
+                "value": 12.5,
+                "unit": "kg"
+              },
+              "isUnilateral": false,
+              "timer": 105,
+              "logRpe": false,
+              "askWeight": false,
+              "originalWeight": {
+                "value": 14,
+                "unit": "kg"
+              },
+              "isAmrap": false,
+              "isCompleted": true,
+              "programSetIndex": 2,
+              "completedReps": 6,
+              "completedWeight": {
+                "value": 12.5,
+                "unit": "kg"
+              },
+              "timestamp": 1796639220049
+            }
+          ],
+          "warmupSets": [
+            {
+              "vtype": "set",
+              "index": 0,
+              "id": "hbnjnf",
+              "reps": 5,
+              "isUnilateral": false,
+              "weight": {
+                "value": 10,
+                "unit": "kg"
+              },
+              "originalWeight": {
+                "value": 10,
+                "unit": "kg"
+              },
+              "isCompleted": true,
+              "timestamp": 1796639216472,
+              "completedReps": 5,
+              "completedWeight": {
+                "value": 10,
+                "unit": "kg"
+              }
+            }
+          ],
+          "state": {
+            "increment": {
+              "value": 2,
+              "unit": "kg"
+            },
+            "minReps": 6,
+            "maxReps": 10
+          },
+          "vars": {},
+          "descriptionSnapshot": "Assis, dos contre le banc relevé (aucune charge sur les jambes)."
+        },
+        {
+          "vtype": "history_entry",
+          "id": "benchPress_dumbbell",
+          "index": 2,
+          "exercise": {
+            "id": "benchPress",
+            "name": "Bench Press",
+            "defaultWarmup": 45,
+            "defaultEquipment": "barbell",
+            "types": [
+              "upper",
+              "push"
+            ],
+            "startingWeightLb": {
+              "value": 135,
+              "unit": "lb"
+            },
+            "startingWeightKg": {
+              "value": 60,
+              "unit": "kg"
+            },
+            "equipment": "dumbbell"
+          },
+          "programExerciseId": "benchpress_dumbbell",
+          "sets": [
+            {
+              "vtype": "set",
+              "id": "tpfxlo",
+              "reps": 8,
+              "index": 0,
+              "weight": {
+                "value": 20,
+                "unit": "kg"
+              },
+              "isUnilateral": false,
+              "timer": 75,
+              "logRpe": false,
+              "askWeight": false,
+              "originalWeight": {
+                "value": 20,
+                "unit": "kg"
+              },
+              "isAmrap": false,
+              "isCompleted": false,
+              "programSetIndex": 0
+            },
+            {
+              "vtype": "set",
+              "id": "nvckue",
+              "reps": 8,
+              "index": 1,
+              "weight": {
+                "value": 20,
+                "unit": "kg"
+              },
+              "isUnilateral": false,
+              "timer": 75,
+              "logRpe": false,
+              "askWeight": false,
+              "originalWeight": {
+                "value": 20,
+                "unit": "kg"
+              },
+              "isAmrap": false,
+              "isCompleted": false,
+              "programSetIndex": 1
+            },
+            {
+              "vtype": "set",
+              "id": "xtaqav",
+              "reps": 8,
+              "index": 2,
+              "weight": {
+                "value": 20,
+                "unit": "kg"
+              },
+              "isUnilateral": false,
+              "timer": 75,
+              "logRpe": false,
+              "askWeight": false,
+              "originalWeight": {
+                "value": 20,
+                "unit": "kg"
+              },
+              "isAmrap": false,
+              "isCompleted": false,
+              "programSetIndex": 2
+            }
+          ],
+          "warmupSets": [],
+          "state": {
+            "increment": {
+              "value": 2,
+              "unit": "kg"
+            },
+            "minReps": 8,
+            "maxReps": 12
+          },
+          "vars": {}
+        },
+        {
+          "vtype": "history_entry",
+          "id": "lateralRaise_dumbbell",
+          "index": 3,
+          "exercise": {
+            "id": "lateralRaise",
+            "name": "Lateral Raise",
+            "defaultWarmup": 10,
+            "defaultEquipment": "dumbbell",
+            "types": [
+              "upper",
+              "push"
+            ],
+            "startingWeightLb": {
+              "value": 15,
+              "unit": "lb"
+            },
+            "startingWeightKg": {
+              "value": 5,
+              "unit": "kg"
+            },
+            "equipment": "dumbbell"
+          },
+          "programExerciseId": "lateralraise_dumbbell",
+          "sets": [
+            {
+              "vtype": "set",
+              "id": "sheqpx",
+              "reps": 12,
+              "index": 0,
+              "weight": {
+                "value": 8,
+                "unit": "kg"
+              },
+              "isUnilateral": false,
+              "timer": 45,
+              "logRpe": false,
+              "askWeight": false,
+              "originalWeight": {
+                "value": 8,
+                "unit": "kg"
+              },
+              "isAmrap": false,
+              "isCompleted": false,
+              "programSetIndex": 0
+            },
+            {
+              "vtype": "set",
+              "id": "kangos",
+              "reps": 12,
+              "index": 1,
+              "weight": {
+                "value": 8,
+                "unit": "kg"
+              },
+              "isUnilateral": false,
+              "timer": 45,
+              "logRpe": false,
+              "askWeight": false,
+              "originalWeight": {
+                "value": 8,
+                "unit": "kg"
+              },
+              "isAmrap": false,
+              "isCompleted": false,
+              "programSetIndex": 1
+            },
+            {
+              "vtype": "set",
+              "id": "fcgfiz",
+              "reps": 12,
+              "index": 2,
+              "weight": {
+                "value": 8,
+                "unit": "kg"
+              },
+              "isUnilateral": false,
+              "timer": 45,
+              "logRpe": false,
+              "askWeight": false,
+              "originalWeight": {
+                "value": 8,
+                "unit": "kg"
+              },
+              "isAmrap": false,
+              "isCompleted": false,
+              "programSetIndex": 2
+            }
+          ],
+          "warmupSets": [
+            {
+              "vtype": "set",
+              "index": 0,
+              "id": "jrngdp",
+              "reps": 5,
+              "isUnilateral": false,
+              "weight": {
+                "value": 6,
+                "unit": "kg"
+              },
+              "originalWeight": {
+                "value": 6.4,
+                "unit": "kg"
+              },
+              "isCompleted": false
+            }
+          ],
+          "state": {
+            "increment": {
+              "value": 1,
+              "unit": "kg"
+            },
+            "minReps": 10,
+            "maxReps": 15
+          },
+          "vars": {},
+          "descriptionSnapshot": "Monte jusqu'aux épaules, coudes légèrement fléchis, sans élan."
+        },
+        {
+          "vtype": "history_entry",
+          "id": "tricepsExtension_dumbbell",
+          "index": 4,
+          "exercise": {
+            "id": "tricepsExtension",
+            "name": "Triceps Extension",
+            "defaultWarmup": 10,
+            "defaultEquipment": "dumbbell",
+            "types": [
+              "upper",
+              "push"
+            ],
+            "startingWeightLb": {
+              "value": 20,
+              "unit": "lb"
+            },
+            "startingWeightKg": {
+              "value": 7.5,
+              "unit": "kg"
+            },
+            "equipment": "dumbbell"
+          },
+          "programExerciseId": "tricepsextension_dumbbell",
+          "sets": [
+            {
+              "vtype": "set",
+              "id": "nnlwqg",
+              "reps": 10,
+              "index": 0,
+              "weight": {
+                "value": 10,
+                "unit": "kg"
+              },
+              "isUnilateral": false,
+              "timer": 60,
+              "logRpe": false,
+              "askWeight": false,
+              "originalWeight": {
+                "value": 12,
+                "unit": "kg"
+              },
+              "isAmrap": false,
+              "isCompleted": false,
+              "programSetIndex": 0
+            },
+            {
+              "vtype": "set",
+              "id": "fdhxza",
+              "reps": 10,
+              "index": 1,
+              "weight": {
+                "value": 10,
+                "unit": "kg"
+              },
+              "isUnilateral": false,
+              "timer": 60,
+              "logRpe": false,
+              "askWeight": false,
+              "originalWeight": {
+                "value": 12,
+                "unit": "kg"
+              },
+              "isAmrap": false,
+              "isCompleted": false,
+              "programSetIndex": 1
+            },
+            {
+              "vtype": "set",
+              "id": "bsrsix",
+              "reps": 10,
+              "index": 2,
+              "weight": {
+                "value": 10,
+                "unit": "kg"
+              },
+              "isUnilateral": false,
+              "timer": 60,
+              "logRpe": false,
+              "askWeight": false,
+              "originalWeight": {
+                "value": 12,
+                "unit": "kg"
+              },
+              "isAmrap": false,
+              "isCompleted": false,
+              "programSetIndex": 2
+            }
+          ],
+          "warmupSets": [
+            {
+              "vtype": "set",
+              "index": 0,
+              "id": "kbmodp",
+              "reps": 5,
+              "isUnilateral": false,
+              "weight": {
+                "value": 8,
+                "unit": "kg"
+              },
+              "originalWeight": {
+                "value": 8,
+                "unit": "kg"
+              },
+              "isCompleted": false
+            }
+          ],
+          "state": {
+            "increment": {
+              "value": 2,
+              "unit": "kg"
+            },
+            "minReps": 10,
+            "maxReps": 15
+          },
+          "vars": {},
+          "descriptionSnapshot": "Allongé sur le banc, un haltère tenu à deux mains derrière la tête."
+        }
+      ],
+      "currentEntryIndex": 1,
+      "timer": 180,
+      "timerEntryIndex": 1,
+      "timerSetIndex": 2,
+      "endTime": 1796639126474
+    }
+  ],
+  "programs": [
+    {
+      "vtype": "program",
+      "id": "opdylcqj",
+      "name": "Sport",
+      "url": "",
+      "author": "",
+      "shortDescription": "",
+      "description": "",
+      "nextDay": 2,
+      "weeks": [],
+      "isMultiweek": false,
+      "days": [],
+      "exercises": [],
+      "tags": [],
+      "clonedAt": 1796630188376,
+      "planner": {
+        "vtype": "planner",
+        "name": "Sport",
+        "weeks": [
+          {
+            "name": "Semaine 1",
+            "days": [
+              {
+                "name": "Haut A · Poussée",
+                "exerciseText": "// Banc incliné à 30°. Descends lentement (2 s), pousse fort.\nIncline Bench Press, Dumbbell / 4x6 / 20kg 90s / progress: dp(2kg, 6, 10)\n// Assis, dos contre le banc relevé (aucune charge sur les jambes).\nShoulder Press / 3x6 / 14kg 105s / progress: dp(2kg, 6, 10)\nBench Press, Dumbbell / 3x8 / 20kg 75s / progress: dp(2kg, 8, 12)\n// Monte jusqu'aux épaules, coudes légèrement fléchis, sans élan.\nLateral Raise / 3x12 / 8kg 45s / progress: dp(1kg, 10, 15)\n// Allongé sur le banc, un haltère tenu à deux mains derrière la tête.\nTriceps Extension / 3x10 / 12kg 60s / progress: dp(2kg, 10, 15)",
+                "description": "**Poussée lourde.** Repos long sur les deux premiers : la charge prime.",
+                "id": "fstumqal"
+              },
+              {
+                "name": "Haut B · Tirage",
+                "exerciseText": "// Prise pronation, descente complète. Ajoute une rep par série quand c'est propre.\nPull Up / 4x5-10 / 120s\n// Main et genou sur le banc, dos plat. Tire le coude vers la hanche.\nBent Over One Arm Row / 3x6 / 24kg 105s / progress: dp(2kg, 6, 10)\n// Poitrine contre le banc incliné, pieds au sol sans pousser.\nIncline Row / 3x8 / 16kg 75s / progress: dp(2kg, 8, 12)\n// Poitrine contre le banc incliné, bras presque tendus.\nReverse Fly / 3x12 / 6kg 45s / progress: dp(1kg, 12, 15)\nHammer Curl / 3x8 / 12kg 60s / progress: dp(2kg, 8, 12)\n// Suspendu à la barre, monte les genoux sans balancer. Stop si l'ischio tire.\nHanging Knee Raise / 2x8-15 / 45s",
+                "description": "**Tirage lourd.** Aucun mouvement penché debout : tous les rowings sont appuyés sur le banc.",
+                "id": "vfwncaac"
+              },
+              {
+                "name": "Haut C · Volume",
+                "exerciseText": "Incline Bench Press, Dumbbell / 3x8 / 18kg 90s\n// Prise supination (paumes vers toi).\nChin Up / 3x6-12 / 90s\nArnold Press / 3x8 / 12kg 75s / progress: dp(2kg, 8, 12)\nBent Over One Arm Row / 3x8 / 22kg 75s\n// Élastique sous les pieds, debout bien droit.\nLateral Raise, Band / 3x15-20 / 30s\nBicep Curl / 2x10 / 10kg 45s / progress: dp(2kg, 10, 15)\n// Élastique accroché en hauteur (barre de traction), coudes collés.\nTriceps Extension, Band / 2x15-20 / 30s",
+                "description": "**Volume.** Un peu plus de répétitions, mêmes exercices clés.",
+                "id": "jevlsckp"
+              },
+              {
+                "name": "Renfo PDC 20 min",
+                "exerciseText": "Push Up / 3x8-15 / 45s\nPike Push Up / 3x6-10 / 45s\nDiamond Push Up / 2x6-12 / 45s\n// Élastique tenu à hauteur d'épaules, écarte les bras.\nReverse Fly, Band / 3x15-20 / 30s\nSide Plank / 2x1 30s|30s",
+                "description": "**Mercredi / jeudi soir, facultatif.** 20 minutes au poids du corps, sans matériel lourd.\nEnchaîne les exercices avec peu de repos. Ça compte pour la semaine.",
+                "id": "lrzvwlha"
+              }
+            ],
+            "description": "Semaine type : lundi A, mardi B, vendredi C, samedi ou dimanche A/B selon la forme.\nDeux séances par semaine suffisent à « tenir » la semaine dans RoadToFeb27.\nChaque séance dure 40-45 min (échauffement compris) : repos courts sur l'isolation,\nlongs seulement sur les 2 gros mouvements du jour. Pas plus d'une heure, jamais.\nAstuce gain de temps : enchaîne deux exercices opposés (ex. développé puis tirage élastique)\npendant le repos, sans rien changer au programme.",
+            "id": "amzoftza"
+          }
+        ]
+      }
+    }
+  ],
+  "stats": {
+    "weight": {
+      "weight": []
+    },
+    "length": {
+      "neck": [],
+      "shoulders": [],
+      "bicepLeft": [],
+      "bicepRight": [],
+      "forearmLeft": [],
+      "forearmRight": [],
+      "chest": [],
+      "waist": [],
+      "hips": [],
+      "thighLeft": [],
+      "thighRight": [],
+      "calfLeft": [],
+      "calfRight": []
+    },
+    "percentage": {
+      "bodyfat": []
+    }
+  },
+  "currentProgramId": "opdylcqj",
+  "workoutOutcomes": [
+    {
+      "vtype": "workout_outcome",
+      "id": 1796639045778,
+      "outcome": "finish",
+      "healthSync": false,
+      "endTime": 1796639126474
+    }
+  ]
+}

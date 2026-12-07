@@ -10,6 +10,7 @@
 #   ./run.sh https           adresse https:// sécurisée via Tailscale (voir docs/TAILSCALE.md)
 #   ./run.sh https-off       désactive l'adresse https
 #   ./run.sh access-reset    retire le code d'accès (code oublié)
+#   ./run.sh disk-access     autorise l'app à lire iCloud Drive (si « Dernier import auto : jamais »)
 #   ./run.sh build           recompile l'interface (nécessite Node ≥ 20)
 #   ./run.sh test            lance les tests
 set -euo pipefail
@@ -139,6 +140,15 @@ case "${1:-serve}" in
   https) https_on ;;
   https-off) https_off ;;
   access-reset) ensure_venv; (cd "$ROOT/backend" && "$VENV/bin/python" -c "from app.services.access import reset; reset()") && echo "Code d'accès retiré : l'app est de nouveau ouverte. Redéfinis un code dans Réglages › Code d'accès." ;;
+  disk-access)
+    ensure_venv
+    PY="$("$VENV/bin/python" -c 'import os, sys; print(os.path.realpath(sys.executable))')"
+    echo "Pour que l'app lise iCloud Drive quand elle tourne toute seule :"
+    echo "  1. Réglages Système › Confidentialité et sécurité › Accès complet au disque › bouton +"
+    echo "  2. Appuie sur ⌘⇧G et colle ce chemin, puis Ouvrir :  $PY"
+    echo "  3. Active l'interrupteur, puis : ./run.sh autostart-off && ./run.sh autostart"
+    command -v pbcopy >/dev/null && printf %s "$PY" | pbcopy && echo "(chemin copié dans le presse-papiers)"
+    command -v open >/dev/null && open "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles" || true ;;
   build) (cd "$ROOT/frontend" && npm install --silent && npm run build) ;;
   test) ensure_venv; cd "$ROOT/backend" && "$VENV/bin/pytest" -q ;;
   autostart)
