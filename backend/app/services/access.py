@@ -18,7 +18,9 @@ COOKIE = "rtf27_session"
 SESSION_SECONDS = 365 * 24 * 3600
 CODE_RE = re.compile(r"^\d{4,8}$")
 LOGIN_TRIES = 5
-LOGIN_WINDOW = 60  # seconds
+LOCK_FIRST = 60  # seconds, doubled at each further wrong code
+LOCK_MAX = 3600
+SERVER_MIN_DIGITS = 6
 LOOPBACK = {"127.0.0.1", "::1"}
 LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
 # The only endpoints the automation key opens: the feeds read by the widget and the Shortcuts.
@@ -54,8 +56,45 @@ def _hash(code: str, salt: str) -> str:
     return hashlib.pbkdf2_hmac("sha256", code.encode(), bytes.fromhex(salt), 200_000).hex()
 
 
-def is_protected() -> bool:
+def is_server() -> bool:
+    return get_settings().server
+
+
+def has_code() -> bool:
     return bool(_load().get("hash"))
+
+
+def is_protected() -> bool:
+    """A server is always protected: without a code it stays closed until one is set on the machine."""
+    return has_code() or is_server()
+
+
+def min_digits() -> int:
+    return SERVER_MIN_DIGITS if is_server() else 4
+
+
+def code_ok(code: str) -> bool:
+    return bool(CODE_RE.match(code)) and len(code) >= min_digits()
+
+
+def locked_for() -> float:
+    """Seconds before the next login attempt is accepted (wrong codes lock longer and longer)."""
+    return max(0.0, _load().get("locked_until", 0) - time.time())
+
+
+def record_failure() -> None:
+    d = _load()
+    n = d.get("fails", 0) + 1
+    d["fails"] = n
+    if n >= LOGIN_TRIES:
+        d["locked_until"] = time.time() + min(LOCK_MAX, LOCK_FIRST * 2 ** min(n - LOGIN_TRIES, 12))
+    _save(d)
+
+
+def clear_failures() -> None:
+    d = _load()
+    if d.pop("fails", None) is not None or d.pop("locked_until", None) is not None:
+        _save(d)
 
 
 def check_code(code: str) -> bool:
@@ -77,6 +116,15 @@ def remove_code() -> None:
         d.pop(k, None)
     d["session_secret"] = secrets.token_hex(32)
     _save(d)
+
+
+def cli_set_code(code: str) -> bool:
+    """Set the code from the machine itself (`run.sh set-code`): the only way to open a new server."""
+    if not code_ok(code):
+        return False
+    set_code(code)
+    clear_failures()
+    return True
 
 
 def reset() -> None:
@@ -124,6 +172,8 @@ def valid_key(candidate: str | None) -> bool:
 def is_local(request) -> bool:
     """Opened on the Mac itself. `tailscale serve` relays from 127.0.0.1 too, but with the tailnet's
     host name and forwarding headers, which is how those requests are told apart."""
+    if is_server():
+        return False
     host = (request.headers.get("host") or "").rsplit(":", 1)[0].strip("[]")
     return (
         bool(request.client) and request.client.host in LOOPBACK
@@ -133,6 +183,8 @@ def is_local(request) -> bool:
 
 
 def is_https(request) -> bool:
+    if is_server():  # listens on 127.0.0.1 only: every request comes through Tailscale's https
+        return True
     return request.url.scheme == "https" or request.headers.get("x-forwarded-proto") == "https"
 
 

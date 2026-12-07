@@ -22,6 +22,7 @@ class AppConfig(BaseSettings):
     inbox_dir: Path = Path.home() / "Library/Mobile Documents/com~apple~CloudDocs/RoadToFeb27"
     downloads_dir: Path = Path.home() / "Downloads"
     auto_update: bool = False  # set by the macOS autostart: pull new versions from GitHub
+    server: bool = False  # cloud machine reachable from the Internet: no local exemption, stricter code
 
     @property
     def db_path(self) -> Path:

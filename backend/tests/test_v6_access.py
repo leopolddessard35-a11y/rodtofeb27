@@ -23,7 +23,7 @@ def protect(c, code="482913"):
 
 def test_nothing_changes_until_a_code_is_set(phone):
     assert phone.get("/api/dashboard").status_code == 200
-    assert phone.get("/api/auth/status").json() == {"protected": False, "authenticated": True, "local": False}
+    assert phone.get("/api/auth/status").json() == {"protected": False, "authenticated": True, "local": False, "server": False}
 
 
 def test_after_setting_a_code_other_devices_are_asked_for_it(data_dir):

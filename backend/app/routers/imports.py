@@ -53,7 +53,11 @@ def _notify_now() -> None:
 @router.get("/status")
 def import_status(session: Session = Depends(get_session)) -> dict:
     cfg = get_settings()
-    return {"inbox_ready": cfg.inbox_dir.is_dir(), "last_auto_import": kv_get(session, "last_auto_import")}
+    return {
+        "inbox_ready": not cfg.server and cfg.inbox_dir.is_dir(),
+        "last_auto_import": kv_get(session, "last_auto_import"),
+        "server": cfg.server,
+    }
 
 
 @router.post("/scan")

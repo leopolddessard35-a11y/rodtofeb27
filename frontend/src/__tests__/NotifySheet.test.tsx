@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { NotifySheet } from "../details/NotifySheet";
 import { ToastProvider } from "../components/Toast";
 
-const CFG = { channel: "none", gmail_user: "", gmail_to: "", ntfy_topic: "rtf27-abc123", events: { session: true, program: true, weighin: false }, has_password: false, last_error: null, last_sent: null };
+const CFG = { channel: "none", gmail_user: "", gmail_to: "", ntfy_topic: "rtf27-abc123", events: { session: true, program: true, weighin: false, backup: true }, has_password: false, last_error: null, last_sent: null };
 
 afterEach(() => {
   cleanup();
@@ -28,5 +28,14 @@ describe("notifications settings", () => {
     const put = f.mock.calls.find(([, init]) => init?.method === "PUT");
     expect(JSON.parse(put![1].body)).toMatchObject({ channel: "gmail", gmail_user: "moi@gmail.com", gmail_password: "abcd efgh ijkl mnop" });
     expect((screen.getByLabelText("Mot de passe d'application") as HTMLInputElement).value).toBe("");
+  });
+
+  it("offers the weekly backup mail with Gmail only", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({ ...CFG, channel: "ntfy" }) }));
+    render(<QueryClientProvider client={new QueryClient()}><ToastProvider><NotifySheet onClose={() => {}} /></ToastProvider></QueryClientProvider>);
+    expect(await screen.findByRole("switch", { name: "Séance importée" })).toBeTruthy();
+    expect(screen.queryByRole("switch", { name: "Sauvegarde par mail" })).toBeNull();
+    await userEvent.setup().click(screen.getByRole("button", { name: "Gmail" }));
+    expect(screen.getByRole("switch", { name: "Sauvegarde par mail" })).toBeTruthy();
   });
 });

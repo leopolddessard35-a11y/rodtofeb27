@@ -107,7 +107,8 @@ def create_app() -> FastAPI:
         tasks = []
         if not cfg.disable_background:
             tasks.append(asyncio.create_task(_every(cfg.garmin_sync_minutes, _garmin_once)))
-            tasks.append(asyncio.create_task(_every(cfg.import_scan_minutes, _scan_once)))
+            if not cfg.server:  # watched folders live on the Mac (iCloud Drive, Downloads)
+                tasks.append(asyncio.create_task(_every(cfg.import_scan_minutes, _scan_once)))
             tasks.append(asyncio.create_task(_every(60, _backup_once)))
             tasks.append(asyncio.create_task(_every(cfg.import_scan_minutes, _notify_once)))
             if cfg.auto_update:
@@ -118,7 +119,8 @@ def create_app() -> FastAPI:
             with suppress(asyncio.CancelledError):
                 await task
 
-    app = FastAPI(title="RoadToFeb27", lifespan=lifespan)
+    hidden = {"docs_url": None, "redoc_url": None, "openapi_url": None} if get_settings().server else {}
+    app = FastAPI(title="RoadToFeb27", lifespan=lifespan, **hidden)
     app.add_middleware(GZipMiddleware, minimum_size=500)
 
     @app.middleware("http")

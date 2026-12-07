@@ -42,12 +42,16 @@ export function AccessPanel() {
   const isOn = !!status.data?.protected;
   const local = !!status.data?.local;
   const needCurrent = isOn && !local;
+  const server = !!status.data?.server;
+  const min = server ? 6 : 4;
 
   return (
     <>
       <div className="section">
         <p className="prose">
-          {isOn
+          {server
+            ? "L'app tourne sur le serveur et elle est joignable depuis Internet : elle demande toujours un code, sur chaque appareil, une seule fois. Après plusieurs erreurs, la connexion se bloque de plus en plus longtemps."
+            : isOn
             ? "L'app demande un code sur chaque appareil, une seule fois. Le Mac, ouvert sur localhost:8000, ne le demande jamais."
             : "Sans code, toute personne sur le même Wi-Fi que le Mac peut ouvrir l'app, voir tes données et les exporter. À la maison, c'est acceptable. À l'hôtel ou dans un train, mieux vaut un code."}
         </p>
@@ -68,9 +72,9 @@ export function AccessPanel() {
         )}
         <div className="field">
           <label htmlFor="ac-new">{isOn ? "Nouveau code" : "Code"}</label>
-          <input id="ac-new" type="password" inputMode="numeric" placeholder="4 à 8 chiffres" autoComplete="new-password" value={code} onChange={(e) => setCode(digits(e.target.value))} />
+          <input id="ac-new" type="password" inputMode="numeric" placeholder={`${min} à 8 chiffres`} autoComplete="new-password" value={code} onChange={(e) => setCode(digits(e.target.value))} />
         </div>
-        <button className="btn primary block" type="submit" disabled={code.length < 4 || (needCurrent && current.length < 4) || set.isPending}>
+        <button className="btn primary block" type="submit" disabled={code.length < min || (needCurrent && current.length < 4) || set.isPending}>
           {isOn ? "Changer le code" : "Activer le code"}
         </button>
         {isOn && <p className="prose muted" style={{ marginTop: 10 }}>Changer le code déconnecte les autres appareils.</p>}
@@ -94,9 +98,11 @@ export function AccessPanel() {
           <h3>Autres actions</h3>
           {!local && <button className="btn small" onClick={() => logout.mutate()}>Oublier le code sur cet appareil</button>}
           {" "}
-          <button className="btn small ghost" onClick={() => remove.mutate()} disabled={remove.isPending || (needCurrent && current.length < 4)}>Retirer le code</button>
-          {needCurrent && <p className="prose muted" style={{ marginTop: 10 }}>Pour retirer le code, saisis d'abord le code actuel plus haut.</p>}
-          <p className="prose muted" style={{ marginTop: 10 }}>Code oublié : sur le Mac, <code>~/RoadToFeb27/run.sh access-reset</code>.</p>
+          {!server && <button className="btn small ghost" onClick={() => remove.mutate()} disabled={remove.isPending || (needCurrent && current.length < 4)}>Retirer le code</button>}
+          {needCurrent && !server && <p className="prose muted" style={{ marginTop: 10 }}>Pour retirer le code, saisis d'abord le code actuel plus haut.</p>}
+          {server
+            ? <p className="prose muted" style={{ marginTop: 10 }}>Code oublié : sur le serveur, <code>~/RoadToFeb27/run.sh set-code</code> (voir docs/CLOUD.md).</p>
+            : <p className="prose muted" style={{ marginTop: 10 }}>Code oublié : sur le Mac, <code>~/RoadToFeb27/run.sh access-reset</code>.</p>}
         </div>
       )}
     </>

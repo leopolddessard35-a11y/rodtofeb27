@@ -4,16 +4,21 @@ Events: a new session (the mail carries the ready-to-paste Claude message), new 
 Liftosaur, and an optional morning weigh-in reminder. Checked every few minutes; old sessions are never
 sent in bulk (the first run only records where we are). Secrets stay in the local database.
 """
+import gzip
 import hashlib
 import json
 import secrets
 import smtplib
+import sqlite3
+import tempfile
 import urllib.request
+from datetime import date
 from email.message import EmailMessage
+from pathlib import Path
 
 from sqlmodel import Session, func, select
 
-from ..config import now_local, today
+from ..config import get_settings, now_local, today
 from ..db import kv_get, kv_set
 from ..models import Workout
 from .claude_brief import session_brief
@@ -27,10 +32,16 @@ PROGRAM_SIG_KEY = "notify_program_sig"
 WEIGHIN_DAY_KEY = "notify_weighin_day"
 ERROR_KEY = "notify_last_error"
 SENT_KEY = "notify_last_sent"
-DEFAULT_EVENTS = {"session": True, "program": True, "weighin": False}
+BACKUP_KEY = "notify_backup_day"
+BACKUP_EVERY_DAYS = 7
 WEIGHIN_HOURS = range(7, 11)
 NTFY_URL = "https://ntfy.sh/"
 SESSION_SOURCES = ("liftosaur",)
+
+
+def default_events() -> dict:
+    # The weekly backup mail matters on the server (no iCloud copy there); the Mac has its own backups.
+    return {"session": True, "program": True, "weighin": False, "backup": get_settings().server}
 
 
 class NotifyError(Exception):
@@ -48,7 +59,7 @@ def get_config(session: Session) -> dict:
         "gmail_user": cfg.get("gmail_user") or "",
         "gmail_to": cfg.get("gmail_to") or "",
         "ntfy_topic": cfg["ntfy_topic"],
-        "events": DEFAULT_EVENTS | (cfg.get("events") or {}),
+        "events": default_events() | (cfg.get("events") or {}),
         "has_password": bool(kv_get(session, PASSWORD_KEY)),
         "last_error": kv_get(session, ERROR_KEY),
         "last_sent": kv_get(session, SENT_KEY),
@@ -61,7 +72,7 @@ def save_config(session: Session, data: dict) -> dict:
         if data.get(k) is not None:
             cfg[k] = str(data[k]).strip()
     if data.get("events") is not None:
-        cfg["events"] = DEFAULT_EVENTS | (cfg.get("events") or {}) | data["events"]
+        cfg["events"] = default_events() | (cfg.get("events") or {}) | data["events"]
     kv_set(session, CONFIG_KEY, cfg)
     if data.get("gmail_password"):
         kv_set(session, PASSWORD_KEY, data["gmail_password"])
@@ -76,7 +87,7 @@ def _post_json(url: str, data: dict) -> None:
         r.read()
 
 
-def _send_gmail(session: Session, cfg: dict, title: str, body: str) -> None:
+def _send_gmail(session: Session, cfg: dict, title: str, body: str, attachment: Path | None = None) -> None:
     password = (kv_get(session, PASSWORD_KEY) or "").replace(" ", "")
     if not cfg["gmail_user"] or not password:
         raise NotifyError("Renseigne ton adresse Gmail et un mot de passe d'application.")
@@ -85,6 +96,8 @@ def _send_gmail(session: Session, cfg: dict, title: str, body: str) -> None:
     msg["From"] = cfg["gmail_user"]
     msg["To"] = cfg["gmail_to"] or cfg["gmail_user"]
     msg.set_content(body)
+    if attachment:
+        msg.add_attachment(attachment.read_bytes(), maintype="application", subtype="gzip", filename=attachment.name)
     try:
         with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=20) as smtp:
             smtp.login(cfg["gmail_user"], password)
@@ -93,14 +106,14 @@ def _send_gmail(session: Session, cfg: dict, title: str, body: str) -> None:
         raise NotifyError("Gmail refuse la connexion : vérifie l'adresse et le mot de passe d'application "
                           "(pas ton mot de passe habituel).") from e
     except (OSError, smtplib.SMTPException) as e:
-        raise NotifyError(f"Envoi Gmail impossible ({type(e).__name__}). Le Mac est-il connecté ?") from e
+        raise NotifyError(f"Envoi Gmail impossible ({type(e).__name__}). L'app est-elle connectée à Internet ?") from e
 
 
 def _send_ntfy(cfg: dict, title: str, body: str) -> None:
     try:
         _post_json(NTFY_URL, {"topic": cfg["ntfy_topic"], "title": title, "message": body[:900], "tags": ["muscle"]})
     except OSError as e:
-        raise NotifyError(f"Envoi ntfy impossible ({type(e).__name__}). Le Mac est-il connecté ?") from e
+        raise NotifyError(f"Envoi ntfy impossible ({type(e).__name__}). L'app est-elle connectée à Internet ?") from e
 
 
 def send(session: Session, title: str, short: str, long: str | None = None) -> bool:
@@ -138,6 +151,7 @@ def run_notifications(session: Session) -> None:
         _sessions(session, on and ev["session"])
         _program(session, on and ev["program"])
         _weighin(session, on and ev["weighin"])
+        _backup(session, cfg["channel"] == "gmail" and ev["backup"])
     except NotifyError as e:
         kv_set(session, ERROR_KEY, str(e))
         session.commit()
@@ -189,6 +203,36 @@ def _weighin(session: Session, active: bool) -> None:
     if r["due"]:
         send(session, "Pesée du matin", r["message"])
     kv_set(session, WEIGHIN_DAY_KEY, t.isoformat())
+    session.commit()
+
+
+def _snapshot(dest: Path, day: date) -> Path:
+    raw = dest / "snapshot.sqlite"
+    src, out = sqlite3.connect(get_settings().db_path), sqlite3.connect(raw)
+    try:
+        src.backup(out)
+    finally:
+        out.close()
+        src.close()
+    gz = dest / f"roadtofeb27-{day.isoformat()}.sqlite.gz"
+    gz.write_bytes(gzip.compress(raw.read_bytes()))
+    return gz
+
+
+def _backup(session: Session, active: bool) -> None:
+    """Weekly copy of the whole database by Gmail: the server's off-site backup."""
+    t = today()
+    last = kv_get(session, BACKUP_KEY)
+    if not active or (last and (t - date.fromisoformat(last)).days < BACKUP_EVERY_DAYS):
+        return
+    cfg = get_config(session)
+    with tempfile.TemporaryDirectory() as tmp:
+        gz = _snapshot(Path(tmp), t)
+        size = gz.stat().st_size / 1e6
+        _send_gmail(session, cfg, "Sauvegarde de la semaine",
+                    f"Copie complète de tes données ({size:.1f} Mo), en pièce jointe.\n\n"
+                    "Garde ce mail : pour restaurer, voir docs/CLOUD.md › Restaurer une sauvegarde.", gz)
+    kv_set(session, BACKUP_KEY, t.isoformat())
     session.commit()
 
 

@@ -87,20 +87,27 @@ function LiftosaurSheet({ onClose }: { onClose: () => void }) {
         </div>
         {note && <p className="prose" role="status" style={{ marginTop: 12, fontWeight: 600 }}>{note}</p>}
       </div>
-      <div className="section">
-        <h3>Automatique</h3>
-        <p className="prose">
-          Dans Liftosaur : Réglages › Exporter en CSV (ou sauvegarde JSON) › Enregistrer dans Fichiers ›{" "}
-          <strong>{status.data?.inbox_ready ? "iCloud Drive › RoadToFeb27" : "Téléchargements (Mac)"}</strong>.
-          L'app le récupère toute seule en moins de 5 minutes.
-        </p>
-        <p className="prose muted">Dernier import auto : {status.data?.last_auto_import ? `${ago(status.data.last_auto_import.at)} · ${status.data.last_auto_import.workouts_added} séance(s)` : "jamais"}</p>
-        <button className="btn small" style={{ marginTop: 12 }} onClick={() => scan.mutate()} disabled={scan.isPending}>
-          {scan.isPending ? "Vérification…" : "Vérifier maintenant"}
-        </button>
-        <button className="btn small ghost" style={{ marginTop: 12, marginLeft: 8 }} onClick={() => diagnose.mutate()} disabled={diagnose.isPending}>Diagnostic</button>
-        {diag && <pre className="prose muted" style={{ marginTop: 12, whiteSpace: "pre-wrap", wordBreak: "break-all", fontSize: 12 }}>{diag}</pre>}
-      </div>
+      {status.data?.server ? (
+        <div className="section">
+          <h3>Sur le serveur</h3>
+          <p className="prose">L'app ne voit pas les dossiers de ton iPhone ni du Mac : après la séance, utilise « Coller une séance » ou choisis le fichier ci-dessus.</p>
+        </div>
+      ) : (
+        <div className="section">
+          <h3>Automatique</h3>
+          <p className="prose">
+            Dans Liftosaur : Réglages › Exporter en CSV (ou sauvegarde JSON) › Enregistrer dans Fichiers ›{" "}
+            <strong>{status.data?.inbox_ready ? "iCloud Drive › RoadToFeb27" : "Téléchargements (Mac)"}</strong>.
+            L'app le récupère toute seule en moins de 5 minutes.
+          </p>
+          <p className="prose muted">Dernier import auto : {status.data?.last_auto_import ? `${ago(status.data.last_auto_import.at)} · ${status.data.last_auto_import.workouts_added} séance(s)` : "jamais"}</p>
+          <button className="btn small" style={{ marginTop: 12 }} onClick={() => scan.mutate()} disabled={scan.isPending}>
+            {scan.isPending ? "Vérification…" : "Vérifier maintenant"}
+          </button>
+          <button className="btn small ghost" style={{ marginTop: 12, marginLeft: 8 }} onClick={() => diagnose.mutate()} disabled={diagnose.isPending}>Diagnostic</button>
+          {diag && <pre className="prose muted" style={{ marginTop: 12, whiteSpace: "pre-wrap", wordBreak: "break-all", fontSize: 12 }}>{diag}</pre>}
+        </div>
+      )}
       <ClaudeSetup />
       <div className="section">
         <h3>Sans doublon</h3>
@@ -179,17 +186,18 @@ function GarminSheet({ onClose }: { onClose: () => void }) {
   );
 }
 
-function BackupSheet({ last, icloud, onClose }: { last: string | null; icloud: boolean; onClose: () => void }) {
+function BackupSheet({ last, icloud, server, onClose }: { last: string | null; icloud: boolean; server: boolean; onClose: () => void }) {
   return (
     <Sheet title="Sauvegarde" onClose={onClose}>
       <div className="section rows">
         <div><span className="grow">Dernière copie</span><span className="v">{last ? fmtDay(last, { weekday: "short", day: "numeric", month: "short" }) : "bientôt"}</span></div>
-        <div><span className="grow">Emplacement</span><span className="v">{icloud ? "iCloud Drive" : "Mac"}</span></div>
+        <div><span className="grow">Emplacement</span><span className="v">{server ? "Serveur" : icloud ? "iCloud Drive" : "Mac"}</span></div>
         <div><span className="grow">Copies gardées</span><span className="v">14 jours</span></div>
       </div>
       <div className="section">
         <h3>Tes données</h3>
-        <p className="prose">Tout ce que tu saisis est enregistré tout de suite sur le Mac, dans <code>RoadToFeb27/data</code>. Les mises à jour de l'app n'y touchent jamais.</p>
+        <p className="prose">Tout ce que tu saisis est enregistré tout de suite {server ? "sur le serveur" : "sur le Mac"}, dans <code>RoadToFeb27/data</code>. Les mises à jour de l'app n'y touchent jamais.</p>
+        {server && <p className="prose">Chaque semaine, une copie complète part aussi dans ta boîte Gmail (Réglages › Notifications › Sauvegarde par mail).</p>}
         <p className="prose muted">
           Chaque jour, une copie part dans {icloud ? "iCloud Drive › RoadToFeb27 › Sauvegardes" : "RoadToFeb27/data/backups"}.
           Pour restaurer : arrête l'app, supprime les fichiers <code>-wal</code> et <code>-shm</code> à côté de la base, remplace <code>data/roadtofeb27.sqlite</code> par une copie, relance.
@@ -332,7 +340,7 @@ export function Settings() {
 
         <Tile label="Liftosaur" onOpen={() => setOpen("liftosaur")}>
           <div className="num s" style={{ fontSize: 22, whiteSpace: "nowrap" }}>CSV · JSON</div>
-          <div className="muted">{auto ? `auto ${ago(auto.at)}` : status.data?.inbox_ready ? "dossier iCloud prêt" : "Téléchargements"}</div>
+          <div className="muted">{status.data?.server ? "coller ou fichier" : auto ? `auto ${ago(auto.at)}` : status.data?.inbox_ready ? "dossier iCloud prêt" : "Téléchargements"}</div>
         </Tile>
 
         <Tile label="Garmin" onOpen={() => setOpen("garmin")}>
@@ -395,7 +403,7 @@ export function Settings() {
       {open === "notify" && <NotifySheet onClose={close} />}
       {open === "garmin" && <GarminSheet onClose={close} />}
       {open === "goals" && <GoalsSheet onClose={close} />}
-      {open === "backup" && <BackupSheet last={dash.data?.last_backup ?? null} icloud={!!status.data?.inbox_ready} onClose={close} />}
+      {open === "backup" && <BackupSheet last={dash.data?.last_backup ?? null} icloud={!!status.data?.inbox_ready} server={!!status.data?.server} onClose={close} />}
       {open === "appearance" && <AppearanceSheet onClose={close} />}
       {open === "planning" && <PlanningSheet onClose={close} />}
       {open === "program" && <ProgramSheet onClose={close} />}

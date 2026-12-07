@@ -15,6 +15,7 @@ const EVENTS: { id: keyof NotifyConfig["events"]; label: string; hint: string }[
   { id: "session", label: "Séance importée", hint: "avec le message prêt pour Claude (Gmail)" },
   { id: "program", label: "Programme à recopier", hint: "quand de nouvelles cibles apparaissent" },
   { id: "weighin", label: "Rappel pesée", hint: "le matin, après 3 jours sans pesée" },
+  { id: "backup", label: "Sauvegarde par mail", hint: "une copie de tes données chaque semaine (Gmail)" },
 ];
 
 export function NotifySheet({ onClose }: { onClose: () => void }) {
@@ -107,7 +108,7 @@ export function NotifySheet({ onClose }: { onClose: () => void }) {
 
       {form.channel !== "none" && (
         <div className="section rows">
-          {EVENTS.map((ev) => (
+          {EVENTS.filter((ev) => ev.id !== "backup" || form.channel === "gmail").map((ev) => (
             <div key={ev.id}>
               <span className="grow"><div style={{ fontWeight: 600 }}>{ev.label}</div><div className="muted">{ev.hint}</div></span>
               <button

@@ -1,6 +1,4 @@
 """Access code endpoints. The guard itself is the middleware in main.py."""
-import time
-
 from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 
@@ -30,6 +28,11 @@ def _sign_in(request: Request, response: Response) -> None:
     )
 
 
+def _check_length(code: str) -> None:
+    if not access.code_ok(code):
+        raise HTTPException(422, f"Sur le serveur, le code doit faire au moins {access.min_digits()} chiffres.")
+
+
 def _require_current(request: Request, current: str | None) -> None:
     """Changing or removing the code asks for the old one, except on the Mac itself (forgotten code)."""
     if access.is_protected() and not access.is_local(request) and not (current and access.check_code(current)):
@@ -43,20 +46,23 @@ def status(request: Request) -> dict:
     return {
         "protected": protected,
         "local": local,
+        "server": access.is_server(),
         "authenticated": not protected or local or access.valid_session(request.cookies.get(access.COOKIE)),
     }
 
 
 @router.post("/login")
 def login(body: CodeIn, request: Request, response: Response) -> dict:
-    fails: list[float] = request.app.state.__dict__.setdefault("auth_fails", [])
-    fails[:] = [t for t in fails if time.time() - t < access.LOGIN_WINDOW]
-    if len(fails) >= access.LOGIN_TRIES:
-        raise HTTPException(429, "Trop d'essais. Réessaie dans une minute.")
+    if not access.has_code():
+        raise HTTPException(401, "Aucun code n'est encore défini sur le serveur : suis l'étape « code » du guide.")
+    wait = access.locked_for()
+    if wait > 0:
+        minutes = max(1, round(wait / 60))
+        raise HTTPException(429, f"Trop d'essais. Réessaie dans {minutes} minute{'s' if minutes > 1 else ''}.")
     if not access.check_code(body.code):
-        fails.append(time.time())
+        access.record_failure()
         raise HTTPException(401, "Ce n'est pas le bon code.")
-    fails.clear()
+    access.clear_failures()
     _sign_in(request, response)
     return {"ok": True}
 
@@ -70,6 +76,7 @@ def logout(response: Response) -> dict:
 @router.post("/code")
 def set_code(body: ChangeIn, request: Request, response: Response) -> dict:
     _require_current(request, body.current)
+    _check_length(body.code)
     access.set_code(body.code)  # a new session secret: every other device is signed out
     _sign_in(request, response)
     return {"protected": True}
@@ -77,6 +84,8 @@ def set_code(body: ChangeIn, request: Request, response: Response) -> dict:
 
 @router.delete("/code")
 def remove_code(body: CurrentIn, request: Request) -> dict:
+    if access.is_server():
+        raise HTTPException(403, "Sur le serveur, l'app garde toujours un code.")
     _require_current(request, body.current)
     access.remove_code()
     return {"protected": False}

@@ -189,7 +189,7 @@ export interface NotifyConfig {
   gmail_user: string;
   gmail_to: string;
   ntfy_topic: string;
-  events: { session: boolean; program: boolean; weighin: boolean };
+  events: { session: boolean; program: boolean; weighin: boolean; backup?: boolean };
   has_password: boolean;
   last_error: string | null;
   last_sent: string | null;
@@ -265,7 +265,7 @@ export const api = {
   saveNutrition: (body: { date: string; kcal: number; protein_g?: number | null; carbs_g?: number | null; fat_g?: number | null }) =>
     request<{ saved: number }>("/api/nutrition/manual", json("POST", body)),
   version: () => request<{ version: number }>("/api/version"),
-  authStatus: () => request<{ protected: boolean; authenticated: boolean; local: boolean }>("/api/auth/status"),
+  authStatus: () => request<{ protected: boolean; authenticated: boolean; local: boolean; server?: boolean }>("/api/auth/status"),
   login: (code: string) => request<{ ok: boolean }>("/api/auth/login", json("POST", { code })),
   logout: () => request<{ ok: boolean }>("/api/auth/logout", json("POST")),
   setCode: (code: string, current?: string) => request<{ protected: boolean }>("/api/auth/code", json("POST", { code, current })),
@@ -280,7 +280,7 @@ export const api = {
   },
   decide: (id: number, action: "apply" | "dismiss") =>
     request<{ status: string }>(`/api/recommendation/${id}/${action}`, json("POST")),
-  importStatus: () => request<{ inbox_ready: boolean; last_auto_import: { at: string; workouts_added: number } | null }>("/api/import/status"),
+  importStatus: () => request<{ inbox_ready: boolean; last_auto_import: { at: string; workouts_added: number } | null; server?: boolean }>("/api/import/status"),
   importDiagnose: () => request<{ python: string; folders: { path: string; exists: boolean; error: string | null; files: string[] }[] }>("/api/import/diagnose"),
   scanNow: () => request<ScanResult>("/api/import/scan", json("POST")),
   garminSync: () => request<GarminStatus>("/api/garmin/sync", json("POST")),

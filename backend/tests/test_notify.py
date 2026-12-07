@@ -106,3 +106,32 @@ def test_test_message_and_clear_error(client, monkeypatch):
     client.put("/api/notify", json={"channel": "gmail", "gmail_user": "moi@gmail.com", "gmail_password": "bad"})
     r = client.post("/api/notify/test")
     assert r.status_code == 400 and "mot de passe d'application" in r.json()["detail"]
+
+
+def _backups(smtp):
+    return [m for m in smtp.sent if "Sauvegarde" in m["Subject"]]
+
+
+def test_server_mails_a_weekly_backup_of_the_database(session, smtp, monkeypatch):
+    import gzip
+    from datetime import date
+
+    monkeypatch.setenv("ROADTOFEB27_SERVER", "1")
+    _gmail(session)
+    notify.run_notifications(session)
+    [mail] = _backups(smtp)
+    [att] = list(mail.iter_attachments())
+    assert att.get_filename().startswith("roadtofeb27-") and att.get_filename().endswith(".sqlite.gz")
+    assert gzip.decompress(att.get_content())[:15] == b"SQLite format 3"
+    notify.run_notifications(session)
+    assert len(_backups(smtp)) == 1  # not again the same week
+    monkeypatch.setattr(notify, "today", lambda: date(2099, 1, 8))
+    notify.run_notifications(session)
+    assert len(_backups(smtp)) == 2
+
+
+def test_no_backup_mail_on_the_mac_by_default(session, smtp):
+    _gmail(session)
+    notify.run_notifications(session)
+    assert _backups(smtp) == []
+    assert notify.get_config(session)["events"]["backup"] is False
