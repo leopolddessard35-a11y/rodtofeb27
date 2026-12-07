@@ -21,12 +21,11 @@ LOGIN_TRIES = 5
 LOGIN_WINDOW = 60  # seconds
 LOOPBACK = {"127.0.0.1", "::1"}
 LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
-# The only endpoints the automation key opens: the feeds read or written by the widget and the Shortcuts.
+# The only endpoints the automation key opens: the feeds read by the widget and the Shortcuts.
 KEY_ROUTES = {
     ("GET", "/api/widget"),
     ("GET", "/api/reminders/weighin"),
     ("GET", "/api/nutrition/refuel"),
-    ("POST", "/api/nutrition/health"),
 }
 PUBLIC = {"/api/health", "/api/auth/status", "/api/auth/login"}
 

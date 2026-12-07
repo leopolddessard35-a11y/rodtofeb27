@@ -102,7 +102,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
               <li>coller le programme dans Liftosaur</li>
               <li>connecter Garmin (1 minute)</li>
               <li>envoyer ta première séance</li>
-              <li>le raccourci Yazio du soir</li>
+              <li>importer une capture de Yazio</li>
               <li>mettre l'app sur l'écran d'accueil</li>
             </ul>
           </div>

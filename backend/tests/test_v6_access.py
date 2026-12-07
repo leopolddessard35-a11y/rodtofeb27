@@ -116,7 +116,7 @@ def test_automation_key_opens_only_the_feeds(data_dir):
         assert other.get("/api/widget?key=nope").status_code == 401
         assert other.get(f"/api/reminders/weighin?key={key}").status_code == 200
         assert other.get("/api/nutrition/refuel", headers={"X-Access-Key": key}).status_code == 200
-        assert other.post(f"/api/nutrition/health?key={key}", json={"kcal": "2026-12-05;2500"}).status_code == 200
+        assert other.post(f"/api/nutrition/manual?key={key}", json={"date": "2026-12-05", "kcal": 2500}).status_code == 401
         for forbidden in ("/api/export", "/api/dashboard", "/api/settings", "/api/auth/key"):
             assert other.get(f"{forbidden}?key={key}").status_code == 401, forbidden
         assert other.delete(f"/api/workouts/1?key={key}").status_code == 401

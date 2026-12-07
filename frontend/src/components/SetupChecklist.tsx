@@ -15,7 +15,7 @@ export function SetupChecklist({ d, onGoals }: { d: Dashboard; onGoals: () => vo
     { id: "program", label: "Programme collé dans Liftosaur", done: programDone || s.liftosaur },
     { id: "garmin", label: "Garmin connecté", done: s.garmin },
     { id: "liftosaur", label: "Première séance envoyée", done: s.liftosaur },
-    { id: "yazio", label: "Raccourci Yazio", done: s.yazio },
+    { id: "yazio", label: "Première capture Yazio", done: s.yazio },
     { id: "home", label: "App sur l'écran d'accueil", done: isStandalone() },
     { id: "access", label: "Code d'accès", done: s.access },
   ];

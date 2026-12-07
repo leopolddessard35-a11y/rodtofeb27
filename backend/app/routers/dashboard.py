@@ -108,6 +108,6 @@ def dashboard(session: Session = Depends(get_session)) -> dict:
             "garmin": garmin["state"] == "ok",
             "liftosaur": session.exec(select(Workout.id).where(Workout.source == "liftosaur")).first() is not None,
             "yazio": session.exec(
-                select(NutritionDay.date).where(NutritionDay.source == "yazio_shortcut")).first() is not None,
+                select(NutritionDay.date)).first() is not None,
         },
     }

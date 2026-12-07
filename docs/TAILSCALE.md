@@ -41,7 +41,7 @@ Même chose sur l'iPad.
 ## À savoir
 
 - Tailscale doit rester **activé** sur l'iPhone pour ouvrir l'app. Il consomme très peu de batterie.
-- Le **raccourci Yazio** et le **widget** peuvent garder l'adresse `http://….local:8000`, qui marche toujours chez toi
+- Le **widget** et le rappel pesée peuvent garder l'adresse `http://….local:8000`, qui marche toujours chez toi
   sans Tailscale. Pour qu'ils marchent aussi dehors, remplace-la par l'adresse https.
 - Revenir en arrière : `~/RoadToFeb27/run.sh https-off`.
 

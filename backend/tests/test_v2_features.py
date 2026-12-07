@@ -162,13 +162,6 @@ def test_refuel_done_when_close_to_target(session):
     assert refuel(session, datetime(2026, 12, 9, 21, 0))["status"] == "ok"
 
 
-def test_health_endpoint_returns_a_notification_line(client, monkeypatch):
-    monkeypatch.setenv("ROADTOFEB27_TODAY", "2026-12-09")
-    client.put("/api/settings", json={"kcal_target": 2800})
-    r = client.post("/api/nutrition/health", json={"kcal": "2026-12-09;2300"}).json()
-    assert r["saved"] == 1 and "notification" in r
-
-
 # ---------- 5. macros & today's gap on the dashboard ----------
 
 def test_dashboard_has_today_nutrition_and_plan(client, monkeypatch):
@@ -260,7 +253,7 @@ def test_setup_status_tracks_each_connection(client):
     s = client.get("/api/dashboard").json()["setup"]
     assert s == {"goals": False, "access": False, "garmin": False, "liftosaur": False, "yazio": False}
     client.put("/api/settings", json={"kcal_target": 2800})
-    client.post("/api/nutrition/health", json={"kcal": "2026-12-05;2700"})
+    client.post("/api/nutrition/manual", json={"date": "2026-12-05", "kcal": 2700})
     s = client.get("/api/dashboard").json()["setup"]
     assert s["goals"] and s["yazio"] and not s["liftosaur"]
 

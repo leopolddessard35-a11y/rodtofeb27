@@ -31,7 +31,7 @@ class NutritionDay(SQLModel, table=True):
     protein_g: float | None = None
     carbs_g: float | None = None
     fat_g: float | None = None
-    source: str = "manual"  # yazio_shortcut | manual
+    source: str = "manual"  # capture | manual (anciennes lignes : yazio_shortcut)
     imported_at: dt.datetime = Field(default_factory=now)
 
 

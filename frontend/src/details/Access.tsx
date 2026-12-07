@@ -81,7 +81,7 @@ export function AccessPanel() {
           <h3>Widget et raccourcis</h3>
           <p className="prose">
             Ils passent par une clé qui n'ouvre que leurs données du jour (pas l'export, ni les réglages).
-            {fresh && " Une fois : recopie l'adresse du raccourci Yazio, celle du rappel pesée et le script du widget depuis Réglages › Guides, pour qu'ils contiennent la clé."}
+            {fresh && " Une fois : recopie l'adresse du rappel pesée et le script du widget depuis Réglages › Guides, pour qu'ils contiennent la clé."}
           </p>
           <button className="btn small" onClick={() => toast({ text: copyText(key.data?.key ?? "") ? "Clé copiée" : "Copie impossible" })} disabled={!key.data}>Copier la clé</button>
           {" "}

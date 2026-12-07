@@ -62,7 +62,7 @@ def main() -> None:
                 target = 2650 if d < start + timedelta(days=21) else 2800
                 s.add(NutritionDay(date=d, kcal=target + random.randint(-250, 150),
                                    protein_g=random.randint(105, 140), carbs_g=random.randint(280, 360),
-                                   fat_g=random.randint(70, 100), source="yazio_shortcut"))
+                                   fat_g=random.randint(70, 100), source="capture"))
             if d.weekday() in (0, 1, 4) and not (d.weekday() == 4 and (d - start).days in (18,)):
                 w = Workout(date=d, source="liftosaur", dedup_key=f"demo:{d}", label=PROGRAM_CYCLE[i % 3])
                 s.add(w)

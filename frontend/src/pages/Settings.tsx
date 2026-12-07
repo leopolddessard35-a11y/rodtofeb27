@@ -4,12 +4,10 @@ import { api } from "../api";
 import { Sheet } from "../components/Sheet";
 import { LoadError } from "../components/LoadError";
 import { Tile } from "../components/Tile";
-import { useAccessKey, withKey } from "../access";
 import { AccessPanel } from "../details/Access";
 import { useToast } from "../components/Toast";
 import { fmtDay, fmtNum } from "../format";
 import { GoalsSheet } from "../details/GoalsSheet";
-import { copyText } from "../clipboard";
 import { GarminConnect, GuideSheet, ProgramSheet, type GuideId } from "../details/Guides";
 import { DAYS, DayChips } from "./Onboarding";
 import { ExportButton, SourcesDetail } from "../details/Motivation";
@@ -152,27 +150,6 @@ function BackupSheet({ last, icloud, onClose }: { last: string | null; icloud: b
   );
 }
 
-function YazioSheet({ onClose }: { onClose: () => void }) {
-  const toast = useToast();
-  const url = withKey(`${window.location.origin}/api/nutrition/health`, useAccessKey());
-  return (
-    <Sheet title="Yazio" onClose={onClose}>
-      <div className="section">
-        <h3>Adresse du raccourci</h3>
-        <p className="prose" style={{ wordBreak: "break-all", fontWeight: 600 }}>{url}</p>
-        <button className="btn small" style={{ marginTop: 12 }} onClick={() => toast({ text: copyText(url) ? "Adresse copiée" : "Copie impossible" })}>
-          Copier
-        </button>
-      </div>
-      <div className="section">
-        <h3>Comment ça marche</h3>
-        <p className="prose">Yazio écrit tes calories dans Santé. Un raccourci iPhone lit Santé chaque soir et les envoie à l'app : tu n'as rien à faire.</p>
-        <p className="prose muted">La recette du raccourci est dans le dossier <code>shortcuts</code> du projet. L'iPhone doit être sur le même Wi-Fi que le Mac.</p>
-      </div>
-    </Sheet>
-  );
-}
-
 function PlanningSheet({ onClose }: { onClose: () => void }) {
   const qc = useQueryClient();
   const toast = useToast();
@@ -208,7 +185,7 @@ const GUIDES: { id: GuideId; label: string }[] = [
   { id: "program", label: "Coller le programme dans Liftosaur" },
   { id: "garmin", label: "Connecter Garmin" },
   { id: "liftosaur", label: "Envoyer ses séances Liftosaur" },
-  { id: "yazio", label: "Raccourci Yazio + rappel du soir" },
+  { id: "yazio", label: "Importer une capture Yazio" },
   { id: "home", label: "Mettre l'app sur l'écran d'accueil" },
   { id: "widget", label: "Widget sur l'écran d'accueil" },
   { id: "weighin", label: "Rappel pesée du matin" },
@@ -248,7 +225,7 @@ function AppearanceSheet({ onClose }: { onClose: () => void }) {
   );
 }
 
-type Open = null | "liftosaur" | "garmin" | "goals" | "backup" | "yazio" | "appearance" | "planning" | "program" | "guides" | "sources" | "access";
+type Open = null | "liftosaur" | "garmin" | "goals" | "backup" | "appearance" | "planning" | "program" | "guides" | "sources" | "access";
 
 export function Settings() {
   const settings = useQuery({ queryKey: ["settings"], queryFn: api.settings });
@@ -312,11 +289,6 @@ export function Settings() {
           <div className="muted">à coller dans Liftosaur</div>
         </Tile>
 
-        <Tile label="Yazio" onOpen={() => setOpen("yazio")}>
-          <div className="num s" style={{ fontSize: 22 }}>Raccourci</div>
-          <div className="muted">via Santé, chaque soir</div>
-        </Tile>
-
         <Tile label="Sauvegarde" onOpen={() => setOpen("backup")}>
           <div className="num s" style={{ fontSize: 22 }}><span className={`status-dot ${dash.data?.last_backup ? "ok" : ""}`} />{dash.data?.last_backup ? fmtDay(dash.data.last_backup) : "Bientôt"}</div>
           <div className="muted">copie quotidienne · export</div>
@@ -336,7 +308,7 @@ export function Settings() {
           <div className="num s" style={{ fontSize: 22 }}>{themeLabel}</div>
         </Tile>
 
-        <Tile label="Version">
+        <Tile label="Version" className="wide compact">
           <div className="num s" style={{ fontSize: 22 }}>v{__APP_VERSION__}</div>
           <div className="muted">
             {server.data == null ? "serveur : vérification…"
@@ -350,7 +322,6 @@ export function Settings() {
       {open === "garmin" && <GarminSheet onClose={close} />}
       {open === "goals" && <GoalsSheet onClose={close} />}
       {open === "backup" && <BackupSheet last={dash.data?.last_backup ?? null} icloud={!!status.data?.inbox_ready} onClose={close} />}
-      {open === "yazio" && <YazioSheet onClose={close} />}
       {open === "appearance" && <AppearanceSheet onClose={close} />}
       {open === "planning" && <PlanningSheet onClose={close} />}
       {open === "program" && <ProgramSheet onClose={close} />}

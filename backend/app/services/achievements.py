@@ -15,7 +15,7 @@ from .volume import week_start
 SOURCES = [
     ("garmin", "Garmin", 2, "Rien reçu depuis {n} jours. Réglages › Garmin pour reconnecter."),
     ("liftosaur", "Liftosaur", 8, "Pas de séance importée depuis {n} jours. Un export oublié ?"),
-    ("yazio", "Yazio", 3, "Pas de calories reçues depuis {n} jours. Le raccourci du soir a-t-il tourné ?"),
+    ("yazio", "Yazio", 3, "Pas de journée Yazio importée depuis {n} jours. Une capture dans Nutrition ?"),
     ("backup", "Sauvegarde", 3, "Dernière copie il y a {n} jours. Le Mac est-il resté éteint ?"),
 ]
 
@@ -26,7 +26,7 @@ def _last_dates(session: Session) -> dict[str, date | None]:
         "garmin": session.exec(select(func.max(DailyMetric.date))).one(),
         "liftosaur": session.exec(select(func.max(Workout.date)).where(Workout.source == "liftosaur")).one(),
         "yazio": session.exec(
-            select(func.max(NutritionDay.date)).where(NutritionDay.source == "yazio_shortcut")).one(),
+            select(func.max(NutritionDay.date))).one(),
         "backup": date.fromisoformat(backup) if backup else None,
     }
 

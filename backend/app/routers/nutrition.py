@@ -9,14 +9,10 @@ from ..config import now_local, today
 from ..db import get_session
 from ..models import NutritionDay
 from ..services.refuel import refuel
-from ..services.yazio_import import ingest_health_lines, ingest_nutrition
+from ..services.yazio_import import ingest_nutrition
 from ..services.yazio_ocr import OcrUnavailable, read_image
 
 router = APIRouter(prefix="/api/nutrition", tags=["nutrition"])
-
-
-class IngestIn(BaseModel):
-    days: list[dict]
 
 
 class ManualIn(BaseModel):
@@ -25,30 +21,6 @@ class ManualIn(BaseModel):
     protein_g: float | None = None
     carbs_g: float | None = None
     fat_g: float | None = None
-
-
-@router.post("/ingest")
-def ingest(body: IngestIn, session: Session = Depends(get_session)) -> dict:
-    return {"saved": ingest_nutrition(session, body.days, "yazio_shortcut")}
-
-
-class HealthLinesIn(BaseModel):
-    kcal: str | None = None
-    protein_g: str | None = None
-    carbs_g: str | None = None
-    fat_g: str | None = None
-
-
-@router.post("/health")
-def health_lines(body: HealthLinesIn, session: Session = Depends(get_session)) -> dict:
-    """Simple format for the iOS Shortcut: one 'YYYY-MM-DD;value' line per day.
-
-    `notification` is a ready-to-show line (empty when there is nothing to say): the evening
-    Shortcut displays it, which is how the « Ravitaillement » reminder reaches the iPhone.
-    """
-    saved = ingest_health_lines(session, body.model_dump())
-    r = refuel(session, now_local())
-    return {"saved": saved, "notification": r["message"] if r["status"] in ("gap", "ok") else ""}
 
 
 @router.get("/refuel")

@@ -140,16 +140,14 @@ tu peux exporter tout l'historique à chaque fois.
 ✅ Vérifie : l'onglet **Entraînement** affiche la séance, et la tuile **Prochaine séance** affiche tes cibles
 (par exemple « 20 kg × 9 »).
 
-## Étape 10 — Yazio, puis le rappel du soir (10 min)
+## Étape 10 — Yazio : une capture par jour (2 min)
 
-1. Dans Yazio : Profil › Réglages › **Apple Santé**, puis autorise l'écriture de l'énergie et des nutriments.
-2. Dans l'app : **Réglages › Yazio › Copier** l'adresse.
-3. Crée le raccourci « Envoyer Yazio » en suivant [`shortcuts/yazio_shortcut.md`](../shortcuts/yazio_shortcut.md)
-   (calories, protéines, glucides, lipides). Automatisation : chaque jour à **22:00**.
-4. Facultatif, le rappel **Ravitaillement** à **19:00** (section 3 du même document). S'il manque des calories,
-   une notification propose une idée simple, comme « un shaker lait + avoine + banane ».
+1. Sur le Mac : `brew install tesseract` (une seule fois, c'est lui qui lit la capture).
+2. Chaque soir dans Yazio : ouvre le **Journal**, fais une capture d'écran du résumé (calories et macros).
+3. Dans l'app : onglet **Nutrition › Importer une capture de Yazio**, choisis la capture. L'app lit les chiffres
+   et n'enregistre pas la photo.
 
-✅ Vérifie : lance le raccourci à la main. L'onglet **Nutrition** affiche la tuile **Aujourd'hui** (kcal, P, G, L).
+✅ Vérifie : l'onglet **Nutrition** affiche la tuile **Aujourd'hui** (kcal, P, G, L).
 
 ## Étape 11 — Widget et rappel pesée (facultatif, 8 min)
 
@@ -166,8 +164,7 @@ Sans code, toute personne sur le même Wi-Fi que le Mac peut ouvrir l'app et exp
 Dans l'app : **Réglages › Code d'accès**, choisis 4 à 8 chiffres. Chaque appareil le demande une seule fois, puis s'en souvient.
 
 - Sur le Mac, ouvre l'app avec `http://localhost:8000` : elle ne demande jamais le code.
-- **Après avoir activé le code**, recopie une fois les adresses qui portent une clé : celle du raccourci Yazio
-  (Réglages › Yazio), celle du rappel pesée (Réglages › Guides) et le script du widget (Guides › Widget).
+- **Après avoir activé le code**, recopie une fois les adresses qui portent une clé : celle du rappel pesée (Réglages › Guides) et le script du widget (Guides › Widget).
   Tant que tu n'as pas de code, rien ne change.
 - Code oublié : `~/RoadToFeb27/run.sh access-reset` sur le Mac, puis redéfinis-en un.
 - La connexion Garmin (mot de passe) n'est acceptée que depuis le Mac ou via l'adresse `https://` de Tailscale.
@@ -185,7 +182,7 @@ Dans l'app : **Réglages › Code d'accès**, choisis 4 à 8 chiffres. Chaque ap
 - **Record** 🏆 : une carte quand tu bats ta meilleure performance sur un exercice clé.
 - **Bilan de la semaine** : le dimanche et le lundi, le résumé de la semaine et l'objectif de la suivante.
 - **Étapes** : +1/+2/+3 kg, 10 à 75 séances, semaines tenues, jours actifs, records. Une étape acquise le reste.
-- **Importer une capture de Yazio** (onglet Nutrition) : plan B si Santé reste vide. L'app lit calories et macros sur une capture du Journal, sans garder la photo.
+- **Importer une capture de Yazio** (onglet Nutrition) : L'app lit calories et macros sur une capture du Journal, sans garder la photo.
 - **Exporter** tes données : Réglages › Sauvegarde › Exporter (zip de CSV).
 
 ## Le Mac doit-il rester allumé ?
@@ -197,7 +194,7 @@ puis active **« Empêcher la suspension automatique lorsque l'écran est étein
 ## En déplacement
 
 - Sans le Mac, tu ne perds rien. Fais tes séances dans Liftosaur et exporte-les dans iCloud comme d'habitude.
-  Yazio continue d'écrire dans Santé, et le raccourci renvoie toujours 14 jours. Tout s'importe au retour.
+  Importe tes captures Yazio au retour, jour par jour.
 - Pour consulter l'app loin de chez toi, installe **Tailscale** : voir [`docs/TAILSCALE.md`](TAILSCALE.md).
 
 ## En cas de souci

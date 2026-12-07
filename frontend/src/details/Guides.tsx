@@ -127,7 +127,7 @@ const TITLES: Record<GuideId, string> = {
   garmin: "Connecter Garmin",
   program: "Programme Liftosaur",
   liftosaur: "Envoyer tes séances",
-  yazio: "Calories Yazio",
+  yazio: "Capture Yazio",
   home: "Sur l'écran d'accueil",
   widget: "Widget iPhone",
   weighin: "Rappel pesée",
@@ -150,10 +150,8 @@ function WidgetScriptCopy() {
 }
 
 export function GuideSheet({ id, onClose, onGoals }: { id: GuideId; onClose: () => void; onGoals?: () => void }) {
-  const toast = useToast();
   if (id === "program") return <ProgramSheet onClose={onClose} />;
   const key = useAccessKey();
-  const url = withKey(`${window.location.origin}/api/nutrition/health`, key);
   const weighinUrl = withKey(`${window.location.origin}/api/reminders/weighin`, key);
   return (
     <Sheet title={TITLES[id]} onClose={onClose}>
@@ -196,26 +194,14 @@ export function GuideSheet({ id, onClose, onGoals }: { id: GuideId; onClose: () 
         </>
       )}
       {id === "yazio" && (
-        <>
-          <div className="section">
-            <h3>Une fois pour toutes</h3>
-            <Steps items={[
-              <>Yazio › Profil › Réglages › <strong>Santé</strong> : active l'écriture des calories et macros.</>,
-              <>Copie l'adresse ci-dessous, puis crée le raccourci décrit dans <code>shortcuts/yazio_shortcut.md</code>.</>,
-              <>App Raccourcis › Automatisation › <strong>Tous les jours à 22:00</strong> › lancer le raccourci, sans demander.</>,
-              <>Facultatif : une 2ᵉ automatisation à <strong>19:00</strong> pour le rappel « Ravitaillement ».</>,
-            ]} />
-          </div>
-          <div className="section">
-            <h3>Adresse à coller</h3>
-            <p className="prose" style={{ wordBreak: "break-all", fontWeight: 600 }}>{url}</p>
-            <button className="btn small" style={{ marginTop: 12 }} onClick={() => toast({ text: copyText(url) ? "Adresse copiée" : "Copie impossible" })}>Copier</button>
-          </div>
-          <div className="section">
-            <h3>Plan B : une capture de Yazio</h3>
-            <p className="prose muted">Si Santé reste vide, onglet Nutrition › <strong>Importer une capture de Yazio</strong> : prends une capture du résumé du Journal de Yazio et choisis-la. L'app lit les chiffres, sans garder la photo.</p>
-          </div>
-        </>
+        <div className="section">
+          <h3>Une capture par jour</h3>
+          <Steps items={[
+            <>Dans Yazio, ouvre le <strong>Journal</strong> du jour et fais une capture d'écran du résumé (calories et macros).</>,
+            <>Ici, onglet Nutrition › <strong>Importer une capture de Yazio</strong>, puis choisis-la.</>,
+            "L'app lit les chiffres et oublie la photo. Une journée déjà présente est remplacée.",
+          ]} />
+        </div>
       )}
       {id === "widget" && (
         <>

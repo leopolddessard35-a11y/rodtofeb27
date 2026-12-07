@@ -58,7 +58,7 @@ function AddDay({ onClose }: { onClose: () => void }) {
             <input id="n-fat" inputMode="numeric" placeholder="90" value={f.fat} onChange={(e) => setF({ ...f, fat: e.target.value.replace(/\D/g, "") })} />
           </div>
         </div>
-        <p className="prose muted" style={{ margin: "0 6px 14px" }}>Utile si le raccourci Yazio n'a pas tourné. Une journée déjà présente est remplacée.</p>
+        <p className="prose muted" style={{ margin: "0 6px 14px" }}>Pour corriger ou ajouter un jour à la main. Une journée déjà présente est remplacée.</p>
         <button className="btn primary block" type="submit" disabled={!f.kcal || save.isPending}>Enregistrer</button>
       </form>
     </Sheet>
@@ -146,7 +146,7 @@ function History({ kind, onClose }: { kind: "kcal" | "protein"; onClose: () => v
             <span className="v">{fmtNum(isK ? x.kcal : x.protein_g)} {isK ? "kcal" : "g"}{isK && x.protein_g != null ? ` · P ${fmtNum(x.protein_g)} G ${fmtNum(x.carbs_g)} L ${fmtNum(x.fat_g)}` : ""}</span>
           </div>
         ))}
-        {data.length === 0 && <div className="muted">Aucune journée. Le raccourci Yazio les ajoutera chaque soir.</div>}
+        {data.length === 0 && <div className="muted">Aucune journée. Importe une capture de Yazio depuis cet onglet.</div>}
       </div>
     </Sheet>
   );
@@ -162,8 +162,8 @@ function LoggedDetail({ onClose }: { onClose: () => void }) {
       </div>
       <div className="section">
         <h3>Automatique</h3>
-        <p className="prose">Le raccourci iPhone envoie Yazio → Santé → l'app chaque soir. Réglages › Yazio pour le mettre en place.</p>
-        <p className="prose muted">Sinon, le bouton « Importer une capture de Yazio » de cet onglet lit le résumé du Journal sur une capture d'écran.</p>
+        <p className="prose">Une capture du Journal de Yazio par jour suffit : le bouton « Importer une capture de Yazio » de cet onglet lit les chiffres.</p>
+        <p className="prose muted">Tu peux aussi saisir un jour à la main avec le bouton +.</p>
       </div>
     </Sheet>
   );
