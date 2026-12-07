@@ -750,3 +750,4 @@ details.section summary { cursor: pointer; }
 .fat-track .l-ready { background: var(--f1); }
 .fat-track .l-recovering { background: var(--f2); }
 .fat-track .l-tired { background: var(--f3); }
+.hero-note { margin: 10px 0 0; text-align: center; font-size: 14px; color: var(--hero-ink-2, rgba(255, 255, 255, 0.75)); }

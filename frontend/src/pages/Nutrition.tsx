@@ -180,7 +180,8 @@ export function Nutrition() {
   if (dash.isError && !d) return <LoadError error={dash.error} onRetry={() => dash.refetch()} />;
   if (!d) return <div className="tiles"><div className="skeleton wide" /><div className="skeleton" /><div className="skeleton" /></div>;
   const n = d.nutrition;
-  const ratio = n.avg_kcal_7d && n.kcal_target ? n.avg_kcal_7d / n.kcal_target : 0;
+  const eaten = n.today.kcal;
+  const left = eaten != null && n.kcal_target ? n.kcal_target - eaten : null;
   const pRatio = n.avg_protein_7d && n.protein_target_g ? Math.min(1, n.avg_protein_7d / n.protein_target_g) : 0;
   const logged = new Set((days.data?.days ?? []).filter((x) => x.kcal).map((x) => x.date));
   const week = Array.from({ length: 7 }, (_, i) => {
@@ -193,50 +194,63 @@ export function Nutrition() {
     <>
       <header className="head">
         <div>
-          <div className="eyebrow">Moyenne 7 jours</div>
+          <div className="eyebrow">Aujourd'hui</div>
           <h1>Nutrition</h1>
         </div>
         <button className="round accent" aria-label="Ajouter une journée" onClick={() => setOpen("add")}>+</button>
       </header>
 
       <div className="tiles">
-        <Tile label="Calories" dark className="wide" onOpen={() => setOpen("kcal")}>
-          <Dial value={Math.min(1, ratio)} size={220} onDark>
+        <Tile label="Calories aujourd'hui" dark className="wide" onOpen={() => setOpen("kcal")}>
+          <Dial value={eaten != null && n.kcal_target ? Math.min(1, eaten / n.kcal_target) : 0} size={220} onDark>
             <div>
-              <div className="muted">kcal / jour</div>
-              <div className="num xl"><CountUp value={n.avg_kcal_7d} format={(v) => fmtNum(v)} /></div>
-              <div className="muted">objectif {fmtNum(n.kcal_target)}</div>
+              {left == null ? (
+                <>
+                  <div className="muted">reste</div>
+                  <div className="num xl">{fmtNum(n.kcal_target)}</div>
+                  <div className="muted">rien d'importé encore</div>
+                </>
+              ) : left > 0 ? (
+                <>
+                  <div className="muted">reste</div>
+                  <div className="num xl"><CountUp value={left} format={(v) => fmtNum(v)} /></div>
+                  <div className="muted">kcal · {fmtNum(eaten)} / {fmtNum(n.kcal_target)}</div>
+                </>
+              ) : (
+                <>
+                  <div className="muted">objectif atteint</div>
+                  <div className="num xl"><CountUp value={eaten ?? 0} format={(v) => fmtNum(v)} /></div>
+                  <div className="muted">kcal{left < 0 ? ` · +${fmtNum(-left)}` : ""}</div>
+                </>
+              )}
             </div>
           </Dial>
+          {d.refuel.status === "gap" && <p className="hero-note">{d.refuel.message.replace(/^.*?(Idée)/, "$1")}</p>}
         </Tile>
 
-        <Tile label="Aujourd'hui" className="wide compact" onOpen={() => setOpen("kcal")}>
+        <Tile label="Macros du jour" className="wide compact" onOpen={() => setOpen("protein")}>
           <div className="macros">
-            <span><b>{fmtNum(n.today.kcal)}</b><small>kcal</small></span>
-            <span><b>{fmtNum(n.today.protein_g)}</b><small>prot. g</small></span>
+            <span><b>{fmtNum(n.today.protein_g)}</b><small>prot. g{n.protein_target_g ? ` / ${fmtNum(n.protein_target_g)}` : ""}</small></span>
             <span><b>{fmtNum(n.today.carbs_g)}</b><small>gluc. g</small></span>
             <span><b>{fmtNum(n.today.fat_g)}</b><small>lip. g</small></span>
           </div>
-          <div className="muted">
-            {d.refuel.status === "gap" ? d.refuel.message
-              : n.today.kcal == null ? "Pas encore reçu de Yazio aujourd'hui."
-              : n.today.gap != null && n.today.gap > 0 ? `Encore ${fmtNum(n.today.gap)} kcal d'ici ce soir.` : "Objectif du jour atteint ✓"}
-          </div>
+          {n.today.kcal == null && <div className="muted">Pas encore reçu de Yazio aujourd'hui.</div>}
         </Tile>
 
-        <Tile label="Protéines" onOpen={() => setOpen("protein")}>
+        <Tile label="Moyenne 7 jours" onOpen={() => setOpen("logged")}>
+          <div className="num s"><CountUp value={n.avg_kcal_7d} format={(v) => fmtNum(v)} /><small>kcal</small></div>
+          <div className="muted">sur {fmtNum(n.kcal_target)} · {n.logged_days_7d}/7 jours notés</div>
+          <span className="spacer" />
+          <div className="days7" aria-hidden>{week.map((w) => <span key={w} className={logged.has(w) ? "on" : ""} />)}</div>
+        </Tile>
+
+        <Tile label="Protéines 7 jours" onOpen={() => setOpen("protein")}>
           <div className="num s"><CountUp value={n.avg_protein_7d} format={(v) => fmtNum(v)} /><small>g</small></div>
           <div className="muted">sur {fmtNum(n.protein_target_g)} g · G {fmtNum(n.avg_carbs_7d)} · L {fmtNum(n.avg_fat_7d)}</div>
           <span className="spacer" />
           <div className="meter"><span style={{ width: `${pRatio * 100}%`, background: "var(--hero)" }} /></div>
         </Tile>
 
-        <Tile label="Journées notées" onOpen={() => setOpen("logged")}>
-          <div className="num s">{n.logged_days_7d}<small>/ 7</small></div>
-          <div className="muted">{n.logged_days_7d >= 4 ? "assez pour juger" : "encore un peu"}</div>
-          <span className="spacer" />
-          <div className="days7" aria-hidden>{week.map((w) => <span key={w} className={logged.has(w) ? "on" : ""} />)}</div>
-        </Tile>
       </div>
 
       <CaptureButton day={d.today} />
