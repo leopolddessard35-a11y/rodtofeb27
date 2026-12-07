@@ -264,6 +264,7 @@ export const api = {
   rescue: (kind: "mini" | "rest") => request<WorkoutSummary>("/api/rescue", json("POST", { kind })),
   exportUrl: "/api/export",
   program: () => request<{ text: string; days: ProgramDay[] }>("/api/program"),
+  importLiftosaurText: (text: string) => request<ImportResult>("/api/import/liftosaur-text", json("POST", { text })),
   importLiftosaur: (file: File) => {
     const fd = new FormData();
     fd.append("file", file);

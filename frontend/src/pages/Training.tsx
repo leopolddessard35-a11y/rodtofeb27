@@ -8,13 +8,15 @@ import { LoadError } from "../components/LoadError";
 import { Tile } from "../components/Tile";
 import { ProgramSheet } from "../details/Guides";
 import { BodyMap } from "../components/BodyMap";
+import { PasteWorkout } from "../components/PasteWorkout";
+import { Sheet } from "../components/Sheet";
 import { FatigueDetail } from "../details/FatigueDetail";
 import { statusText } from "../fatigue";
 import { LiftDetail, SessionsDetail, VolumeDetail } from "../details/TrainingDetails";
 import { MUSCLES, fmtDay, fmtNum } from "../format";
 import { Icon } from "../components/Icons";
 
-type Open = null | "volume" | "sessions" | "program" | "fatigue" | KeyLift;
+type Open = null | "paste" | "volume" | "sessions" | "program" | "fatigue" | KeyLift;
 
 function trendLabel(l: KeyLift, recordDates: Set<string>) {
   const s = l.sessions;
@@ -70,6 +72,7 @@ export function Training() {
           <div className="eyebrow">Haut du corps</div>
           <h1>Entraînement</h1>
         </div>
+        <button className="btn small head-paste" onClick={() => setOpen("paste")}>Importer une séance</button>
       </header>
 
       <div className="tiles">
@@ -152,6 +155,16 @@ export function Training() {
 
       {open === "volume" && <VolumeDetail d={d} onClose={close} />}
       {open === "fatigue" && <FatigueDetail d={d} onClose={close} />}
+      {open === "paste" && (
+        <Sheet title="Importer une séance" onClose={close}>
+          <div className="section">
+            <p className="prose muted" style={{ marginBottom: 10 }}>
+              À la fin de la séance dans Liftosaur : <strong>Partager › Copy as Text</strong>, puis colle le texte ici.
+            </p>
+            <PasteWorkout />
+          </div>
+        </Sheet>
+      )}
       {open === "sessions" && <SessionsDetail onClose={close} />}
       {open === "program" && <ProgramSheet onClose={close} />}
       {open && typeof open === "object" && <LiftDetail l={open} onClose={close} />}

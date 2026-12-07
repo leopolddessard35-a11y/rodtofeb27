@@ -1,3 +1,4 @@
+import { PasteWorkout } from "../components/PasteWorkout";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { api } from "../api";
@@ -63,6 +64,12 @@ function LiftosaurSheet({ onClose }: { onClose: () => void }) {
   return (
     <Sheet title="Liftosaur" onClose={onClose}>
       <div className="section">
+        <h3>Coller une séance</h3>
+        <p className="prose muted" style={{ marginBottom: 10 }}>Fin de séance dans Liftosaur › Partager › <strong>Copy as Text</strong>, puis colle ici.</p>
+        <PasteWorkout />
+      </div>
+      <div className="section">
+        <h3>Fichier</h3>
         <div
           className={`drop ${over ? "over" : ""}`} role="button" tabIndex={0}
           onClick={() => fileRef.current?.click()}

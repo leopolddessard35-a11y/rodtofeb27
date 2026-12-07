@@ -14,7 +14,7 @@ from ..config import get_settings
 from ..db import kv_get
 from ..models import ImportLog, Workout, WorkoutSet
 from .exercises import find_exercise, get_or_create_exercise
-from .liftosaur_import import DELETED_KEY, LB_TO_KG, ImportResult
+from .liftosaur_import import DELETED_KEY, LB_TO_KG, ImportResult, known_workout
 from .muscles import guess_muscles
 
 
@@ -62,12 +62,12 @@ def import_liftosaur_json(session: Session, content: bytes, filename: str | None
         if not stamp or record.get("vtype", "history_record") != "history_record":
             continue
         key = f"liftosaur:{stamp}"
-        if key in dead or session.exec(select(Workout).where(Workout.dedup_key == key)).first():
-            res.workouts_skipped += 1
-            continue
         try:
             started = datetime.fromisoformat(str(stamp).replace("Z", "+00:00")).astimezone(zone)
         except ValueError:
+            continue
+        if known_workout(session, key, started, dead):
+            res.workouts_skipped += 1
             continue
         w = Workout(date=started.date(), started_at=started, source="liftosaur", dedup_key=key,
                     label=record.get("dayName") or None)

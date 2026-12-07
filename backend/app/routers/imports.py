@@ -1,12 +1,14 @@
 from dataclasses import asdict
 
 from fastapi import APIRouter, Depends, HTTPException, UploadFile
+from pydantic import BaseModel, Field
 from sqlmodel import Session
 
 from ..config import get_settings
 from ..db import get_session, kv_get
 from ..services.auto_import import MAX_BYTES, scan_folders
 from ..services.liftosaur_json import import_liftosaur_any
+from ..services.liftosaur_text import import_liftosaur_text
 
 router = APIRouter(prefix="/api/import", tags=["import"])
 
@@ -18,6 +20,18 @@ async def import_liftosaur(file: UploadFile, session: Session = Depends(get_sess
         raise HTTPException(status_code=413, detail="Fichier trop gros (20 Mo maximum).")
     try:
         return asdict(import_liftosaur_any(session, content, file.filename))
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e)) from e
+
+
+class TextIn(BaseModel):
+    text: str = Field(max_length=200_000)
+
+
+@router.post("/liftosaur-text")
+def import_liftosaur_pasted(body: TextIn, session: Session = Depends(get_session)) -> dict:
+    try:
+        return asdict(import_liftosaur_text(session, body.text))
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e)) from e
 

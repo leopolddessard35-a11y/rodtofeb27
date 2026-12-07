@@ -711,3 +711,12 @@ details.section summary { cursor: pointer; }
 .bodymap-cap { text-align: center; margin: 10px 0 0; font-size: 14px; color: var(--ink-2); min-height: 20px; }
 .bodymap-cap b { color: var(--ink); }
 .tile .bodymap { margin: 4px 0 12px; }
+
+/* Paste a Liftosaur workout */
+.paste-box {
+  width: 100%; box-sizing: border-box; border: 1px solid var(--fring); border-radius: 14px; background: var(--tile-2);
+  color: var(--ink); font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; padding: 12px; resize: vertical;
+}
+.paste-box:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.paste-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+.head-paste { margin-top: 18px; white-space: nowrap; }

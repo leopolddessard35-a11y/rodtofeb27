@@ -3,7 +3,7 @@ import csv
 import hashlib
 import io
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from sqlmodel import Session, select
 
@@ -42,6 +42,31 @@ def _parse_dt(v: str) -> datetime:
     return datetime.fromisoformat(v.replace("Z", "+00:00"))
 
 
+SAME_WORKOUT = timedelta(seconds=90)
+
+
+def _aware(dt: datetime) -> datetime:
+    return dt if dt.tzinfo else dt.replace(tzinfo=get_settings().zone)
+
+
+def known_workout(session: Session, key: str, started: datetime, dead: set[str]) -> bool:
+    """Already imported (or deleted on purpose)? Matched by key, or by start time: the pasted text
+    drops the milliseconds the CSV/JSON exports carry, so the same session may come with another key."""
+    if key in dead or session.exec(select(Workout).where(Workout.dedup_key == key)).first():
+        return True
+    for k in dead:
+        if k.startswith("liftosaur:"):
+            try:
+                if abs(_aware(_parse_dt(k.split(":", 1)[1])) - started) <= SAME_WORKOUT:
+                    return True
+            except ValueError:
+                pass
+    day = started.astimezone(get_settings().zone).date()
+    rows = session.exec(select(Workout).where(
+        Workout.source == "liftosaur", Workout.date >= day - timedelta(days=1), Workout.date <= day + timedelta(days=1)))
+    return any(w.started_at and abs(_aware(w.started_at) - started) <= SAME_WORKOUT for w in rows)
+
+
 def import_liftosaur_csv(session: Session, content: bytes, filename: str | None) -> ImportResult:
     file_hash = hashlib.sha256(content).hexdigest()
     if session.exec(select(ImportLog).where(ImportLog.file_hash == file_hash)).first():
@@ -63,12 +88,12 @@ def import_liftosaur_csv(session: Session, content: bytes, filename: str | None)
     lower: set[str] = set()
     for stamp, rows in groups.items():
         key = f"liftosaur:{stamp}"
-        if key in dead or session.exec(select(Workout).where(Workout.dedup_key == key)).first():
-            res.workouts_skipped += 1
-            continue
         try:
             started = _parse_dt(stamp).astimezone(zone)
         except ValueError:
+            continue
+        if known_workout(session, key, started, dead):
+            res.workouts_skipped += 1
             continue
         w = Workout(
             date=started.date(), started_at=started, source="liftosaur",
