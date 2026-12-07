@@ -698,15 +698,16 @@ details.section summary { cursor: pointer; }
 /* Body map */
 .bodymap { display: flex; justify-content: center; gap: 14px; }
 .bm-fig { margin: 0; text-align: center; }
-.bm-fig svg { display: block; height: 150px; width: auto; }
-.bodymap.lg .bm-fig svg { height: 260px; }
+.bm-fig svg { display: block; height: 190px; width: auto; }
+.bodymap.lg .bm-fig svg { height: 340px; }
 .bm-fig figcaption { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); margin-top: 4px; }
-.bm-base { fill: var(--tile-2); stroke: var(--fring); stroke-width: 1; }
-.bm-spine { stroke: var(--fring); stroke-width: 1; fill: none; }
-.bm { stroke: var(--fring); stroke-width: 1.2; transition: fill 0.2s; }
+.bm-base { fill: var(--tile-2); stroke: color-mix(in srgb, var(--ink) 22%, transparent); stroke-width: 1.2; stroke-linejoin: round; }
+.bm-line { stroke: var(--fring); stroke-width: 1; fill: none; }
+.bm-off { fill: var(--tile-2); stroke: var(--fring); stroke-width: 1; }
+.bm { stroke: color-mix(in srgb, var(--ink) 18%, transparent); stroke-width: 0.8; stroke-linejoin: round; transition: fill 0.2s; }
 .bm.l0 { fill: var(--f0); } .bm.l1 { fill: var(--f1); } .bm.l2 { fill: var(--f2); } .bm.l3 { fill: var(--f3); } .bm.l4 { fill: var(--f4); }
 .bm.tap { cursor: pointer; }
-.bm.sel { stroke: var(--accent); stroke-width: 2.5; }
+.bm.sel { stroke: var(--accent); stroke-width: 1.8; }
 .bodymap-cap { text-align: center; margin: 10px 0 0; font-size: 14px; color: var(--ink-2); min-height: 20px; }
 .bodymap-cap b { color: var(--ink); }
 .tile .bodymap { margin: 4px 0 12px; }
