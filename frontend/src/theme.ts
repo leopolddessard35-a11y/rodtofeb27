@@ -14,7 +14,7 @@ export function applyTheme(choice: ThemeChoice = getTheme()) {
   if (choice === "auto") root.removeAttribute("data-theme");
   else root.setAttribute("data-theme", choice);
   const meta = document.querySelector('meta[name="theme-color"]');
-  meta?.setAttribute("content", resolved(choice) === "light" ? "#e7e2db" : "#121010");
+  meta?.setAttribute("content", resolved(choice) === "light" ? "#e7e2db" : "#18110e");
 }
 
 export function setTheme(choice: ThemeChoice) {
