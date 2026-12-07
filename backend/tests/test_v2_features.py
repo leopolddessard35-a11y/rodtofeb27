@@ -258,7 +258,7 @@ def test_existing_exercise_reused_across_name_variants(session):
 
 def test_setup_status_tracks_each_connection(client):
     s = client.get("/api/dashboard").json()["setup"]
-    assert s == {"goals": False, "garmin": False, "liftosaur": False, "yazio": False}
+    assert s == {"goals": False, "access": False, "garmin": False, "liftosaur": False, "yazio": False}
     client.put("/api/settings", json={"kcal_target": 2800})
     client.post("/api/nutrition/health", json={"kcal": "2026-12-05;2700"})
     s = client.get("/api/dashboard").json()["setup"]
