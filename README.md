@@ -92,3 +92,7 @@ Chaque saisie est écrite tout de suite ; les mises à jour automatiques ne touc
 - Séances de compensation : `backend/app/data/compensation_presets.yaml`
 - Corriger les muscles d'un exercice : `backend/app/data/exercise_overrides.yaml`
 - Conception et règles : `docs/specs/2026-12-06-roadtofeb27-design.md`
+
+## Numéro de version
+
+Le fichier `VERSION` (entier, +1 à chaque commit) s'affiche dans Réglages › Version, pour l'app et pour le serveur. Si les deux diffèrent, le serveur du Mac n'a pas été relancé après la mise à jour.

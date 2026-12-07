@@ -254,6 +254,7 @@ export function Settings() {
   const settings = useQuery({ queryKey: ["settings"], queryFn: api.settings });
   const dash = useQuery({ queryKey: ["dashboard"], queryFn: api.dashboard });
   const status = useQuery({ queryKey: ["import-status"], queryFn: api.importStatus });
+  const server = useQuery({ queryKey: ["version"], queryFn: api.version, retry: false });
   const [open, setOpen] = useState<Open>(null);
   const close = () => setOpen(null);
   const g = dash.data?.garmin;
@@ -333,6 +334,15 @@ export function Settings() {
 
         <Tile label="Apparence" onOpen={() => setOpen("appearance")}>
           <div className="num s" style={{ fontSize: 22 }}>{themeLabel}</div>
+        </Tile>
+
+        <Tile label="Version">
+          <div className="num s" style={{ fontSize: 22 }}>v{__APP_VERSION__}</div>
+          <div className="muted">
+            {server.data == null ? "serveur : vérification…"
+              : server.data.version === __APP_VERSION__ ? "à jour : app et serveur identiques"
+              : `serveur resté en v${server.data.version} : relance-le (run.sh autostart-off puis autostart)`}
+          </div>
         </Tile>
       </div>
 

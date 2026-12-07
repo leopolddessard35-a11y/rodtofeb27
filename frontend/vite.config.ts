@@ -1,8 +1,13 @@
 import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
+import { readFileSync } from "node:fs";
+
+// Numéro de version incrémental (fichier VERSION à la racine du dépôt), figé dans l'app au build.
+const version = Number(readFileSync(new URL("../VERSION", import.meta.url), "utf8").trim()) || 0;
 
 export default defineConfig({
   plugins: [react()],
+  define: { __APP_VERSION__: JSON.stringify(version) },
   build: {
     chunkSizeWarningLimit: 900,
     rollupOptions: {

@@ -233,6 +233,7 @@ export const api = {
   nutrition: (days = 28) => request<{ days: NutritionDay[] }>(`/api/nutrition?days=${days}`),
   saveNutrition: (body: { date: string; kcal: number; protein_g?: number | null; carbs_g?: number | null; fat_g?: number | null }) =>
     request<{ saved: number }>("/api/nutrition/manual", json("POST", body)),
+  version: () => request<{ version: number }>("/api/version"),
   authStatus: () => request<{ protected: boolean; authenticated: boolean; local: boolean }>("/api/auth/status"),
   login: (code: string) => request<{ ok: boolean }>("/api/auth/login", json("POST", { code })),
   logout: () => request<{ ok: boolean }>("/api/auth/logout", json("POST")),
