@@ -83,7 +83,7 @@ export function LiftDetail({ l, onClose }: { l: KeyLift; onClose: () => void }) 
       )}
       {l.stalled && (
         <div className="section">
-          <h3>Petit plateau</h3>
+          <h3>Stable depuis deux séances</h3>
           <p className="prose">Deux séances sans record. Rien de grave : vise juste +1 rep à la prochaine, ou garde la charge et soigne l'exécution.</p>
         </div>
       )}
@@ -137,7 +137,7 @@ export function SessionsDetail({ onClose }: { onClose: () => void }) {
             <span className="grow">
               <div style={{ fontWeight: 600 }}>{fmtDay(w.date, { weekday: "short", day: "numeric", month: "short" })}</div>
               <div className="muted ellipsis">
-                {w.source === "compensation" ? <><Icon name="bolt" /> {w.label}</> : w.source === "rescue" ? <><Icon name="moon" /> {w.label}</> : w.exercises.map((e) => e.name).join(" · ")}
+                {w.source === "compensation" ? <><Icon name="bolt" /> {w.label}</> : w.source === "rescue" ? <><Icon name="moon" /> {w.label}</> : w.label || w.exercises.map((e) => e.name).join(" · ")}
               </div>
             </span>
             {confirmId === w.id ? (

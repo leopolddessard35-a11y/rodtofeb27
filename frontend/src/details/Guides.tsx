@@ -52,11 +52,11 @@ export function GarminConnect({ onDone }: { onDone?: () => void }) {
         {!mfa ? (
           <>
             <div className="field">
-              <label htmlFor="g-mail">E-mail Garmin</label>
+              <label htmlFor="g-mail" style={{ flex: "0 0 auto", whiteSpace: "nowrap" }}>E-mail Garmin</label>
               <input id="g-mail" type="email" placeholder="toi@exemple.fr" autoComplete="username" required value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} style={{ width: "auto", flex: "1 1 120px", minWidth: 0 }} />
             </div>
             <div className="field">
-              <label htmlFor="g-pw">Mot de passe</label>
+              <label htmlFor="g-pw" style={{ flex: "0 0 auto", whiteSpace: "nowrap" }}>Mot de passe</label>
               <input id="g-pw" type="password" placeholder="••••••••" autoComplete="current-password" required value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} style={{ width: "auto", flex: "1 1 120px", minWidth: 0 }} />
             </div>
           </>

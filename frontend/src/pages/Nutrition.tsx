@@ -161,7 +161,7 @@ function LoggedDetail({ onClose }: { onClose: () => void }) {
         <p className="prose muted">Pas besoin d'être parfait : une estimation rapide vaut mieux qu'un jour vide.</p>
       </div>
       <div className="section">
-        <h3>Automatique</h3>
+        <h3>Importer tes calories</h3>
         <p className="prose">Une capture du Journal de Yazio par jour suffit : le bouton « Importer une capture de Yazio » de cet onglet lit les chiffres.</p>
         <p className="prose muted">Tu peux aussi saisir un jour à la main avec le bouton +.</p>
       </div>

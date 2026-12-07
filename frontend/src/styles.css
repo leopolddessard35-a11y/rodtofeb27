@@ -555,3 +555,5 @@ details.section summary { cursor: pointer; }
 .recent li { display: grid; grid-template-columns: 62px 1fr auto; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 14px; background: var(--well); font-size: 14px; }
 .recent .r-day { font-weight: 600; text-transform: capitalize; }
 .recent .r-sets { font-size: 12px; color: var(--ink-2); }
+
+.checklist.section { padding: 4px 16px; margin-bottom: 12px; }
