@@ -131,3 +131,50 @@ def test_api_dismiss_suppresses_same_kind(client, monkeypatch):
     client.post(f"/api/recommendation/{r['id']}/dismiss")
     again = client.get("/api/recommendation").json()
     assert again["id"] is None and again["kind"] == "hold"
+
+
+# ---------- v2: steadier decisions ----------
+
+def test_ten_flat_days_after_a_rise_is_not_a_stall():
+    w = {d: 64.0 + 0.5 / 7 * i for i, d in enumerate(days(11, TODAY - timedelta(days=10)))}
+    w.update({d: max(w.values()) for d in days(10)})
+    r = evaluate(TODAY, w, kcal(2800), {}, 2800, None)
+    assert r.kind == "hold" and r.delta_kcal == 0
+
+
+def test_cooldown_lasts_three_weeks():
+    assert evaluate(TODAY, linear(64, 0.0), kcal(2800), {}, 2800, TODAY - timedelta(days=15)).kind == "hold"
+    assert evaluate(TODAY, linear(64, 0.0), kcal(2800), {}, 2800, TODAY - timedelta(days=22)).kind == "increase"
+
+
+def test_noisy_weighins_are_not_enough_hindsight():
+    w = {d: 64.0 + (1.8 if i % 2 else -1.8) for i, d in enumerate(days(21))}
+    r = evaluate(TODAY, w, kcal(2800), {}, 2800, None)
+    assert r.kind == "hold" and r.delta_kcal == 0 and "recul" in r.message
+
+
+def test_target_is_capped():
+    r = evaluate(TODAY, linear(64, 0.0), kcal(3500), {}, 3500, None)
+    assert r.kind == "hold" and r.delta_kcal == 0 and "3500" in r.message
+
+
+def test_tdee_is_estimated_from_intake_and_weight_when_logging_is_good():
+    r = evaluate(TODAY, linear(64, 0.3), kcal(2800, 21), {}, 2800, None)
+    assert 2400 <= r.tdee_kcal <= 2550
+    assert any("besoin" in n.lower() for n in r.notes)
+
+
+def test_no_tdee_when_logging_is_sparse():
+    k = {d: 2800 for d in days(21)[::3]}
+    assert evaluate(TODAY, linear(64, 0.3), k, {}, 2800, None).tdee_kcal is None
+
+
+def test_noise_does_not_trigger_false_increases():
+    """True gain of 0.25 kg/week under ±0.6 kg daily noise: a false 'stable' stays rare."""
+    import random
+
+    rng, wrong = random.Random(7), 0
+    for _ in range(200):
+        w = {d: 64 + 0.25 / 7 * i + rng.uniform(-0.6, 0.6) for i, d in enumerate(days(28))}
+        wrong += evaluate(TODAY, w, kcal(2800), {}, 2800, None).kind == "increase"
+    assert wrong / 200 < 0.08

@@ -168,6 +168,9 @@ function PlanningSheet({ onClose }: { onClose: () => void }) {
   const settings = useQuery({ queryKey: ["settings"], queryFn: api.settings });
   const [rest, setRest] = useState<number[] | null>(null);
   const value = rest ?? settings.data?.rest_evenings ?? [2, 3];
+  const [bells, setBells] = useState<string | null>(null);
+  const bellsText = bells ?? (settings.data?.dumbbells ?? []).join(" ");
+  const parsedBells = bellsText.split(/\s+/).map((v) => parseFloat(v.replace(",", "."))).filter((v) => v > 0);
   const save = useMutation({
     mutationFn: api.saveSettings,
     onSuccess: () => {
@@ -188,7 +191,16 @@ function PlanningSheet({ onClose }: { onClose: () => void }) {
         <p className="prose">Lun A · Mar B · Mer–Jeu renfo léger · Ven C · week-end en bonus.</p>
         <p className="prose muted">Peu importe le jour : l'app suit la rotation A → B → C. Deux séances (ou une + un jour sans) suffisent à tenir la semaine.</p>
       </div>
-      <button className="btn primary block" onClick={() => save.mutate({ rest_evenings: value })} disabled={save.isPending}>Enregistrer</button>
+      <div className="section">
+        <h3>Mes haltères (kg)</h3>
+        <textarea
+          rows={2} aria-label="Charges d'haltères disponibles en kg" value={bellsText}
+          onChange={(e) => setBells(e.target.value)}
+          style={{ width: "100%", border: 0, background: "transparent", color: "var(--accent)", fontWeight: 600, fontSize: 17, lineHeight: 1.5, resize: "none", fontFamily: "inherit", padding: 0 }}
+        />
+        <p className="prose muted" style={{ marginTop: 12 }}>Les charges que tu as vraiment, séparées par un espace. Les cibles de progression n'en proposent pas d'autres. Règle les mêmes dans Liftosaur (Réglages › Équipement).</p>
+      </div>
+      <button className="btn primary block" onClick={() => save.mutate({ rest_evenings: value, dumbbells: parsedBells.length ? parsedBells : undefined })} disabled={save.isPending}>Enregistrer</button>
     </Sheet>
   );
 }

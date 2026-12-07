@@ -6,11 +6,17 @@ from statistics import mean
 
 TREND_WINDOW = 7
 SLOPE_DAYS = 14
-STALL_DAYS = 10
+STALL_DAYS = 21          # judge on three weeks, not ten days
 STALL_MAX = 0.1          # kg/week
 FAST_MAX = 0.4           # kg/week
-COOLDOWN_DAYS = 10
-MIN_WEIGHINS = 5         # in the last 10 days
+STALL_UPPER = 0.2        # kg/week: slope + its uncertainty must stay under this to call it stable
+MAX_SLOPE_SE = 0.2       # kg/week: noisier than this = not enough hindsight
+COOLDOWN_DAYS = 21
+MIN_WEIGHINS = 10        # in the last 21 days
+MAX_TARGET_KCAL = 3500   # never propose to go above this
+TDEE_DAYS = 21
+TDEE_MIN_LOGGED = 15     # >= 70 % of the days logged
+KCAL_PER_KG = 7700
 MIN_LOGGED_KCAL = 4      # in the last 7 days
 PALIER_STEP = 0.5
 PALIER_DAYS = 14
@@ -41,6 +47,7 @@ class Recommendation:
     message: str = ""
     notes: list[str] = field(default_factory=list)
     tips: list[str] = field(default_factory=list)
+    tdee_kcal: int | None = None
 
     def as_dict(self) -> dict:
         return asdict(self)
@@ -74,6 +81,30 @@ def slope_kg_per_week(trend: dict[date, float], end: date, days: int = SLOPE_DAY
     if den == 0:
         return None
     return round(sum((x - mx) * (y - my) for x, y in pts) / den * 7, 3)
+
+
+def raw_slope(weights: dict[date, float], end: date, days: int = STALL_DAYS) -> tuple[float, float] | None:
+    """Least-squares slope of the raw weigh-ins over the last `days` days, with its standard error (kg/week)."""
+    pts = [(-(end - d).days, w) for d, w in weights.items() if 0 <= (end - d).days < days]
+    n = len(pts)
+    if n < 5:
+        return None
+    mx, my = mean(p[0] for p in pts), mean(p[1] for p in pts)
+    sxx = sum((x - mx) ** 2 for x, _ in pts)
+    if sxx == 0:
+        return None
+    b = sum((x - mx) * (y - my) for x, y in pts) / sxx
+    resid = sum((y - (my + b * (x - mx))) ** 2 for x, y in pts)
+    se = math.sqrt(resid / (n - 2) / sxx) if n > 2 else 0.0
+    return b * 7, se * 7
+
+
+def estimate_tdee(kcal_by_day: dict[date, float], slope_week: float, today: date) -> int | None:
+    """Maintenance need = what you ate minus what the weight change stored. Only with good logging."""
+    logged = [k for d, k in kcal_by_day.items() if k and 0 <= (today - d).days < TDEE_DAYS]
+    if len(logged) < TDEE_MIN_LOGGED:
+        return None
+    return round(mean(logged) - slope_week / 7 * KCAL_PER_KG)
 
 
 def current_palier(trend: dict[date, float], today: date) -> Palier | None:
@@ -112,7 +143,8 @@ def evaluate(
     notes: list[str] = []
 
     recent_weighins = sum(1 for d in weights if 0 <= (today - d).days < STALL_DAYS)
-    if recent_weighins < MIN_WEIGHINS or slope is None:
+    fit = raw_slope(weights, today)
+    if recent_weighins < MIN_WEIGHINS or slope is None or fit is None:
         return Recommendation(
             "insufficient_data", 0, slope,
             "Pas assez de pesées pour juger.",
@@ -122,6 +154,10 @@ def evaluate(
     avg_kcal = mean(logged) if len(logged) >= MIN_LOGGED_KCAL else None
     if avg_kcal is None:
         notes.append("Peu de jours loggés dans Yazio : basé sur le poids.")
+
+    tdee = estimate_tdee(kcal_by_day, fit[0], today)
+    if tdee is not None:
+        notes.append(f"Besoin estimé d'après tes repas et ton poids : environ {tdee} kcal par jour.")
 
     s7 = [v for d, v in steps_by_day.items() if v and 0 <= (today - d).days < 7]
     s28 = [v for d, v in steps_by_day.items() if v and 0 <= (today - d).days < 28]
@@ -152,20 +188,33 @@ def evaluate(
             notes, TIPS[:2],
         )
 
-    stall = slope_kg_per_week(trend, today, STALL_DAYS)
-    if stall is not None and stall < STALL_MAX:
+    stall, se = fit
+    if se > MAX_SLOPE_SE:
+        return Recommendation(
+            "hold", 0, slope,
+            "Pas assez de recul : tes pesées varient trop pour juger. On regarde un peu plus tard.",
+            notes, tdee_kcal=tdee,
+        )
+    if stall < STALL_MAX and stall + se < STALL_UPPER:
         if target_kcal and avg_kcal is not None and avg_kcal < target_kcal - 100:
             return Recommendation(
                 "hold", 0, slope,
                 f"Ton objectif de {target_kcal} kcal suffit : vise-le avant d'augmenter.",
-                notes, TIPS,
+                notes, TIPS, tdee,
+            )
+        if target_kcal and target_kcal + STEP > MAX_TARGET_KCAL:
+            return Recommendation(
+                "hold", 0, slope,
+                f"Ton objectif de {target_kcal} kcal est déjà élevé : on ne monte pas plus, "
+                "regarde plutôt le sommeil et la régularité des repas.",
+                notes, tips=TIPS[:2], tdee_kcal=tdee,
             )
         return Recommendation(
             "increase", STEP, slope,
-            "Poids stable depuis 10 jours : on monte doucement.", notes, TIPS[:1],
+            "Poids stable depuis 3 semaines : on monte doucement.", notes, TIPS[:1], tdee,
         )
 
     return Recommendation(
         "hold", 0, slope,
-        "Bonne zone. Rien à changer.", notes,
+        "Bonne zone. Rien à changer.", notes, tdee_kcal=tdee,
     )

@@ -47,7 +47,7 @@ def dashboard(session: Session = Depends(get_session)) -> dict:
         select(DailyMetric).where(DailyMetric.date > t - timedelta(days=14)).order_by(DailyMetric.date)
     ).all()
     latest = recent[-1] if recent else session.exec(select(DailyMetric).order_by(DailyMetric.date.desc())).first()
-    lifts = key_lift_history(session, settings["key_lifts"])
+    lifts = key_lift_history(session, settings["key_lifts"], dumbbells=settings["dumbbells"])
     from ..models import NutritionDay
 
     food = session.exec(select(NutritionDay).where(NutritionDay.date > t - timedelta(days=7))).all()

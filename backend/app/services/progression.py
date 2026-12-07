@@ -110,32 +110,49 @@ def _fmt_kg(v: float) -> str:
     return f"{v:g}".replace(".", ",")
 
 
-MAX_DUMBBELL_KG = 32.0  # the home dumbbells stop here
+# Loads the home dumbbells really come in (same ladder as the Liftosaur equipment); editable in the settings.
+DEFAULT_DUMBBELLS = [2, 4, 6, 8, 10, 12.5, 15, 17.5, 20, 22.5, 25, 27.5, 30, 32]
+STALL_SESSIONS = 3  # sessions of the same type without a new best
 
 
-def next_target(sets: list[tuple[float | None, int]], name: str) -> dict | None:
-    """From the last session's working sets [(kg, reps)]: +1 rep inside the range,
-    or +step kg back to the bottom of the range once every set at the top weight reaches the max."""
+def clean_dumbbells(values) -> list[float]:
+    out = sorted({round(float(v), 2) for v in values if v and float(v) > 0})
+    return [int(v) if v == int(v) else v for v in out]
+
+
+def next_target(sets: list[tuple[float | None, int]], name: str, dumbbells: list[float] | None = None) -> dict | None:
+    """From a previous session's working sets [(kg, reps)]: +1 rep on the weakest set inside the range,
+    or the next dumbbell you own (back at the bottom of the range) once every set at the top weight hits the max."""
     sets = [(kg or 0.0, reps) for kg, reps in sets if reps]
     if not sets:
         return None
     lo, hi, step = lift_range(name)
+    loads = sorted(dumbbells) if dumbbells else DEFAULT_DUMBBELLS
     top = max(kg for kg, _ in sets)
     at_top = [r for kg, r in sets if kg == top]
+    weakest = min(at_top)
     if top <= 0:  # bodyweight
-        best = max(at_top)
-        return {"weight_kg": None, "reps": best + 1, "kind": "reps", "text": f"{best + 1} reps"}
-    if min(at_top) >= hi and step and top + step > MAX_DUMBBELL_KG:
-        reps = max(at_top) + 1  # no heavier dumbbell: keep adding reps, slower
-        return {"weight_kg": top, "reps": reps, "kind": "reps", "text": f"{_fmt_kg(top)} kg × {reps} · tempo lent"}
-    if min(at_top) >= hi and step:
-        w = round(top + step, 2)
-        return {"weight_kg": w, "reps": lo, "kind": "weight", "text": f"{_fmt_kg(w)} kg × {lo}"}
-    reps = min(max(at_top) + 1, hi)
+        return {"weight_kg": None, "reps": weakest + 1, "kind": "reps", "text": f"{weakest + 1} reps"}
+    if weakest >= hi and step:
+        heavier = next((w for w in loads if w > top), None)
+        if heavier is None:  # no heavier dumbbell: keep adding reps, slower
+            reps = weakest + 1
+            return {"weight_kg": top, "reps": reps, "kind": "reps", "text": f"{_fmt_kg(top)} kg × {reps} · tempo lent"}
+        return {"weight_kg": heavier, "reps": lo, "kind": "weight", "text": f"{_fmt_kg(heavier)} kg × {lo}"}
+    reps = min(weakest + 1, hi)
     return {"weight_kg": top, "reps": reps, "kind": "reps", "text": f"{_fmt_kg(top)} kg × {reps}"}
 
 
-def key_lift_history(session: Session, names: list[str], limit: int = 12) -> list[dict]:
+def _stalled(scores: list[float]) -> bool:
+    """No new best over the last STALL_SESSIONS sessions (2 when only 3 exist). Needs 3 sessions."""
+    if len(scores) < 3:
+        return False
+    k = min(STALL_SESSIONS, len(scores) - 1)
+    return all(x <= max(scores[:-k]) for x in scores[-k:])
+
+
+def key_lift_history(session: Session, names: list[str], limit: int = 12,
+                     dumbbells: list[float] | None = None) -> list[dict]:
     exercises = session.exec(select(Exercise)).all()
     bodyweights: _Bodyweights | None = None
     out = []
@@ -151,10 +168,12 @@ def key_lift_history(session: Session, names: list[str], limit: int = 12) -> lis
             bodyweights = _Bodyweights(session)
         by_workout: dict[int, dict] = {}
         last_sets: dict[int, list] = {}
+        labels: dict[int, str | None] = {}
         for s, w in rows:
             if not set_weight(s) or not s.reps:
                 continue
             last_sets.setdefault(w.id, []).append((s.weight_kg, s.reps))
+            labels[w.id] = w.label
             load = (s.weight_kg or 0) + (bodyweights.at(w.date) if bw_based else 0)
             if load <= 0:
                 continue
@@ -166,14 +185,22 @@ def key_lift_history(session: Session, names: list[str], limit: int = 12) -> lis
                     "best_set": {"weight_kg": s.weight_kg, "reps": s.reps},
                 }
         sessions = list(by_workout.values())
-        stalled = False
-        if len(sessions) >= 3:
-            prior_best = max(x["e1rm"] for x in sessions[:-2])
-            stalled = all(x["e1rm"] <= prior_best for x in sessions[-2:])
+        # Same-type comparison (Haut A vs Haut A): the day's volume and lifts differ between types.
+        by_type: dict[str | None, list[float]] = {}
+        for wid, s in by_workout.items():
+            by_type.setdefault(labels[wid], []).append(s["e1rm"])
+        stalled = any(_stalled(v) for v in by_type.values())
+        # Last session of each type, in order of recency; the type done longest ago comes next.
+        last_by_type: dict[str | None, list] = {}
+        for wid in last_sets:
+            last_by_type.pop(labels[wid], None)
+            last_by_type[labels[wid]] = last_sets[wid]
+        targets = {t: next_target(v, name, dumbbells) for t, v in last_by_type.items()}
+        nxt = targets[next(iter(last_by_type))] if last_by_type else None
         lo, hi, _ = lift_range(name)
-        last = list(last_sets.values())[-1] if last_sets else []
         out.append({"exercise": name, "label": display_name(name), "sessions": sessions[-limit:],
-                    "stalled": stalled, "range": [lo, hi], "next": next_target(last, name),
+                    "stalled": stalled, "range": [lo, hi], "next": nxt,
+                    "next_by_type": {t: v["text"] for t, v in targets.items() if t and v} if len(targets) > 1 else {},
                     "records": find_records(name, display_name(name), sessions)})
     return out
 
@@ -183,6 +210,6 @@ def stall_alert(lifts: list[dict]) -> dict | None:
         if lift["stalled"]:
             return {
                 "exercise": lift["exercise"],
-                "message": f"Plateau sur {lift['label']} : vise +1 rep.",
+                "message": f"Stable sur {lift['label']} : vise +1 rep à la prochaine séance.",
             }
     return None

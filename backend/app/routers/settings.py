@@ -15,6 +15,7 @@ class SettingsIn(BaseModel):
     key_lifts: list[str] | None = None
     lower_body_rest: bool | None = None
     rest_evenings: list[int] | None = None
+    dumbbells: list[float] | None = None
 
 
 @router.get("")

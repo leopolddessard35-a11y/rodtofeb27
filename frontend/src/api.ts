@@ -25,6 +25,7 @@ export interface KeyLift {
   stalled: boolean;
   range: [number, number];
   next: { weight_kg: number | null; reps: number; kind: "reps" | "weight"; text: string } | null;
+  next_by_type?: Record<string, string>;
 }
 
 export interface Refuel {
@@ -161,6 +162,7 @@ export interface Settings {
   key_lifts: string[];
   lower_body_rest: boolean;
   rest_evenings: number[];
+  dumbbells: number[];
   onboarded: boolean;
 }
 

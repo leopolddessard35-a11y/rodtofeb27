@@ -169,7 +169,7 @@ export function CaloriesDetail({ d, onClose }: P) {
       </div>
       <div className="section">
         <h3>Comment l'app décide</h3>
-        <p className="prose muted">+150 kcal si le poids stagne 10 jours alors que tu atteins ton objectif. −150 seulement si ça monte de plus de 0,4 kg/semaine. Jamais deux changements en moins de 10 jours.</p>
+        <p className="prose muted">+150 kcal si le poids stagne depuis 3 semaines alors que tu atteins ton objectif, et seulement si tes pesées sont assez régulières pour en être sûr. −150 seulement si ça monte de plus de 0,4 kg/semaine. Jamais deux changements en moins de 3 semaines, et jamais au-delà de 3500 kcal.</p>
       </div>
     </Sheet>
   );

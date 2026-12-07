@@ -77,14 +77,19 @@ export function LiftDetail({ l, onClose }: { l: KeyLift; onClose: () => void }) 
           <p className="prose muted" style={{ marginTop: 8 }}>
             {l.next.kind === "weight"
               ? `Toutes les séries au sommet (${l.range[1]} reps) : on monte la charge et on repart à ${l.range[0]}.`
-              : `+1 rep sur la même charge. Fourchette ${l.range[0]}–${l.range[1]} reps.`}
+              : `+1 rep sur ta série la plus faible, même charge. Fourchette ${l.range[0]}–${l.range[1]} reps.`}
           </p>
+          {l.next_by_type && Object.keys(l.next_by_type).length > 0 && (
+            <p className="prose muted" style={{ marginTop: 4 }}>
+              Selon la séance : {Object.entries(l.next_by_type).map(([k, v]) => `${k} → ${v}`).join(" · ")}
+            </p>
+          )}
         </div>
       )}
       {l.stalled && (
         <div className="section">
-          <h3>Stable depuis deux séances</h3>
-          <p className="prose">Deux séances sans record. Rien de grave : vise juste +1 rep à la prochaine, ou garde la charge et soigne l'exécution.</p>
+          <h3>Stable depuis trois séances</h3>
+          <p className="prose">Trois séances du même type sans record. Rien de grave : vise juste +1 rep à la prochaine, ou garde la charge et soigne l'exécution.</p>
         </div>
       )}
       {s.length > 1 && (

@@ -6,6 +6,7 @@ from sqlmodel import Session, select
 from ..config import today
 from ..db import kv_get, kv_set
 from ..models import CalorieTarget
+from .progression import DEFAULT_DUMBBELLS, clean_dumbbells
 
 DEFAULT_KEY_LIFTS = [
     "Incline Bench Press, Dumbbell",
@@ -13,7 +14,7 @@ DEFAULT_KEY_LIFTS = [
     "Lateral Raise",
     "Bent Over One Arm Row",
 ]
-KEYS = ("protein_target_g", "start_weight_kg", "key_lifts", "lower_body_rest", "rest_evenings")
+KEYS = ("protein_target_g", "start_weight_kg", "key_lifts", "lower_body_rest", "rest_evenings", "dumbbells")
 
 
 def current_target(session: Session) -> CalorieTarget | None:
@@ -40,6 +41,7 @@ def read_settings(session: Session) -> dict:
         "key_lifts": kv_get(session, "key_lifts", DEFAULT_KEY_LIFTS),
         "lower_body_rest": kv_get(session, "lower_body_rest", True),
         "rest_evenings": kv_get(session, "rest_evenings", [2, 3]),
+        "dumbbells": kv_get(session, "dumbbells") or DEFAULT_DUMBBELLS,
         "onboarded": target is not None,
     }
 
@@ -50,6 +52,8 @@ def update_settings(session: Session, data: dict) -> dict:
         kv_set(session, "program_start", (t - timedelta(days=t.weekday())).isoformat())
     if data.get("kcal_target"):
         set_kcal_target(session, int(data["kcal_target"]), "Réglage manuel")
+    if data.get("dumbbells") is not None:
+        data = data | {"dumbbells": clean_dumbbells(data["dumbbells"])}
     for key in KEYS:
         if key in data and data[key] is not None:
             kv_set(session, key, data[key])
