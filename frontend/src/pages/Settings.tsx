@@ -250,7 +250,8 @@ export function Settings() {
       {settings.isError && !settings.data && <LoadError error={settings.error} onRetry={() => settings.refetch()} />}
       <div className="tiles">
         {dash.data && (
-          <Tile label="Connexions" className="wide compact" onOpen={() => setOpen("sources")}>
+          <Tile label="Connexions" className="wide compact" onOpen={() => setOpen("sources")}
+            badge={dash.data.sources.some((x) => x.state === "late") ? <span className="badge-dot" aria-label="À vérifier" /> : undefined}>
             <div className="source-chips">
               {dash.data.sources.map((x) => (
                 <span key={x.id}><span className={`status-dot ${x.state === "ok" ? "ok" : x.state === "late" ? "late" : ""}`} />{x.label}</span>

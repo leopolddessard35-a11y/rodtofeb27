@@ -35,19 +35,6 @@ export function SourcesDetail({ d, onClose }: P) {
 }
 
 /** Banner shown only when a connected source has gone quiet. */
-export function SourcesAlert({ d, onOpen }: { d: Dashboard; onOpen: () => void }) {
-  const late = d.sources.filter((s) => s.state === "late");
-  if (!late.length) return null;
-  return (
-    <button className="tile wide full alert" onClick={onOpen} aria-label="Connexions à vérifier — détails">
-      <div className="top"><span className="label">À vérifier</span><span className="go" aria-hidden>↗</span></div>
-      {late.map((s) => (
-        <div key={s.id} className="alert-line"><span className="status-dot late" /><strong>{s.label}</strong><span className="muted">{s.hint}</span></div>
-      ))}
-    </button>
-  );
-}
-
 const SEEN = "rtf27-record-seen";
 
 /** One celebration at a time: a fresh record first, otherwise the Sunday review. */

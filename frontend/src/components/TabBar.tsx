@@ -1,4 +1,6 @@
+import { useQuery } from "@tanstack/react-query";
 import { NavLink, useLocation } from "react-router-dom";
+import { api } from "../api";
 import { IconNutrition, IconSettings, IconToday, IconTraining } from "./Icons";
 
 const TABS = [
@@ -10,6 +12,9 @@ const TABS = [
 
 export function TabBar() {
   const { pathname } = useLocation();
+  // Pastille orange sur Réglages quand une connexion (Garmin, Liftosaur, Yazio, sauvegarde) se tait.
+  const dash = useQuery({ queryKey: ["dashboard"], queryFn: api.dashboard });
+  const late = !!dash.data?.sources?.some((x) => x.state === "late");
   const found = TABS.findIndex((t) => t.to !== "/" && pathname.startsWith(t.to));
   const i = found === -1 ? 0 : found;
   return (
@@ -18,7 +23,12 @@ export function TabBar() {
       <span className="tab-ind" aria-hidden style={{ transform: `translateX(calc(${i} * (100% + 4px)))` }} />
       {TABS.map(({ to, label, Icon }) => (
         <NavLink key={to} to={to} end={to === "/"} aria-label={label} title={label} className={({ isActive }) => (isActive ? "active" : "")}>
-          {({ isActive }) => <Icon filled={isActive} />}
+          {({ isActive }) => (
+            <>
+              <Icon filled={isActive} />
+              {to === "/reglages" && late && <span className="tab-dot" aria-label="Une connexion est à vérifier" />}
+            </>
+          )}
         </NavLink>
       ))}
     </nav>

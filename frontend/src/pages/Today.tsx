@@ -5,7 +5,7 @@ import { CompensationSheet } from "../components/CompensationSheet";
 import { RescueSheet } from "../components/RescueSheet";
 import { SetupChecklist } from "../components/SetupChecklist";
 import { GoalsSheet } from "../details/GoalsSheet";
-import { Celebration, MilestonesDetail, MilestonesTile, ReviewDetail, SourcesAlert, SourcesDetail } from "../details/Motivation";
+import { Celebration, MilestonesDetail, MilestonesTile, ReviewDetail } from "../details/Motivation";
 import { CountUp } from "../components/CountUp";
 import { Dial } from "../components/Dial";
 import { Spark } from "../components/Spark";
@@ -16,7 +16,7 @@ import { CaloriesDetail, CountdownDetail, NextSessionDetail, RecoveryDetail, Wee
 import { fmtLongToday, fmtNum, fmtSigned, fmtSleep } from "../format";
 import { Icon } from "../components/Icons";
 
-type Open = null | "countdown" | "week" | "weight" | "calories" | "recovery" | "express" | "rescue" | "next" | "goals" | "sources" | "review" | "milestones";
+type Open = null | "countdown" | "week" | "weight" | "calories" | "recovery" | "express" | "rescue" | "next" | "goals" | "review" | "milestones";
 const ACTIONABLE = ["increase", "decrease", "consolidate"];
 
 export function Today() {
@@ -79,8 +79,6 @@ export function Today() {
       </header>
 
       <div className="tiles">
-        <SourcesAlert d={d} onOpen={() => setOpen("sources")} />
-
         <section className={`tile wide today ${plan.kind}`}>
           <div className="top">
             <span className="label">Aujourd'hui</span>
@@ -108,8 +106,6 @@ export function Today() {
             {plan.kind !== "done" && <button className="btn ghost" onClick={() => setOpen("rescue")}>Jour sans</button>}
           </div>
         </section>
-
-        <SetupChecklist d={d} onGoals={() => setOpen("goals")} />
 
         <Tile label="Road to Feb 27" dark className="wide tall countdown" onOpen={() => setOpen("countdown")}>
           <div className="countdown-body">
@@ -161,6 +157,8 @@ export function Today() {
         </Tile>
 
         <MilestonesTile d={d} onOpen={() => setOpen("milestones")} />
+
+        <SetupChecklist d={d} onGoals={() => setOpen("goals")} />
       </div>
 
       {open === "countdown" && <CountdownDetail d={d} onClose={close} />}
@@ -172,7 +170,6 @@ export function Today() {
       {open === "rescue" && <RescueSheet onClose={close} onExpress={() => setOpen("express")} />}
       {open === "next" && <NextSessionDetail d={d} onClose={close} />}
       {open === "goals" && <GoalsSheet onClose={close} />}
-      {open === "sources" && <SourcesDetail d={d} onClose={close} />}
       {open === "review" && d.weekly_review && <ReviewDetail d={d} onClose={close} />}
       {open === "milestones" && <MilestonesDetail d={d} onClose={close} />}
     </>
