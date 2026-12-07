@@ -7,6 +7,7 @@ import { Spark } from "../components/Spark";
 import { LoadError } from "../components/LoadError";
 import { Tile } from "../components/Tile";
 import { ProgramSheet } from "../details/Guides";
+import { BodyMap } from "../components/BodyMap";
 import { FatigueDetail } from "../details/FatigueDetail";
 import { statusText } from "../fatigue";
 import { LiftDetail, SessionsDetail, VolumeDetail } from "../details/TrainingDetails";
@@ -96,6 +97,7 @@ export function Training() {
         </Tile>
 
         <Tile label="Fatigue musculaire" className="wide" onOpen={() => setOpen("fatigue")}>
+          <BodyMap muscles={d.fatigue.muscles} />
           <ul className="fat-rows">
             {d.fatigue.muscles.map((m) => (
               <li key={m.muscle}>

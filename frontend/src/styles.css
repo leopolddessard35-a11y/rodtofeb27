@@ -676,12 +676,12 @@ details.section summary { cursor: pointer; }
 .fgrid-row.head { font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--ink-2); text-align: center; }
 .fgrid-row.head .today { color: var(--ink); }
 .fgrid-row.head .fc { opacity: 0.6; }
-.fcell { display: block; aspect-ratio: 1; border-radius: 9px; background: var(--tile-2); }
-.fcell.l1 { background: color-mix(in srgb, var(--caramel) 22%, var(--tile-2)); }
-.fcell.l2 { background: color-mix(in srgb, var(--caramel) 50%, var(--tile-2)); }
-.fcell.l3 { background: var(--caramel); }
-.fcell.l4 { background: var(--fmax); }
-.fcell.today { box-shadow: 0 0 0 2px var(--tile), 0 0 0 3.5px var(--ink); }
+.fcell { display: block; aspect-ratio: 1; border-radius: 9px; background: var(--f0); box-shadow: inset 0 0 0 1px var(--fring); }
+.fcell.l1 { background: var(--f1); }
+.fcell.l2 { background: var(--f2); }
+.fcell.l3 { background: var(--f3); }
+.fcell.l4 { background: var(--f4); }
+.fcell.today { box-shadow: inset 0 0 0 1px var(--fring), 0 0 0 2px var(--tile), 0 0 0 3.5px var(--ink); }
 .fcell.fc { opacity: 0.55; outline: 1.5px dashed var(--ink-3); outline-offset: -1.5px; }
 .flegend { display: flex; align-items: center; justify-content: flex-end; gap: 5px; margin-top: 12px; font-size: 12px; color: var(--ink-2); }
 .flegend .fcell { width: 16px; height: 16px; border-radius: 5px; aspect-ratio: auto; display: inline-block; }
@@ -689,3 +689,24 @@ details.section summary { cursor: pointer; }
 :root { --fmax: var(--hero); }
 :root[data-theme="dark"] { --fmax: #ecd2b6; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --fmax: #ecd2b6; } }
+
+/* Fatigue ramp: fresh = pale cream, the more tired the darker (both themes) */
+:root { --f0: #f7f1ea; --f1: #ead9c6; --f2: #d2b08c; --f3: #a67c5b; --f4: #5a3d2e; --fring: rgba(43, 30, 22, 0.14); }
+:root[data-theme="dark"] { --f0: #efe3d4; --f1: #d9bf9f; --f2: #b58d68; --f3: #7d573f; --f4: #43301f; --fring: rgba(255, 255, 255, 0.16); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --f0: #efe3d4; --f1: #d9bf9f; --f2: #b58d68; --f3: #7d573f; --f4: #43301f; --fring: rgba(255, 255, 255, 0.16); } }
+
+/* Body map */
+.bodymap { display: flex; justify-content: center; gap: 14px; }
+.bm-fig { margin: 0; text-align: center; }
+.bm-fig svg { display: block; height: 150px; width: auto; }
+.bodymap.lg .bm-fig svg { height: 260px; }
+.bm-fig figcaption { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); margin-top: 4px; }
+.bm-base { fill: var(--tile-2); stroke: var(--fring); stroke-width: 1; }
+.bm-spine { stroke: var(--fring); stroke-width: 1; fill: none; }
+.bm { stroke: var(--fring); stroke-width: 1.2; transition: fill 0.2s; }
+.bm.l0 { fill: var(--f0); } .bm.l1 { fill: var(--f1); } .bm.l2 { fill: var(--f2); } .bm.l3 { fill: var(--f3); } .bm.l4 { fill: var(--f4); }
+.bm.tap { cursor: pointer; }
+.bm.sel { stroke: var(--accent); stroke-width: 2.5; }
+.bodymap-cap { text-align: center; margin: 10px 0 0; font-size: 14px; color: var(--ink-2); min-height: 20px; }
+.bodymap-cap b { color: var(--ink); }
+.tile .bodymap { margin: 4px 0 12px; }

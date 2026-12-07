@@ -1,4 +1,6 @@
+import { useState } from "react";
 import type { Dashboard } from "../api";
+import { BodyMap } from "../components/BodyMap";
 import { Sheet } from "../components/Sheet";
 import { cellLevel, statusText } from "../fatigue";
 import { fmtDay } from "../format";
@@ -13,8 +15,20 @@ export function FatigueDetail({ d, onClose }: { d: Dashboard; onClose: () => voi
   const ms = d.fatigue.muscles;
   const days = ms[0]?.days ?? [];
   const today = d.today;
+  const [sel, setSel] = useState<string>(ms[0]?.muscle ?? "");
+  const cur = ms.find((m) => m.muscle === sel);
   return (
     <Sheet title="Fatigue par muscle" onClose={onClose}>
+      <div className="section">
+        <h3>Sur le corps</h3>
+        <BodyMap muscles={ms} size="lg" selected={sel} onSelect={setSel} />
+        <p className="bodymap-cap" aria-live="polite">{cur ? <><b>{cur.label}</b> · {statusText(cur)}</> : "Touche un muscle"}</p>
+        <div className="flegend" aria-hidden>
+          <span>Frais</span>
+          {[0, 1, 2, 3, 4].map((l) => <i key={l} className={`fcell l${l}`} />)}
+          <span>Sollicité</span>
+        </div>
+      </div>
       <div className="section">
         <h3>Jour après jour</h3>
         <div className="fgrid" role="table" aria-label="Fatigue par muscle et par jour">
@@ -38,11 +52,6 @@ export function FatigueDetail({ d, onClose }: { d: Dashboard; onClose: () => voi
               ))}
             </div>
           ))}
-        </div>
-        <div className="flegend" aria-hidden>
-          <span>Frais</span>
-          {[0, 1, 2, 3, 4].map((l) => <i key={l} className={`fcell l${l}`} />)}
-          <span>Sollicité</span>
         </div>
         <p className="prose muted" style={{ marginTop: 10 }}>
           Chaque case montre l'état du muscle à 18 h, juste avant la séance du soir. Les deux dernières colonnes (en pointillés) sont une prévision si tu ne fais rien de plus.
