@@ -119,3 +119,22 @@ def test_sqlite_uses_wal_and_waits_when_busy(data_dir):
     with get_engine().connect() as c:
         assert c.execute(text("PRAGMA journal_mode")).scalar() == "wal"
         assert c.execute(text("PRAGMA busy_timeout")).scalar() >= 5000
+
+
+def test_front_is_compressed_and_cached(tmp_path, monkeypatch):
+    """The phone must not re-download ~700 KB of script on every launch."""
+    from fastapi.testclient import TestClient
+
+    from app import main
+
+    dist = tmp_path / "dist"
+    (dist / "assets").mkdir(parents=True)
+    (dist / "index.html").write_text("<html>" + "x" * 2000 + "</html>")
+    (dist / "assets" / "index-abc.js").write_text("a" * 5000)
+    monkeypatch.setattr(main, "DIST", dist)
+    c = TestClient(main.create_app())
+    js = c.get("/assets/index-abc.js", headers={"Accept-Encoding": "gzip"})
+    assert js.headers["content-encoding"] == "gzip"
+    assert "immutable" in js.headers["cache-control"]
+    page = c.get("/", headers={"Accept-Encoding": "gzip"})
+    assert page.headers["cache-control"] == "no-cache"

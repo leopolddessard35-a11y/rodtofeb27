@@ -8,6 +8,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from .config import REPO_ROOT, get_settings
@@ -15,6 +16,16 @@ from .db import get_engine, init_db
 from .routers import dashboard, export, garmin, imports, nutrition, program, recommendations, widget, workouts, settings as settings_router
 
 DIST = REPO_ROOT / "frontend" / "dist"
+
+
+class _ImmutableFiles(StaticFiles):
+    """Built assets carry a content hash in their name: the phone can keep them for good."""
+
+    async def get_response(self, path, scope):
+        resp = await super().get_response(path, scope)
+        if resp.status_code == 200:
+            resp.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+        return resp
 
 
 log = logging.getLogger("roadtofeb27")
@@ -86,6 +97,7 @@ def create_app() -> FastAPI:
                 await task
 
     app = FastAPI(title="RoadToFeb27", lifespan=lifespan)
+    app.add_middleware(GZipMiddleware, minimum_size=500)
     app.include_router(settings_router.router)
     app.include_router(imports.router)
     app.include_router(workouts.router)
@@ -102,7 +114,7 @@ def create_app() -> FastAPI:
         return {"ok": True}
 
     if DIST.exists():
-        app.mount("/assets", StaticFiles(directory=DIST / "assets"), name="assets")
+        app.mount("/assets", _ImmutableFiles(directory=DIST / "assets"), name="assets")
 
         @app.get("/{path:path}", include_in_schema=False)
         def spa(path: str):
@@ -110,8 +122,8 @@ def create_app() -> FastAPI:
                 raise HTTPException(404, "Route inconnue")
             f = DIST / path
             if path and f.is_file() and DIST in f.resolve().parents:
-                return FileResponse(f)
-            return FileResponse(DIST / "index.html")
+                return FileResponse(f, headers={"Cache-Control": "no-cache"})
+            return FileResponse(DIST / "index.html", headers={"Cache-Control": "no-cache"})
 
     return app
 
