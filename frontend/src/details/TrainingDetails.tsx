@@ -100,7 +100,7 @@ export function LiftDetail({ l, onClose }: { l: KeyLift; onClose: () => void }) 
               <XAxis dataKey="date" tickFormatter={(v) => fmtDay(v)} minTickGap={30} {...axis} />
               <YAxis width={36} domain={["dataMin - 2", "dataMax + 2"]} tickFormatter={(v) => fmtNum(v)} {...axis} />
               <Tooltip {...tooltipStyle} labelFormatter={(v) => fmtDay(String(v))} formatter={(v: number) => [`${fmtNum(v, 1)} kg`, "1RM estimé"]} />
-              <Line dataKey="e1rm" type="monotone" stroke="var(--accent)" strokeWidth={3} dot={{ r: 3, fill: "var(--accent)" }} {...chartAnim()} />
+              <Line dataKey="e1rm" type="monotone" stroke="var(--caramel)" strokeWidth={3.5} dot={{ r: 3.5, fill: "var(--caramel)", strokeWidth: 0 }} {...chartAnim()} />
             </LineChart>
           </ChartBox>
           <p className="prose muted" style={{ marginTop: 6 }}>Record : {fmtNum(best, 1)} kg. Le 1RM estimé combine charge et répétitions, pour comparer des séances différentes.</p>

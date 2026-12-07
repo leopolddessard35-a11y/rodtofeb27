@@ -127,7 +127,7 @@ function History({ kind, onClose }: { kind: "kcal" | "protein"; onClose: () => v
             {target && <ReferenceLine y={target} stroke="var(--ink-2)" strokeDasharray="4 4" />}
             <Tooltip {...tooltipStyle} labelFormatter={(v) => fmtDay(String(v), { weekday: "short", day: "numeric", month: "short" })}
               formatter={(v: number) => [`${fmtNum(v)} ${isK ? "kcal" : "g"}`, isK ? "Calories" : "Protéines"]} />
-            <Bar dataKey={isK ? "kcal" : "protein_g"} fill={isK ? "var(--accent)" : "var(--hero)"} radius={[6, 6, 6, 6]} maxBarSize={14} {...chartAnim()} />
+            <Bar dataKey={isK ? "kcal" : "protein_g"} fill={isK ? "var(--caramel)" : "var(--hero)"} radius={[6, 6, 6, 6]} maxBarSize={14} {...chartAnim()} />
           </BarChart>
         </ChartBox>
       </div>

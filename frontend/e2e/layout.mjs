@@ -54,13 +54,13 @@ const check = () => {
       let issues = await p.evaluate(check);
       // last content must clear the tab bar when scrolled to the bottom
       await p.evaluate(() => window.scrollTo(0, 1e6)); await p.waitForTimeout(150);
-      const tab = await p.evaluate(() => { const t = document.querySelector('.tabbar').getBoundingClientRect(); const l = [...document.querySelectorAll('.tiles > *')].pop()?.getBoundingClientRect(); return l ? l.bottom - t.top : -1; });
+      const tab = await p.evaluate(() => { const el = document.querySelector('.tabbar'); if (!el) return -1; const t = el.getBoundingClientRect(); if (t.height > t.width) return -1; /* sidebar */ const l = [...document.querySelectorAll('.tiles > *')].pop()?.getBoundingClientRect(); return l ? l.bottom - t.top : -1; });
       if (tab > 0) issues.push(`last tile hidden under tab bar by ${Math.round(tab)}px`);
       // open every tile sheet
-      const n = await p.locator('.tiles > button:visible, .head-express:visible').count();
+      const n = await p.locator('.tiles > button:visible, .stat:visible, .head-express:visible').count();
       for (let i = 0; i < n; i++) {
         await p.evaluate(() => window.scrollTo(0, 0));
-        const btn = p.locator('.tiles > button:visible, .head-express:visible').nth(i); const label = (await btn.getAttribute('aria-label')) || (await btn.innerText()).slice(0, 20);
+        const btn = p.locator('.tiles > button:visible, .stat:visible, .head-express:visible').nth(i); const label = (await btn.getAttribute('aria-label')) || (await btn.innerText()).slice(0, 20);
         await btn.click(); await p.waitForTimeout(900);
         const s = await p.evaluate(check); issues.push(...s.map((x) => `[sheet ${label}] ${x}`));
         const fit = await p.evaluate(() => { const s = document.querySelector('.sheet')?.getBoundingClientRect(); return s ? [s.top, s.bottom, innerHeight] : null; });

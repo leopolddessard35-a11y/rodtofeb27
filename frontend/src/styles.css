@@ -13,7 +13,9 @@
   --hero-ink: #f5f0e9;
   --hero-ink-2: rgba(245, 240, 233, 0.58);
   --hero-ink-3: rgba(245, 240, 233, 0.2);
-  --accent: #f0662a;
+  --accent: #f0662a;          /* the one action colour: main buttons, the live tick, a target */
+  --caramel: #a67c5b;         /* data: charts, gauges, progress */
+  --caramel-soft: rgba(166, 124, 91, 0.18);
   --accent-ink: #ffffff;
   --accent-soft: rgba(240, 102, 42, 0.13);
   --good: #4d9a6a;
@@ -22,6 +24,7 @@
   --scrim: rgba(30, 24, 20, 0.3);
   --sheet: #f3efe9;
   --radius: 30px;
+  --serif: ui-serif, "New York", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, "Helvetica Neue", Arial, sans-serif;
   --ease: cubic-bezier(0.32, 0.72, 0, 1);
   color-scheme: light;
@@ -72,7 +75,7 @@ button { cursor: pointer; }
 /* Tile grid */
 .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .tiles > .wide { grid-column: 1 / -1; }
-@media (min-width: 880px) {
+@media (min-width: 1180px) {
   .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
   .tiles > .wide { grid-column: span 2; }
   .tiles > .full { grid-column: 1 / -1; }
@@ -121,8 +124,8 @@ button.tile:active { transform: scale(0.97); }
 .toggles { display: flex; gap: 8px; }
 .toggle { width: 46px; height: 26px; border-radius: 99px; background: var(--tile-2); position: relative; transition: background 0.3s var(--ease); }
 .toggle::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 99px; background: var(--ink-3); transition: transform 0.3s var(--ease), background 0.3s; }
-.toggle.on { background: var(--accent-soft); }
-.toggle.on::after { transform: translateX(20px); background: var(--accent); }
+.toggle.on { background: rgba(77, 154, 106, 0.16); }
+.toggle.on::after { transform: translateX(20px); background: var(--good); }
 
 .chip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 600; background: var(--tile-2); color: var(--ink-2); white-space: nowrap; }
 .chip.accent { background: var(--accent-soft); color: var(--accent); }
@@ -131,14 +134,14 @@ button.tile:active { transform: scale(0.97); }
 .badge-dot { width: 9px; height: 9px; border-radius: 99px; background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
 
 .meter { height: 8px; border-radius: 99px; background: var(--tile-2); overflow: hidden; }
-.meter > span { display: block; height: 100%; border-radius: 99px; background: var(--accent); }
+.meter > span { display: block; height: 100%; border-radius: 99px; background: var(--caramel); }
 .tile.dark .meter { background: var(--hero-2); }
 .stackbar { display: flex; height: 10px; border-radius: 99px; overflow: hidden; gap: 3px; }
 .stackbar > span { border-radius: 99px; }
 
 .days7 { display: flex; gap: 6px; }
 .days7 span { flex: 1; height: 26px; border-radius: 8px; background: var(--tile-2); }
-.days7 span.on { background: var(--accent); }
+.days7 span.on { background: var(--caramel); }
 
 /* Buttons */
 .btn { border: 0; border-radius: 99px; padding: 12px 20px; min-height: 46px; font-weight: 600; font-size: 16px; background: var(--tile-2); color: var(--ink); transition: transform 0.2s var(--ease); }
@@ -221,6 +224,7 @@ button.tile:active { transform: scale(0.97); }
 .skeleton { min-height: 150px; border-radius: var(--radius); background: var(--tile); opacity: 0.6; animation: pulse 1.4s infinite; }
 .recharts-text { fill: var(--ink-2); font-size: 11px; }
 
+@keyframes sink { to { transform: translate(var(--tx, 0), 60px); opacity: 0; } }
 @keyframes rise { from { transform: translate(var(--tx, 0), 40px); opacity: 0; } to { opacity: 1; } }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes pulse { 50% { opacity: 0.35; } }
@@ -267,10 +271,10 @@ button.tile:active { transform: scale(0.97); }
 
 /* sheet content follows the sheet up */
 .sheet .section, .sheet .preset, .sheet .segmented, .sheet > form, .sheet > .btn { animation: up 0.45s var(--ease) backwards; }
-.sheet > :nth-child(3) { animation-delay: 60ms; }
-.sheet > :nth-child(4) { animation-delay: 110ms; }
-.sheet > :nth-child(5) { animation-delay: 160ms; }
-.sheet > :nth-child(n + 6) { animation-delay: 200ms; }
+.sheet > :nth-child(2) { animation-delay: 60ms; }
+.sheet > :nth-child(3) { animation-delay: 110ms; }
+.sheet > :nth-child(4) { animation-delay: 160ms; }
+.sheet > :nth-child(n + 5) { animation-delay: 200ms; }
 
 /* pointer devices (Mac, iPad with trackpad): tiles lift, arrows lean */
 @media (hover: hover) and (pointer: fine) {
@@ -514,8 +518,6 @@ details.section summary { cursor: pointer; }
 @media (min-width: 880px) {
   .tiles { grid-auto-flow: row dense; }
   .express-inline { display: none; }
-  .countdown .dial { width: 280px !important; }
-  .countdown .num.xl { font-size: 64px; }
 }
 
 /* Access code screen */
@@ -557,3 +559,91 @@ details.section summary { cursor: pointer; }
 .recent .r-sets { font-size: 12px; color: var(--ink-2); }
 
 .checklist.section { padding: 4px 16px; margin-bottom: 12px; }
+
+
+/* ======================================================================
+   Design pass: hierarchy, typography, colour roles, sidebar
+   ====================================================================== */
+:root[data-theme="dark"] { --caramel: #c79b74; --caramel-soft: rgba(199, 155, 116, 0.2); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --caramel: #c79b74; --caramel-soft: rgba(199, 155, 116, 0.2); } }
+
+/* Typography: a warm serif for the voice (greeting, big numbers), small caps-style labels, tabular figures */
+.head h1 { font-family: var(--serif); font-weight: 500; letter-spacing: -0.02em; }
+.num, .num.xl { font-family: var(--serif); font-weight: 500; font-variant-numeric: tabular-nums lining-nums; letter-spacing: -0.03em; }
+.tile .label, .stat .label {
+  font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-2);
+  display: flex; align-items: center; gap: 8px;
+}
+@media (min-width: 744px) { .tile .label, .stat .label { font-size: 12px; } }
+.plan-title { font-family: var(--serif); font-weight: 500; letter-spacing: -0.015em; }
+.sheet-head h2 { font-family: var(--serif); font-weight: 500; letter-spacing: -0.02em; }
+
+/* Home: a slim countdown, then one strong "today" card */
+.tile.band { min-height: 0; gap: 10px; padding: 14px 16px; }
+.band-row { display: flex; align-items: center; gap: 14px; }
+.band-row .num.xl { font-size: 44px; line-height: 1; }
+.band-t { font-size: 16px; font-weight: 600; }
+.tile.band .meter { height: 6px; }
+
+.tile.hero { background: var(--hero); color: var(--hero-ink); box-shadow: none; padding: 20px 20px 18px; gap: 8px; }
+.tile.hero .label, .tile.hero .muted { color: var(--hero-ink-2); }
+.tile.hero .chip { background: var(--hero-2); color: var(--hero-ink); }
+.tile.hero .plan-title { font-size: 30px; line-height: 1.12; margin: 4px 0 6px; }
+.tile.hero .btn:not(.primary) { background: var(--hero-2); color: var(--hero-ink); }
+.tile.hero .btn.ghost { background: transparent; color: var(--hero-ink-2); }
+.tile.hero .plan-actions { margin-top: 12px; }
+.tile.hero.done { background: var(--tile); color: var(--ink); box-shadow: var(--shadow); }
+.tile.hero.done .label, .tile.hero.done .muted { color: var(--ink-2); }
+.tile.hero.done .chip { background: var(--tile-2); color: var(--ink-2); }
+.tile.hero.done .btn:not(.primary) { background: var(--tile-2); color: var(--ink); }
+.tile.hero.done .btn.ghost { background: transparent; color: var(--ink-2); }
+
+/* Home: the four figures live in one card, split by hairlines, instead of four boxes */
+.tile.stats { padding: 6px; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; }
+.stat {
+  display: flex; flex-direction: column; gap: 6px; min-width: 0; text-align: left; border: 0; background: transparent;
+  color: var(--ink); padding: 14px 14px 12px; border-radius: 22px; min-height: 140px; transition: background 0.2s var(--ease), transform 0.2s var(--ease);
+}
+.stat:active { background: var(--tile-2); transform: scale(0.985); }
+.stat > .spark, .stat .meter { margin-top: auto; }
+.stat { position: relative; }
+.stat::before, .stat::after { content: ""; position: absolute; background: var(--line); pointer-events: none; }
+.stat:nth-child(odd)::after { right: 0; top: 14px; bottom: 14px; width: 1px; }
+.stat:nth-child(-n + 2)::before { left: 14px; right: 14px; bottom: 0; height: 1px; }
+.stat .toggles { margin-top: auto; }
+@media (min-width: 1180px) {
+  .tile.stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .stat:nth-child(n)::before { display: none; }
+  .stat:nth-child(n)::after { right: 0; top: 14px; bottom: 14px; width: 1px; display: block; }
+  .stat:nth-child(4)::after { display: none; }
+}
+}
+
+/* Sheets slide away and follow a pulled finger */
+.sheet-top { touch-action: none; cursor: grab; }
+.sheet.dragging { transition: none; animation: none; }
+.sheet.out { animation: sink 0.22s var(--ease) forwards; }
+.backdrop.out { animation: fade 0.22s var(--ease) reverse forwards; }
+.sheet:not(.dragging) { transition: translate 0.3s var(--ease); }
+
+/* Sidebar (iPad landscape, Mac): the tab bar becomes a left column with labels */
+.side-brand, .tab-label { display: none; }
+@media (min-width: 900px) {
+  body { padding-left: 232px; }
+  .app { padding-bottom: 48px; max-width: 1000px; }
+  .tabbar {
+    left: 16px; top: 16px; bottom: 16px; transform: none; width: 200px; z-index: 20;
+    flex-direction: column; justify-content: flex-start; gap: 4px; padding: 14px 10px; border-radius: 28px; align-items: stretch;
+  }
+  .side-brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px 16px; font-family: var(--serif); font-size: 18px; letter-spacing: -0.01em; }
+  .side-brand img { border-radius: 9px; }
+  .tab-ind { display: none; }
+  .tabbar a { flex: none; height: 46px; display: flex; align-items: center; justify-content: flex-start; gap: 12px; padding: 0 14px; border-radius: 16px; font-size: 15px; font-weight: 500; }
+  .tabbar a.active { background: var(--hero); color: var(--hero-ink); }
+  .tabbar a:not(.active):hover { background: var(--tile-2); }
+  .tab-label { display: inline; }
+  .tabbar a .tab-dot { position: static; margin-left: auto; }
+}
+.tiles > .tile.band { grid-column: 1 / -1; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tile.hero:not(.done) { background: linear-gradient(160deg, #54413a 0%, #2c2724 70%); } }
+:root[data-theme="dark"] .tile.hero:not(.done) { background: linear-gradient(160deg, #54413a 0%, #2c2724 70%); }

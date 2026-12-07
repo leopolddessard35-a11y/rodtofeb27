@@ -1,6 +1,6 @@
 import { chartAnim } from "../motion";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bar, BarChart, Cell, ComposedChart, Line, ReferenceLine, Scatter, Tooltip, XAxis, YAxis } from "recharts";
+import { Area, Bar, BarChart, Cell, ComposedChart, Line, ReferenceDot, ReferenceLine, Scatter, Tooltip, XAxis, YAxis } from "recharts";
 import type { Dashboard } from "../api";
 import { api } from "../api";
 import { Sheet } from "../components/Sheet";
@@ -55,7 +55,7 @@ export function WeekDetail({ d, onClose }: P) {
             <ReferenceLine y={2} stroke="var(--ink-3)" strokeDasharray="4 4" />
             <Tooltip {...tooltipStyle} labelFormatter={(v) => `Semaine du ${fmtDay(String(v))}`} formatter={(v: number) => [v, "séances"]} />
             <Bar dataKey="sessions" radius={[10, 10, 10, 10]} maxBarSize={28} {...chartAnim()}>
-              {weeks.map((w) => <Cell key={w.start} fill={w.held ? "var(--accent)" : "var(--ink-3)"} />)}
+              {weeks.map((w) => <Cell key={w.start} fill={w.held ? "var(--good)" : "var(--ink-3)"} />)}
             </Bar>
           </BarChart>
         </ChartBox>
@@ -70,6 +70,7 @@ export function WeekDetail({ d, onClose }: P) {
 
 export function WeightDetail({ d, onClose }: P) {
   const w = d.weight;
+  const lastPoint = [...w.points].reverse().find((p) => p.trend != null);
   return (
     <Sheet title="Poids" onClose={onClose}>
       <div className="section">
@@ -89,13 +90,15 @@ export function WeightDetail({ d, onClose }: P) {
             {w.palier && <ReferenceLine y={w.palier.level_kg} stroke="var(--good)" strokeDasharray="5 5" />}
             <Scatter dataKey="weight" fill="var(--ink-3)" {...chartAnim()}
               shape={(p: { cx?: number; cy?: number }) => (p.cx == null || p.cy == null ? <g /> : <circle cx={p.cx} cy={p.cy} r={2.5} fill="var(--ink-3)" />)} />
-            <Line dataKey="trend" type="monotone" stroke="var(--accent)" strokeWidth={3} dot={false} {...chartAnim()} />
+            <Area dataKey="trend" type="monotone" stroke="none" fill="var(--caramel-soft)" tooltipType="none" {...chartAnim()} />
+            <Line dataKey="trend" type="monotone" stroke="var(--hero)" strokeWidth={3.5} strokeLinecap="round" dot={false} {...chartAnim()} />
+            {lastPoint && <ReferenceDot x={lastPoint.date} y={lastPoint.trend} r={6} fill="var(--accent)" stroke="var(--tile)" strokeWidth={3} ifOverflow="extendDomain" />}
           </ComposedChart>
         </ChartBox>
       </div>
       <div className="section">
         <h3>Lire la courbe</h3>
-        <p className="prose">Le trait orange est la moyenne sur 7 jours : c'est elle qui compte. Les points gris sont les pesées du jour, qui varient de ±1 kg avec l'eau et le sel.</p>
+        <p className="prose">Le trait brun est la moyenne sur 7 jours (le point orange, c'est aujourd'hui) : c'est elle qui compte. Les points gris sont les pesées du jour, qui varient de ±1 kg avec l'eau et le sel.</p>
         {w.palier && <p className="prose muted">Palier de {fmtNum(w.palier.level_kg, 1)} kg tenu depuis {w.palier.days_held} jours (ligne verte). Rester au-dessus, c'est déjà gagner.</p>}
       </div>
     </Sheet>
@@ -163,7 +166,7 @@ export function CaloriesDetail({ d, onClose }: P) {
             <YAxis width={40} {...axis} />
             {n.kcal_target && <ReferenceLine y={n.kcal_target} stroke="var(--ink-2)" strokeDasharray="4 4" />}
             <Tooltip {...tooltipStyle} labelFormatter={(v) => fmtDay(String(v), { weekday: "short", day: "numeric" })} formatter={(v: number) => [`${fmtNum(v)} kcal`, "Calories"]} />
-            <Bar dataKey="kcal" fill="var(--accent)" radius={[8, 8, 8, 8]} maxBarSize={18} {...chartAnim()} />
+            <Bar dataKey="kcal" fill="var(--caramel)" radius={[8, 8, 8, 8]} maxBarSize={18} {...chartAnim()} />
           </BarChart>
         </ChartBox>
       </div>
@@ -243,7 +246,7 @@ export function RecoveryDetail({ d, onClose }: P) {
             <XAxis dataKey="date" tickFormatter={(v) => fmtDay(v, { day: "numeric" })} {...axis} />
             <YAxis width={36} {...axis} />
             <Tooltip {...tooltipStyle} formatter={(v: number) => [fmtNum(v), "Pas"]} labelFormatter={(v) => fmtDay(String(v))} />
-            <Bar dataKey="steps" fill="var(--accent)" radius={[8, 8, 8, 8]} maxBarSize={16} {...chartAnim()} />
+            <Bar dataKey="steps" fill="var(--caramel)" radius={[8, 8, 8, 8]} maxBarSize={16} {...chartAnim()} />
           </BarChart>
         </ChartBox>
         <p className="prose muted" style={{ marginTop: 6 }}>Beaucoup plus de pas que d'habitude = plus de calories brûlées : l'app en tient compte.</p>

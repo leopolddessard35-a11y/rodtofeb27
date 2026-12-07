@@ -7,7 +7,6 @@ import { SetupChecklist } from "../components/SetupChecklist";
 import { GoalsSheet } from "../details/GoalsSheet";
 import { Celebration, MilestonesDetail, MilestonesTile, ReviewDetail } from "../details/Motivation";
 import { CountUp } from "../components/CountUp";
-import { Dial } from "../components/Dial";
 import { Spark } from "../components/Spark";
 import { LoadError } from "../components/LoadError";
 import { Tile } from "../components/Tile";
@@ -78,19 +77,18 @@ export function Today() {
       </header>
 
       <div className="tiles">
-        <Tile label="Road to Feb 27" dark className="wide tall countdown" onOpen={() => setOpen("countdown")}>
-          <div className="countdown-body">
-            <Dial value={elapsed} size={230} onDark>
-              <div>
-                <div className="muted">jours restants</div>
-                <div className="num xl"><CountUp value={d.days_left} format={(v) => fmtNum(v)} /></div>
-                <div className="muted">{Math.ceil(d.days_left / 7)} semaines</div>
-              </div>
-            </Dial>
+        <Tile label="Road to Feb 27" className="wide band" onOpen={() => setOpen("countdown")}>
+          <div className="band-row">
+            <div className="num xl"><CountUp value={d.days_left} format={(v) => fmtNum(v)} /></div>
+            <div>
+              <div className="band-t">jours restants</div>
+              <div className="muted">{Math.ceil(d.days_left / 7)} semaines · {Math.round(elapsed * 100)} % du chemin</div>
+            </div>
           </div>
+          <div className="meter"><span style={{ width: `${elapsed * 100}%` }} /></div>
         </Tile>
 
-        <section className={`tile wide today ${plan.kind}`}>
+        <section className={`tile wide today hero ${plan.kind}`}>
           <div className="top">
             <span className="label">Aujourd'hui</span>
             <span className="chip">{plan.kind === "renfo" ? <><Icon name="moon" /> soir léger</> : plan.kind === "done" ? "✓ fait" : <><Icon name="dumbbell" /> séance</>}</span>
@@ -108,40 +106,43 @@ export function Today() {
 
         <Celebration d={d} onReview={() => setOpen("review")} />
 
-        <Tile label="Semaine" onOpen={() => setOpen("week")}>
-          <div className="num">{Math.min(sessions, 9)}<small>/ 2</small></div>
-          <div className="muted">séances · {weeks.active_days_total} jours actifs</div>
-          <span className="spacer" />
-          <div className="toggles" aria-hidden>
-            <span className={`toggle ${sessions >= 1 ? "on" : ""}`} />
-            <span className={`toggle ${sessions >= 2 ? "on" : ""}`} />
-          </div>
-        </Tile>
-
-        <Tile label="Poids" onOpen={() => setOpen("weight")}>
-          <div className="num s"><CountUp value={d.weight.trend} format={(v) => fmtNum(v, 1)} /><small>kg</small></div>
-          <div className="muted">{fmtSigned(d.weight.slope_kg_per_week)} / sem</div>
-          <span className="spacer" />
-          <Spark data={d.weight.points.slice(-28)} k="trend" height={44} />
-        </Tile>
-
-        <Tile label="Calories" onOpen={() => setOpen("calories")} badge={action ? <span className="badge-dot" aria-label="Action conseillée" /> : undefined}>
-          {todayK != null ? (
-            <div className="num s"><CountUp value={todayK} format={(v) => fmtNum(v)} />{n.kcal_target ? <small>/ {fmtNum(n.kcal_target)}</small> : null}</div>
-          ) : (
-            <div className="num s">–&nbsp;<small>aujourd'hui</small></div>
-          )}
-          <div className="muted">{kcalLine}</div>
-          <span className="spacer" />
-          {todayK != null && <div className="meter"><span style={{ width: `${kcalPct}%` }} /></div>}
-        </Tile>
-
-        <Tile label="Récup" onOpen={() => setOpen("recovery")}>
-          <div className="num s">{fmtSleep(m?.sleep_seconds)}</div>
-          <div className="muted">sommeil</div>
-          <span className="spacer" />
-          <div className="muted"><Icon name="bolt" /> {fmtNum(m?.body_battery_high)} · {fmtNum(m?.steps)} pas</div>
-        </Tile>
+        <section className="tile wide full stats" aria-label="Repères">
+          <button className="stat" onClick={() => setOpen("week")}>
+            <span className="label">Semaine</span>
+            <span className="num s">{Math.min(sessions, 9)}<small>/ 2</small></span>
+            <span className="muted">séances · {weeks.active_days_total} jours actifs</span>
+            <span className="toggles" aria-hidden>
+              <span className={`toggle ${sessions >= 1 ? "on" : ""}`} />
+              <span className={`toggle ${sessions >= 2 ? "on" : ""}`} />
+            </span>
+            <span className="sr-only"> · voir le détail</span>
+          </button>
+          <button className="stat" onClick={() => setOpen("weight")}>
+            <span className="label">Poids</span>
+            <span className="num s"><CountUp value={d.weight.trend} format={(v) => fmtNum(v, 1)} /><small>kg</small></span>
+            <span className="muted">{fmtSigned(d.weight.slope_kg_per_week)} / sem</span>
+            <Spark data={d.weight.points.slice(-28)} k="trend" height={40} />
+            <span className="sr-only"> · voir le détail</span>
+          </button>
+          <button className="stat" onClick={() => setOpen("calories")}>
+            <span className="label">Calories{action && <span className="badge-dot" aria-label="Action conseillée" />}</span>
+            {todayK != null ? (
+              <span className="num s"><CountUp value={todayK} format={(v) => fmtNum(v)} />{n.kcal_target ? <small>/ {fmtNum(n.kcal_target)}</small> : null}</span>
+            ) : (
+              <span className="num s">–&nbsp;<small>aujourd'hui</small></span>
+            )}
+            <span className="muted">{kcalLine}</span>
+            {todayK != null && <span className="meter"><span style={{ width: `${kcalPct}%` }} /></span>}
+            <span className="sr-only"> · voir le détail</span>
+          </button>
+          <button className="stat" onClick={() => setOpen("recovery")}>
+            <span className="label">Récup</span>
+            <span className="num s">{fmtSleep(m?.sleep_seconds)}</span>
+            <span className="muted">sommeil</span>
+            <span className="muted"><Icon name="bolt" /> {fmtNum(m?.body_battery_high)} · {fmtNum(m?.steps)} pas</span>
+            <span className="sr-only"> · voir le détail</span>
+          </button>
+        </section>
 
         <MilestonesTile d={d} onOpen={() => setOpen("milestones")} />
 

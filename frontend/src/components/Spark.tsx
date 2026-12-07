@@ -4,7 +4,7 @@ import { Area, AreaChart, ResponsiveContainer, YAxis } from "recharts";
 let uid = 0;
 
 /** Small filled sparkline. */
-export function Spark({ data, k, height = 54, color = "var(--accent)" }: { data: object[]; k: string; height?: number; color?: string }) {
+export function Spark({ data, k, height = 54, color = "var(--caramel)" }: { data: object[]; k: string; height?: number; color?: string }) {
   const id = `sp${uid++}`;
   if (data.length < 2) return <div style={{ height }} />;
   return (
