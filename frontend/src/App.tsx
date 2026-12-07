@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Route, Routes } from "react-router-dom";
 import { api } from "./api";
 import { Login } from "./components/Login";
+import { watchForUpdates } from "./freshness";
 import { TabBar } from "./components/TabBar";
 import { Nutrition } from "./pages/Nutrition";
 import { Onboarding } from "./pages/Onboarding";
@@ -18,6 +19,7 @@ export function App() {
     window.addEventListener("rtf27-auth", again);
     return () => window.removeEventListener("rtf27-auth", again);
   }, [qc]);
+  useEffect(() => watchForUpdates(), []);
   const locked = !!auth.data && auth.data.protected && !auth.data.authenticated;
   const settings = useQuery({ queryKey: ["settings"], queryFn: api.settings, enabled: !locked && !auth.isLoading });
   const [onboarding, setOnboarding] = useState(false);
