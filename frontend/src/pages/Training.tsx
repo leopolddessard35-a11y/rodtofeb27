@@ -126,7 +126,7 @@ export function Training() {
               </li>
             ))}
           </ul>
-          <div className="muted">{workouts.data?.length ?? 0} séances · toucher pour les voir ou en retirer</div>
+          <div className="muted">{workouts.data?.length ?? 0} séance{(workouts.data?.length ?? 0) > 1 ? "s" : ""} · toucher pour les voir ou en retirer</div>
         </Tile>
 
         {d.key_lifts.map((l) => {
@@ -149,7 +149,11 @@ export function Training() {
 
         <Tile label="Programme" className="wide compact" onOpen={() => setOpen("program")}>
           <div className="num s" style={{ fontSize: 22 }}>A · B · C + renfo</div>
-          <div className="muted">À copier dans Liftosaur · {d.today_plan.next_day} ensuite</div>
+          {d.program_update?.pending ? (
+            <div className="prog-due"><span className="dot" aria-hidden />Nouvelles cibles · {d.program_update.count} exercice{d.program_update.count > 1 ? "s" : ""} à recopier dans Liftosaur</div>
+          ) : (
+            <div className="muted">À jour dans Liftosaur · {d.today_plan.next_day} ensuite</div>
+          )}
         </Tile>
       </div>
 

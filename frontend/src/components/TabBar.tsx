@@ -15,6 +15,8 @@ export function TabBar() {
   // Pastille orange sur Réglages quand une connexion (Garmin, Liftosaur, Yazio, sauvegarde) se tait.
   const dash = useQuery({ queryKey: ["dashboard"], queryFn: api.dashboard });
   const late = !!dash.data?.sources?.some((x) => x.state === "late");
+  // … et sur Entraînement quand le programme Liftosaur a de nouvelles cibles à recopier.
+  const programDue = !!dash.data?.program_update?.pending;
   const found = TABS.findIndex((t) => t.to !== "/" && pathname.startsWith(t.to));
   const i = found === -1 ? 0 : found;
   return (
@@ -29,6 +31,7 @@ export function TabBar() {
               <Icon filled={isActive} />
               <span className="tab-label">{label}</span>
               {to === "/reglages" && late && <span className="tab-dot" aria-label="Une connexion est à vérifier" />}
+              {to === "/entrainement" && programDue && <span className="tab-dot" aria-label="Programme Liftosaur à mettre à jour" />}
             </>
           )}
         </NavLink>

@@ -81,18 +81,32 @@ export function GarminConnect({ onDone }: { onDone?: () => void }) {
 
 export function ProgramSheet({ onClose }: { onClose: () => void }) {
   const toast = useToast();
-  const program = useQuery({ queryKey: ["program"], queryFn: api.program, staleTime: Infinity });
+  const qc = useQueryClient();
+  const program = useQuery({ queryKey: ["program"], queryFn: api.program });
+  const copied = useMutation({ mutationFn: api.programCopied, onSuccess: () => qc.invalidateQueries() });
   const copy = () => {
     if (!program.data) return;
     localStorage.setItem(PROGRAM_COPIED, "1");
-    toast({ text: copyText(program.data.text) ? "Programme copié ✓" : "Copie impossible : sélectionne le texte en bas" });
+    const ok = copyText(program.data.text);
+    if (ok) copied.mutate(program.data.text);
+    toast({ text: ok ? "Programme copié ✓" : "Copie impossible : sélectionne le texte en bas" });
   };
+  const changes = program.data?.update?.changes ?? [];
   return (
     <Sheet title="Programme Liftosaur" onClose={onClose}>
       <div className="section">
         <p className="prose">3 séances haut du corps en rotation (A → B → C) + un renfo de 20 min pour les soirs légers. Zéro jambes, zéro cardio.</p>
         <button className="btn primary block" style={{ marginTop: 14 }} onClick={copy} disabled={!program.data}>Copier le programme</button>
       </div>
+      {changes.length > 0 && (
+        <div className="section">
+          <h3><span className="dot-inline" aria-hidden />Nouvelles cibles depuis ta dernière copie</h3>
+          <ul className="exlist">{changes.map((c, i) => (
+            <li key={i}><span><span className="fr">{c.label}</span><span className="en">{c.day}</span></span><span className="sch"><s className="muted">{c.before}</s> → <b>{c.after}</b></span></li>
+          ))}</ul>
+          <p className="prose muted" style={{ marginTop: 10 }}>Copie le programme puis remplace-le dans Liftosaur (mode texte). Tes séances passées restent dans l'historique.</p>
+        </div>
+      )}
       <div className="section">
         <h3>Le coller dans Liftosaur (iPhone)</h3>
         <Steps items={[
@@ -100,7 +114,7 @@ export function ProgramSheet({ onClose }: { onClose: () => void }) {
           <>Dans Liftosaur : onglet <strong>Programme</strong> › <strong>Créer un programme</strong>, nomme-le « RoadToFeb27 ».</>,
           <>Passe en mode texte (<strong>Full program</strong>), efface le contenu et colle.</>,
           "Enregistre, puis choisis ce programme comme programme actif.",
-          "Ajuste les charges de départ si besoin : Liftosaur fera monter tout seul (+1 rep, puis +2 kg).",
+          "Après chaque séance importée, l'app recalcule les cibles (une rep de plus, puis l'haltère suivant que tu possèdes) et te signale avec un point orange quand il faut recopier le programme.",
         ]} />
       </div>
       {program.data?.days.map((d) => (

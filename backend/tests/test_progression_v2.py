@@ -26,11 +26,11 @@ def _w(s, i, sets, label, name=BENCH):
 
 
 def test_target_uses_the_weakest_set():
-    assert next_target([(20, 6), (20, 6), (20, 5), (20, 5)], BENCH)["text"] == "20 kg × 6"
+    assert next_target([(20, 6), (20, 6), (20, 5), (20, 5)], BENCH)["text"] == "4 × 6 à 20 kg"
 
 
 def test_bodyweight_target_uses_the_weakest_set():
-    assert next_target([(None, 7), (None, 6)], "Pull Up")["text"] == "7 reps"
+    assert next_target([(None, 7), (None, 6)], "Pull Up")["text"] == "2 × 7 reps"
 
 
 def test_weight_jump_goes_to_the_next_existing_dumbbell():
@@ -57,8 +57,8 @@ def test_next_follows_the_session_type_that_comes_next(session):
     _w(session, 0, [(20, 8), (20, 8)], "Haut A")   # A first
     _w(session, 3, [(18, 6), (18, 6)], "Haut C")   # then C: next up is A
     lift = key_lift_history(session, [BENCH])[0]
-    assert lift["next"]["text"] == "20 kg × 9"
-    assert lift["next_by_type"] == {"Haut A": "20 kg × 9", "Haut C": "18 kg × 7"}
+    assert lift["next"]["text"] == "2 × 9 à 20 kg"
+    assert lift["next_by_type"] == {"Haut A": "2 × 9 à 20 kg", "Haut C": "2 × 7 à 18 kg"}
 
 
 def test_alternating_types_are_not_a_stall(session):

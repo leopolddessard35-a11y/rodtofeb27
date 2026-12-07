@@ -119,6 +119,7 @@ export interface Dashboard {
   key_lifts: KeyLift[];
   stall_alert: { exercise: string; message: string } | null;
   fatigue: import("./fatigue").FatigueOverview;
+  program_update?: { pending: boolean; count: number };
   latest_metrics: {
     date: string;
     weight_kg: number | null;
@@ -181,6 +182,11 @@ export interface NutritionDay {
   carbs_g: number | null;
   fat_g: number | null;
   source: string;
+}
+
+export interface ProgramUpdate {
+  pending: boolean;
+  changes: { day: string; label: string; before: string; after: string }[];
 }
 
 export interface ImportResult {
@@ -263,7 +269,8 @@ export const api = {
   garminMfa: (code: string) => request<{ state: "ok" }>("/api/garmin/mfa", json("POST", { code })),
   rescue: (kind: "mini" | "rest") => request<WorkoutSummary>("/api/rescue", json("POST", { kind })),
   exportUrl: "/api/export",
-  program: () => request<{ text: string; days: ProgramDay[] }>("/api/program"),
+  program: () => request<{ text: string; days: ProgramDay[]; update?: ProgramUpdate }>("/api/program"),
+  programCopied: (text: string) => request<{ ok: boolean }>("/api/program/copied", json("POST", { text })),
   importLiftosaurText: (text: string) => request<ImportResult>("/api/import/liftosaur-text", json("POST", { text })),
   importLiftosaur: (file: File) => {
     const fd = new FormData();

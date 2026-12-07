@@ -32,7 +32,7 @@ def test_next_target_adds_a_rep_inside_the_range(session):
 
     _workout(session, MON, "Incline Bench Press, Dumbbell", [(20, 8), (20, 7), (20, 6)])
     nxt = key_lift_history(session, ["Incline Bench Press, Dumbbell"])[0]["next"]
-    assert nxt == {"weight_kg": 20, "reps": 7, "kind": "reps", "text": "20 kg × 7"}
+    assert nxt == {"weight_kg": 20, "reps": 7, "sets": 3, "kind": "reps", "text": "3 × 7 à 20 kg"}
 
 
 def test_next_target_adds_weight_when_every_set_hits_the_top(session):
@@ -41,14 +41,14 @@ def test_next_target_adds_weight_when_every_set_hits_the_top(session):
     _workout(session, MON, "Incline Bench Press, Dumbbell", [(20, 10), (20, 10), (20, 10)])
     lift = key_lift_history(session, ["Incline Bench Press, Dumbbell"])[0]
     assert lift["range"] == [6, 10]
-    assert lift["next"] == {"weight_kg": 22.5, "reps": 6, "kind": "weight", "text": "22,5 kg × 6"}
+    assert lift["next"] == {"weight_kg": 22.5, "reps": 6, "sets": 3, "kind": "weight", "text": "3 × 6 à 22,5 kg"}
 
 
 def test_next_target_for_bodyweight_pullups(session):
     from app.services.progression import key_lift_history
 
     _workout(session, MON, "Pull Up", [(None, 7), (None, 6)])
-    assert key_lift_history(session, ["Pull Up"])[0]["next"]["text"] == "7 reps"
+    assert key_lift_history(session, ["Pull Up"])[0]["next"]["text"] == "2 × 7 reps"
 
 
 def test_next_target_without_history_is_none(session):

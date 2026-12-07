@@ -120,27 +120,31 @@ def clean_dumbbells(values) -> list[float]:
     return [int(v) if v == int(v) else v for v in out]
 
 
-def next_target(sets: list[tuple[float | None, int]], name: str, dumbbells: list[float] | None = None) -> dict | None:
+def next_target(sets: list[tuple[float | None, int]], name: str, dumbbells: list[float] | None = None,
+                rng: tuple[int, int, float] | None = None) -> dict | None:
     """From a previous session's working sets [(kg, reps)]: +1 rep on the weakest set inside the range,
-    or the next dumbbell you own (back at the bottom of the range) once every set at the top weight hits the max."""
+    or the next dumbbell you own (back at the bottom of the range) once every set at the top weight hits the max.
+    The target is for every set ("4 × 9"), so a best set already at 9 still reads clearly."""
     sets = [(kg or 0.0, reps) for kg, reps in sets if reps]
     if not sets:
         return None
-    lo, hi, step = lift_range(name)
+    lo, hi, step = rng or lift_range(name)
     loads = sorted(dumbbells) if dumbbells else DEFAULT_DUMBBELLS
+    n = len(sets)
     top = max(kg for kg, _ in sets)
     at_top = [r for kg, r in sets if kg == top]
     weakest = min(at_top)
     if top <= 0:  # bodyweight
-        return {"weight_kg": None, "reps": weakest + 1, "kind": "reps", "text": f"{weakest + 1} reps"}
+        return {"weight_kg": None, "reps": weakest + 1, "sets": n, "kind": "reps", "text": f"{n} × {weakest + 1} reps"}
     if weakest >= hi and step:
         heavier = next((w for w in loads if w > top), None)
         if heavier is None:  # no heavier dumbbell: keep adding reps, slower
             reps = weakest + 1
-            return {"weight_kg": top, "reps": reps, "kind": "reps", "text": f"{_fmt_kg(top)} kg × {reps} · tempo lent"}
-        return {"weight_kg": heavier, "reps": lo, "kind": "weight", "text": f"{_fmt_kg(heavier)} kg × {lo}"}
+            return {"weight_kg": top, "reps": reps, "sets": n, "kind": "reps",
+                    "text": f"{n} × {reps} à {_fmt_kg(top)} kg · tempo lent"}
+        return {"weight_kg": heavier, "reps": lo, "sets": n, "kind": "weight", "text": f"{n} × {lo} à {_fmt_kg(heavier)} kg"}
     reps = min(weakest + 1, hi)
-    return {"weight_kg": top, "reps": reps, "kind": "reps", "text": f"{_fmt_kg(top)} kg × {reps}"}
+    return {"weight_kg": top, "reps": reps, "sets": n, "kind": "reps", "text": f"{n} × {reps} à {_fmt_kg(top)} kg"}
 
 
 def _stalled(scores: list[float]) -> bool:

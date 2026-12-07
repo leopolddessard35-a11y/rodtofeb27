@@ -15,6 +15,7 @@ from ..services.consistency import message_of_day, weeks_summary
 from ..services.fatigue import fatigue_overview
 from ..services.garmin_sync import garmin_status
 from ..services.plan import today_plan
+from ..services.program import personalized_program, program_status
 from ..services.progression import key_lift_history, stall_alert
 from ..services.recommendation_service import current_recommendation, load_series
 from ..services.refuel import refuel
@@ -99,6 +100,7 @@ def dashboard(session: Session = Depends(get_session)) -> dict:
         "key_lifts": lifts,
         "stall_alert": stall_alert(lifts),
         "fatigue": fatigue_overview(session, now_local().replace(tzinfo=None)),
+        "program_update": _program_update(session, settings["dumbbells"]),
         "latest_metrics": latest.model_dump(mode="json") if latest else None,
         "recent_metrics": [m.model_dump(mode="json") for m in recent],
         "last_backup": last_backup(),
@@ -113,3 +115,8 @@ def dashboard(session: Session = Depends(get_session)) -> dict:
                 select(NutritionDay.date)).first() is not None,
         },
     }
+
+
+def _program_update(session: Session, dumbbells: list[float]) -> dict:
+    st = program_status(session, personalized_program(session, dumbbells))
+    return {"pending": st["pending"], "count": len(st["changes"])}
