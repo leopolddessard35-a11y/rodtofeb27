@@ -4,17 +4,17 @@ import logging
 import os
 import signal
 from contextlib import asynccontextmanager, suppress
-from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, JSONResponse
 from fastapi.middleware.gzip import GZipMiddleware
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from .config import REPO_ROOT, get_settings
 from .db import get_engine, init_db
+from .routers import auth, dashboard, export, garmin, imports, nutrition, program, recommendations, widget, workouts
+from .routers import settings as settings_router
 from .services import access
-from .routers import auth, dashboard, export, garmin, imports, nutrition, program, recommendations, widget, workouts, settings as settings_router
 
 DIST = REPO_ROOT / "frontend" / "dist"
 

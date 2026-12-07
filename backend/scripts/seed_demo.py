@@ -16,9 +16,9 @@ from app.config import today  # noqa: E402
 from app.db import get_engine, init_db, kv_set  # noqa: E402
 from app.models import CalorieTarget, DailyMetric, NutritionDay, Workout, WorkoutSet  # noqa: E402
 from app.services.compensation import log_compensation  # noqa: E402
+from app.services.exercises import get_or_create_exercise  # noqa: E402
 from app.services.plan import PROGRAM_CYCLE  # noqa: E402
 from app.services.rescue import log_rescue  # noqa: E402
-from app.services.exercises import get_or_create_exercise  # noqa: E402
 
 LIFTS = {  # name: (muscles, start kg, reps)
     "Incline Bench Press, Dumbbell": ({"pecs": 1.0, "epaules": 0.5, "bras": 0.5}, 20, 8),

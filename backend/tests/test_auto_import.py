@@ -49,3 +49,71 @@ def test_unreadable_folder_does_not_crash(session, tmp_path, monkeypatch):
 
     monkeypatch.setattr(auto_import.Path, "iterdir", boom)
     assert scan_folders(session, [tmp_path]) == {"files": 0, "workouts_added": 0}
+
+
+def _counting(monkeypatch):
+    from app.services import auto_import
+
+    calls = []
+    real = auto_import.import_liftosaur_any
+
+    def spy(session, content, name):
+        calls.append(name)
+        return real(session, content, name)
+
+    monkeypatch.setattr(auto_import, "import_liftosaur_any", spy)
+    return calls
+
+
+def test_unchanged_files_are_not_read_again(session, tmp_path, monkeypatch):
+    calls = _counting(monkeypatch)
+    (tmp_path / "a.csv").write_bytes(FIX.read_bytes())
+    scan_folders(session, [tmp_path], dedicated=[tmp_path])
+    scan_folders(session, [tmp_path], dedicated=[tmp_path])
+    scan_folders(session, [tmp_path], dedicated=[tmp_path])
+    assert calls == ["a.csv"]
+
+
+def test_a_changed_file_is_read_again(session, tmp_path, monkeypatch):
+    calls = _counting(monkeypatch)
+    f = tmp_path / "a.csv"
+    f.write_bytes(FIX.read_bytes())
+    scan_folders(session, [tmp_path], dedicated=[tmp_path])
+    f.write_bytes(FIX.read_bytes() + b"\n")  # a fuller export replaces the file: new size
+    scan_folders(session, [tmp_path], dedicated=[tmp_path])
+    assert calls == ["a.csv", "a.csv"]
+
+
+def test_forced_scan_rereads_everything(session, tmp_path, monkeypatch):
+    calls = _counting(monkeypatch)
+    (tmp_path / "a.csv").write_bytes(FIX.read_bytes())
+    scan_folders(session, [tmp_path], dedicated=[tmp_path])
+    scan_folders(session, [tmp_path], dedicated=[tmp_path], force=True)
+    assert calls == ["a.csv", "a.csv"]
+
+
+def test_an_unreadable_file_is_not_retried_every_five_minutes(session, tmp_path, monkeypatch):
+    calls = _counting(monkeypatch)
+    (tmp_path / "budget.csv").write_text("a,b\n1,2\n")
+    scan_folders(session, [tmp_path], dedicated=[tmp_path])
+    scan_folders(session, [tmp_path], dedicated=[tmp_path])
+    assert calls == ["budget.csv"]
+
+
+def test_manual_scan_button_forces_a_reread(client, tmp_path, monkeypatch):
+    inbox = tmp_path / "icloud"
+    inbox.mkdir()
+    monkeypatch.setenv("ROADTOFEB27_INBOX_DIR", str(inbox))
+    monkeypatch.setenv("ROADTOFEB27_DOWNLOADS_DIR", str(tmp_path / "dl"))
+    calls = _counting(monkeypatch)
+    (inbox / "x.csv").write_bytes(FIX.read_bytes())
+    client.post("/api/import/scan")
+    client.post("/api/import/scan")
+    assert calls == ["x.csv", "x.csv"]
+
+
+def test_upload_has_the_same_size_cap_as_the_scan(client):
+    from app.services.auto_import import MAX_BYTES
+
+    big = client.post("/api/import/liftosaur", files={"file": ("big.csv", b"x" * (MAX_BYTES + 1))})
+    assert big.status_code == 413

@@ -70,7 +70,10 @@ réglable dans **Réglages → Apparence**.
 | `./run.sh garmin-sync 30` | resynchronise 30 jours |
 | `./run.sh autostart` / `autostart-off` | lancement automatique on/off |
 | `./run.sh demo` | version démo (données fictives, port 8001, séparée des tiennes) |
-| `./run.sh test` | lance les tests |
+| `./run.sh test` | lance les tests de l'app (Python) |
+| `cd frontend && npm test` | tests de l'interface |
+| `cd frontend && npm run audit:layout` | audit de mise en page sur 12 tailles d'écran (démo lancée avec `./run.sh demo`, Playwright requis, voir `frontend/e2e/layout.mjs`) |
+| `.venv/bin/ruff check backend` | vérifie le style du code Python |
 | `./run.sh build` | recompile l'interface (Node ≥ 20, seulement si tu modifies le frontend) |
 
 ## Données

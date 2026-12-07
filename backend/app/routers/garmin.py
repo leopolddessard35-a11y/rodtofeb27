@@ -19,7 +19,6 @@ async def sync(session: Session = Depends(get_session)) -> dict:
     return await run_in_threadpool(run_sync, session)
 
 
-from fastapi import HTTPException  # noqa: E402
 from pydantic import BaseModel  # noqa: E402
 
 from ..services.garmin_login import LoginError, finish_login, start_login  # noqa: E402

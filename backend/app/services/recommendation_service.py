@@ -4,7 +4,8 @@ from datetime import timedelta
 from sqlmodel import Session, select
 
 from ..config import today
-from ..models import DailyMetric, NutritionDay, Recommendation as RecRow
+from ..models import DailyMetric, NutritionDay
+from ..models import Recommendation as RecRow
 from .calorie_engine import Recommendation, evaluate
 from .user_settings import current_target, set_kcal_target
 

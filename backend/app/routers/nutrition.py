@@ -9,8 +9,8 @@ from ..config import now_local, today
 from ..db import get_session
 from ..models import NutritionDay
 from ..services.refuel import refuel
-from ..services.yazio_ocr import OcrUnavailable, read_image
 from ..services.yazio_import import ingest_health_lines, ingest_nutrition
+from ..services.yazio_ocr import OcrUnavailable, read_image
 
 router = APIRouter(prefix="/api/nutrition", tags=["nutrition"])
 
@@ -65,13 +65,19 @@ async def screenshot(image: UploadFile = File(...), date: str | None = Form(None
     try:
         day = dt.date.fromisoformat(date) if date else today()
     except ValueError:
-        raise HTTPException(422, "Date invalide.")
+        raise HTTPException(422, "Date invalide.") from None
     try:
         found = read_image(await image.read())
     except OcrUnavailable:
-        raise HTTPException(503, "La lecture de capture demande un petit outil sur le Mac. Dans le Terminal : brew install tesseract")
+        raise HTTPException(
+            503, "La lecture de capture demande un petit outil sur le Mac. Dans le Terminal : brew install tesseract"
+        ) from None
     if not found:
-        raise HTTPException(422, "Je n'ai pas reconnu le résumé de Yazio. Prends la capture sur l'onglet Journal, avec Mangées, Glucides, Protéines et Lipides bien visibles.")
+        raise HTTPException(
+            422,
+            "Je n'ai pas reconnu le résumé de Yazio. Prends la capture sur l'onglet Journal, "
+            "avec Mangées, Glucides, Protéines et Lipides bien visibles.",
+        )
     ingest_nutrition(session, [{"date": day, **found}], "capture")
     parts = [f"{found['kcal']} kcal"] + [
         f"{label} {found[k]:g} g" for k, label in (("protein_g", "P"), ("carbs_g", "G"), ("fat_g", "L")) if found[k] is not None

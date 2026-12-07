@@ -8,8 +8,8 @@ from ..config import today
 from ..db import get_session
 from ..models import Exercise, Workout, WorkoutSet
 from ..services.compensation import list_presets, log_compensation
-from ..services.rescue import log_rescue
 from ..services.progression import display_name
+from ..services.rescue import log_rescue
 from ..services.volume import set_weight
 
 router = APIRouter(prefix="/api", tags=["workouts"])

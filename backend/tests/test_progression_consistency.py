@@ -1,4 +1,4 @@
-from datetime import date, datetime, timezone
+from datetime import date
 
 from app.models import Exercise, ExerciseMuscle, Workout, WorkoutSet
 from app.services.compensation import log_compensation

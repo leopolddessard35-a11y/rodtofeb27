@@ -1,13 +1,15 @@
 """Automatic Liftosaur import (CSV export or JSON backup) from watched folders (iCloud Drive/RoadToFeb27, Downloads).
 
-Already-imported files are recognised by their content hash, so scanning is idempotent.
+Already-imported files are recognised by their content hash, so scanning is idempotent. On top of that the
+size and modification time of every file seen are remembered: a file that has not changed is not read again,
+so months of full exports do not get re-read every five minutes.
 """
 import logging
 from pathlib import Path
 
 from sqlmodel import Session
 
-from ..db import kv_set
+from ..db import kv_get, kv_set
 from ..models import now
 from .liftosaur_json import import_liftosaur_any
 
@@ -28,18 +30,42 @@ def _candidates(folder: Path, dedicated: bool) -> list[Path]:
     return sorted(f for f in files if f.stat().st_size <= MAX_BYTES)
 
 
-def scan_folders(session: Session, folders: list[Path], dedicated: list[Path] | None = None) -> dict:
+SEEN_KEY = "auto_import_seen"
+
+
+def _signature(path: Path) -> list[int]:
+    st = path.stat()
+    return [st.st_size, st.st_mtime_ns]
+
+
+def scan_folders(session: Session, folders: list[Path], dedicated: list[Path] | None = None, force: bool = False) -> dict:
+    """`force` re-reads every file (the « Vérifier maintenant » button); the background scan skips unchanged ones."""
+    seen: dict[str, list[int]] = kv_get(session, SEEN_KEY, {})
+    seen_now: dict[str, list[int]] = {}
     dedicated_set = {Path(d).resolve() for d in (dedicated if dedicated is not None else folders[:1])}
     files = added = 0
     for folder in folders:
         folder = Path(folder)
         is_dedicated = folder.exists() and folder.resolve() in dedicated_set
         for path in _candidates(folder, is_dedicated):
+            key = str(path)
+            try:
+                sig = _signature(path)
+            except OSError:
+                continue
+            if not force and seen.get(key) == sig:
+                seen_now[key] = sig
+                continue
             try:
                 res = import_liftosaur_any(session, path.read_bytes(), path.name)
-            except (ValueError, OSError) as e:
+            except ValueError as e:  # not a Liftosaur export: not worth retrying until the file changes
+                log.info("Auto-import: %s ignoré (%s)", path.name, e)
+                seen_now[key] = sig
+                continue
+            except OSError as e:  # may be temporary (iCloud still downloading): try again next time
                 log.info("Auto-import: %s ignoré (%s)", path.name, e)
                 continue
+            seen_now[key] = sig
             if res.already_imported:
                 continue
             files += 1
@@ -47,5 +73,7 @@ def scan_folders(session: Session, folders: list[Path], dedicated: list[Path] | 
             log.info("Auto-import: %s → %s séance(s)", path.name, res.workouts_added)
     if files:
         kv_set(session, "last_auto_import", {"at": now().isoformat(), "workouts_added": added})
-        session.commit()
+    if seen_now != seen:
+        kv_set(session, SEEN_KEY, seen_now)
+    session.commit()
     return {"files": files, "workouts_added": added}

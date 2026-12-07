@@ -1,7 +1,7 @@
 """The Liftosaur program (Liftoscript text) so the phone can copy it straight into Liftosaur."""
-from fastapi import APIRouter
-
 import re
+
+from fastapi import APIRouter
 
 from ..config import REPO_ROOT
 from ..services.progression import display_name

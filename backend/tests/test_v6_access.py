@@ -63,7 +63,7 @@ def test_code_must_be_4_to_8_digits(phone):
 def test_guessing_is_slowed_down(data_dir):
     with make() as mine, make() as other:
         protect(mine)
-        codes = [other.post("/api/auth/login", json={"code": "00000%d" % i}).status_code for i in range(7)]
+        codes = [other.post("/api/auth/login", json={"code": f"00000{i}"}).status_code for i in range(7)]
         assert codes[:5] == [401] * 5 and 429 in codes[5:]
         assert other.post("/api/auth/login", json={"code": "482913"}).status_code == 429  # even the right one waits
 

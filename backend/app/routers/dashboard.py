@@ -14,9 +14,9 @@ from ..services.calorie_engine import current_palier, slope_kg_per_week, trend_s
 from ..services.consistency import message_of_day, weeks_summary
 from ..services.garmin_sync import garmin_status
 from ..services.plan import today_plan
-from ..services.refuel import refuel
 from ..services.progression import key_lift_history, stall_alert
 from ..services.recommendation_service import current_recommendation, load_series
+from ..services.refuel import refuel
 from ..services.user_settings import read_settings
 from ..services.volume import volume_history, weekly_volume
 
@@ -64,6 +64,7 @@ def dashboard(session: Session = Depends(get_session)) -> dict:
     trend_vals = [trend[d] for d in sorted(trend) if d >= start]
     start_kg = settings["start_weight_kg"] or (trend_vals[0] if trend_vals else None)
     now_kg = points[-1]["trend"] if points else None
+    garmin = garmin_status(session)
     return {
         "sources": sources_status(session, t),
         "new_record": fresh_record(recs, t),
@@ -99,12 +100,12 @@ def dashboard(session: Session = Depends(get_session)) -> dict:
         "latest_metrics": latest.model_dump(mode="json") if latest else None,
         "recent_metrics": [m.model_dump(mode="json") for m in recent],
         "last_backup": last_backup(),
-        "garmin": garmin_status(session),
+        "garmin": garmin,
         "onboarded": settings["onboarded"],
         "setup": {
             "goals": settings["onboarded"],
             "access": access.is_protected(),
-            "garmin": garmin_status(session)["state"] == "ok",
+            "garmin": garmin["state"] == "ok",
             "liftosaur": session.exec(select(Workout.id).where(Workout.source == "liftosaur")).first() is not None,
             "yazio": session.exec(
                 select(NutritionDay.date).where(NutritionDay.source == "yazio_shortcut")).first() is not None,

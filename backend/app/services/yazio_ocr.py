@@ -35,7 +35,7 @@ def _macros(text: str) -> dict[str, float]:
     pairs = [_f(m.group(1)) for m in _PAIR.finditer(text)]
     if not labels or len(labels) != len(pairs):
         return {}
-    return {key: value for (_, key), value in zip(labels, pairs)}
+    return {key: value for (_, key), value in zip(labels, pairs, strict=True)}
 
 
 def _kcal(text: str, macros: dict[str, float]) -> float | None:

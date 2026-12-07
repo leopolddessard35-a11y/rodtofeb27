@@ -89,8 +89,9 @@ def test_records_detects_new_best(session):
 
 def test_dashboard_flags_a_fresh_record(client, monkeypatch):
     monkeypatch.setenv("ROADTOFEB27_TODAY", "2026-12-08")
-    from app.db import get_engine
     from sqlmodel import Session
+
+    from app.db import get_engine
 
     with Session(get_engine()) as s:
         _workout(s, date(2026, 11, 30), "Incline Bench Press, Dumbbell", [(20, 8)])

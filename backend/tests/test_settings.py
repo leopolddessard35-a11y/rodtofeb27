@@ -16,9 +16,10 @@ def test_put_settings_onboards_and_records_target(client, data_dir):
     assert r.json()["onboarded"] is True
     assert r.json()["kcal_target"] == 2800
 
+    from sqlmodel import Session
+
     from app.db import get_engine
     from app.models import CalorieTarget
-    from sqlmodel import Session
 
     with Session(get_engine()) as s:
         rows = s.exec(select(CalorieTarget)).all()
@@ -28,9 +29,10 @@ def test_put_settings_onboards_and_records_target(client, data_dir):
 def test_put_same_target_twice_no_duplicate_row(client):
     client.put("/api/settings", json={"kcal_target": 2800})
     client.put("/api/settings", json={"kcal_target": 2800, "protein_target_g": 130})
+    from sqlmodel import Session
+
     from app.db import get_engine
     from app.models import CalorieTarget
-    from sqlmodel import Session
 
     with Session(get_engine()) as s:
         assert len(s.exec(select(CalorieTarget)).all()) == 1

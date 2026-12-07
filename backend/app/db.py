@@ -1,7 +1,8 @@
 """Engine, session and key/value settings helpers."""
 import json
 import logging
-from typing import Any, Iterator
+from collections.abc import Iterator
+from typing import Any
 
 from sqlalchemy import event
 from sqlalchemy.engine import Engine
@@ -60,7 +61,8 @@ def _add_missing_columns(conn) -> None:
             ddl = f'ALTER TABLE "{table.name}" ADD COLUMN "{col.name}" {col.type.compile(conn.dialect)}'
             default = col.default.arg if col.default is not None and not callable(col.default.arg) else None
             if default is not None:
-                ddl += f" DEFAULT {default!r}" if isinstance(default, str) else f" DEFAULT {int(default) if isinstance(default, bool) else default}"
+                literal = repr(default) if isinstance(default, str) else int(default) if isinstance(default, bool) else default
+                ddl += f" DEFAULT {literal}"
             elif not col.nullable and col.default is None:
                 log.warning("Colonne %s.%s non ajoutée (obligatoire, sans valeur par défaut)", table.name, col.name)
                 continue

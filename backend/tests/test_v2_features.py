@@ -62,9 +62,9 @@ def test_next_target_without_history_is_none(session):
 def test_rescue_day_counts_once_per_week_for_held(client):
     for d in ("2026-12-08", "2026-12-09"):
         assert client.post("/api/rescue", json={"date": d, "kind": "rest"}).status_code == 200
-    from app.db import get_engine
     from sqlmodel import Session
 
+    from app.db import get_engine
     from app.services.consistency import weeks_summary
 
     with Session(get_engine()) as s:
@@ -93,8 +93,8 @@ def test_rescue_is_idempotent_per_day_and_mini_adds_volume(session):
 
 
 def test_active_days_count_every_kind(session):
-    from app.services.consistency import weeks_summary
     from app.services.compensation import log_compensation
+    from app.services.consistency import weeks_summary
     from app.services.rescue import log_rescue
 
     _workout(session, MON, "Pull Up", [(None, 8)])

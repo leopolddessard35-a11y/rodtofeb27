@@ -16,8 +16,9 @@ def data_dir(tmp_path, monkeypatch):
 
 @pytest.fixture
 def session(data_dir):
-    from app.db import get_engine
     from sqlmodel import Session
+
+    from app.db import get_engine
 
     with Session(get_engine()) as s:
         yield s
