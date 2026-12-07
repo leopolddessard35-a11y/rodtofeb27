@@ -724,3 +724,4 @@ details.section summary { cursor: pointer; }
 .prog-due .dot, .dot-inline { width: 8px; height: 8px; border-radius: 99px; background: var(--accent); flex: none; display: inline-block; }
 .dot-inline { margin-right: 8px; vertical-align: middle; }
 .exlist .sch s { text-decoration: line-through; margin-right: 2px; }
+.paste-claude { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--fring); }

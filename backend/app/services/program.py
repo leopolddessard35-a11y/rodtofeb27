@@ -66,6 +66,19 @@ def _last_sets(session: Session) -> dict[tuple[str | None, str], list[tuple[floa
     return {k: v for k, (_, v) in by_workout.items()}
 
 
+def line_range(day: str | None, name: str) -> tuple[int, int, float] | None:
+    """Double progression range written on that day's line of the base program, if any."""
+    cur, key = None, normalize_lift_name(name)
+    for line in BASE_PROGRAM.splitlines():
+        if line.startswith("## "):
+            cur = line[3:].strip()
+        elif cur == day and normalize_lift_name(line.split(" / ")[0]) == key:
+            dp = DP.search(line)
+            if dp:
+                return int(dp[2]), int(dp[3]), float(dp[1])
+    return None
+
+
 def _kg(v: float) -> str:
     return f"{v:g}kg"
 

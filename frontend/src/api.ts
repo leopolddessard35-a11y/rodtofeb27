@@ -195,6 +195,7 @@ export interface ImportResult {
   sets_added: number;
   lower_body_exercises: string[];
   already_imported: boolean;
+  workout_ids?: number[];
 }
 
 export const OFFLINE = "Mac injoignable. Il dort peut-être, ou tu n'es pas sur le même Wi-Fi.";
@@ -270,6 +271,8 @@ export const api = {
   rescue: (kind: "mini" | "rest") => request<WorkoutSummary>("/api/rescue", json("POST", { kind })),
   exportUrl: "/api/export",
   program: () => request<{ text: string; days: ProgramDay[]; update?: ProgramUpdate }>("/api/program"),
+  claudeBrief: (id: number) => request<{ text: string }>(`/api/workouts/${id}/claude`),
+  claudeInstructions: () => request<{ text: string }>("/api/claude/instructions"),
   programCopied: (text: string) => request<{ ok: boolean }>("/api/program/copied", json("POST", { text })),
   importLiftosaurText: (text: string) => request<ImportResult>("/api/import/liftosaur-text", json("POST", { text })),
   importLiftosaur: (file: File) => {

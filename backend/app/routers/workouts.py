@@ -7,6 +7,7 @@ from sqlmodel import Session, select
 from ..config import today
 from ..db import get_session, kv_get, kv_set
 from ..models import Exercise, Workout, WorkoutSet
+from ..services.claude_brief import session_brief
 from ..services.compensation import list_presets, log_compensation
 from ..services.liftosaur_import import DELETED_KEY
 from ..services.progression import display_name
@@ -73,6 +74,14 @@ def post_rescue(body: RescueIn, session: Session = Depends(get_session)) -> dict
 def list_workouts(limit: int = 30, session: Session = Depends(get_session)) -> list[dict]:
     ws = session.exec(select(Workout).order_by(Workout.date.desc(), Workout.id.desc()).limit(limit)).all()
     return [workout_summary(session, w) for w in ws]
+
+
+@router.get("/workouts/{workout_id}/claude")
+def claude_brief(workout_id: int, session: Session = Depends(get_session)) -> dict:
+    text = session_brief(session, workout_id)
+    if text is None:
+        raise HTTPException(404, "Séance introuvable")
+    return {"text": text}
 
 
 @router.delete("/workouts/{workout_id}")

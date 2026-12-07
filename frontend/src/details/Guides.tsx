@@ -14,7 +14,7 @@ export type GuideId = "goals" | "garmin" | "program" | "liftosaur" | "yazio" | "
 export const isStandalone = () =>
   window.matchMedia?.("(display-mode: standalone)").matches || (navigator as { standalone?: boolean }).standalone === true;
 
-function Steps({ items }: { items: React.ReactNode[] }) {
+export function Steps({ items }: { items: React.ReactNode[] }) {
   return (
     <ol className="steps">
       {items.map((t, i) => <li key={i}><span className="n">{i + 1}</span><span>{t}</span></li>)}

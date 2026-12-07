@@ -33,6 +33,7 @@ def test_import_creates_workout_with_sets(session):
     res = import_liftosaur_text(session, SAMPLE)
     assert res.workouts_added == 1 and res.sets_added == 20
     w = session.exec(select(Workout)).one()
+    assert res.workout_ids == [w.id]
     assert w.label == "Haut A · Poussée" and str(w.date) == "2026-12-07" and w.source == "liftosaur"
     assert len(session.exec(select(WorkoutSet).where(WorkoutSet.is_warmup)).all()) == 4
 

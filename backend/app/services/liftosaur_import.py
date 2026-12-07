@@ -25,6 +25,7 @@ class ImportResult:
     sets_added: int = 0
     lower_body_exercises: list[str] = field(default_factory=list)
     already_imported: bool = False
+    workout_ids: list[int] = field(default_factory=list)
 
 
 def _num(v: str | None) -> float | None:

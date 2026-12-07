@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { api, type ImportResult } from "../api";
+import { ClaudeButton } from "./ClaudeButton";
 
 const summary = (r: ImportResult) => {
   if (!r.workouts_added) return "Déjà importée, rien à faire.";
@@ -13,11 +14,13 @@ export function PasteWorkout({ onDone }: { onDone?: () => void }) {
   const qc = useQueryClient();
   const [text, setText] = useState("");
   const [note, setNote] = useState<string | null>(null);
+  const [lastId, setLastId] = useState<number | null>(null);
   const send = useMutation({
     mutationFn: api.importLiftosaurText,
     onSuccess: (r) => {
       qc.invalidateQueries();
       setNote(summary(r));
+      setLastId(r.workout_ids?.length ? r.workout_ids[r.workout_ids.length - 1] : null);
       if (r.workouts_added) {
         setText("");
         onDone?.();
@@ -51,6 +54,12 @@ export function PasteWorkout({ onDone }: { onDone?: () => void }) {
         </button>
       </div>
       {note && <p className="prose" role="status" style={{ marginTop: 10, fontWeight: 600 }}>{note}</p>}
+      {lastId != null && (
+        <div className="paste-claude">
+          <span className="muted">Une analyse par Claude ?</span>
+          <ClaudeButton workoutId={lastId} />
+        </div>
+      )}
     </div>
   );
 }

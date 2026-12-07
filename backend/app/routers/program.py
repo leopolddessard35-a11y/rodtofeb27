@@ -3,6 +3,7 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 from sqlmodel import Session
 
+from ..config import REPO_ROOT
 from ..db import get_session
 from ..services.program import mark_copied, personalized_program, program_days, program_status
 
@@ -23,3 +24,12 @@ class CopiedIn(BaseModel):
 def program_copied(body: CopiedIn, session: Session = Depends(get_session)) -> dict:
     mark_copied(session, body.text)
     return {"ok": True}
+
+
+CLAUDE_INSTRUCTIONS = REPO_ROOT / "docs" / "claude-projet-roadtofeb27.md"
+
+
+@router.get("/claude/instructions")
+def claude_instructions() -> dict:
+    """Instructions for the dedicated Claude project, to paste once into the project settings."""
+    return {"text": CLAUDE_INSTRUCTIONS.read_text(encoding="utf-8")}

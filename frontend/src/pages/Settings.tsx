@@ -1,3 +1,4 @@
+import { CLAUDE_URL_KEY } from "../components/ClaudeButton";
 import { PasteWorkout } from "../components/PasteWorkout";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
@@ -10,7 +11,8 @@ import { AccessPanel } from "../details/Access";
 import { useToast } from "../components/Toast";
 import { fmtDay, fmtNum } from "../format";
 import { GoalsSheet } from "../details/GoalsSheet";
-import { GarminConnect, GuideSheet, ProgramSheet, type GuideId } from "../details/Guides";
+import { GarminConnect, GuideSheet, ProgramSheet, Steps, type GuideId } from "../details/Guides";
+import { copyText } from "../clipboard";
 import { DAYS, DayChips } from "./Onboarding";
 import { ExportButton, SourcesDetail } from "../details/Motivation";
 import { getTheme, setTheme, type ThemeChoice } from "../theme";
@@ -98,11 +100,43 @@ function LiftosaurSheet({ onClose }: { onClose: () => void }) {
         <button className="btn small ghost" style={{ marginTop: 12, marginLeft: 8 }} onClick={() => diagnose.mutate()} disabled={diagnose.isPending}>Diagnostic</button>
         {diag && <pre className="prose muted" style={{ marginTop: 12, whiteSpace: "pre-wrap", wordBreak: "break-all", fontSize: 12 }}>{diag}</pre>}
       </div>
+      <ClaudeSetup />
       <div className="section">
         <h3>Sans doublon</h3>
         <p className="prose muted">Tu peux réimporter le même fichier ou un export complet : les séances déjà connues sont ignorées.</p>
       </div>
     </Sheet>
+  );
+}
+
+function ClaudeSetup() {
+  const toast = useToast();
+  const instr = useQuery({ queryKey: ["claude-instructions"], queryFn: api.claudeInstructions, staleTime: Infinity });
+  const [url, setUrl] = useState(() => localStorage.getItem(CLAUDE_URL_KEY) ?? "");
+  const saveUrl = (v: string) => {
+    setUrl(v);
+    if (v.trim()) localStorage.setItem(CLAUDE_URL_KEY, v.trim());
+    else localStorage.removeItem(CLAUDE_URL_KEY);
+  };
+  const copy = () => instr.data && toast({ text: copyText(instr.data.text) ? "Instructions copiées ✓" : "Copie impossible" });
+  return (
+    <div className="section">
+      <h3>Analyse par Claude</h3>
+      <Steps items={[
+        <>Sur claude.ai : <strong>Projets › Nouveau projet</strong>, nomme-le « RoadToFeb27 ».</>,
+        <>Copie les instructions ci-dessous et colle-les dans <strong>Instructions du projet</strong>.</>,
+        "Colle ici le lien du projet (barre d'adresse) : le bouton l'ouvrira directement.",
+        <>Après chaque séance : <strong>Envoyer à Claude</strong> (après le collage, ou dans Séances), puis colle dans une nouvelle conversation du projet.</>,
+      ]} />
+      <button className="btn small" style={{ marginTop: 12 }} onClick={copy} disabled={!instr.data}>Copier les instructions du projet</button>
+      <label style={{ display: "flex", flexDirection: "column", alignItems: "stretch", marginTop: 14 }}>
+        <span className="muted" style={{ fontSize: 13 }}>Lien du projet Claude</span>
+        <input
+          type="url" inputMode="url" placeholder="https://claude.ai/project/…" value={url}
+          onChange={(e) => saveUrl(e.target.value)} className="paste-box" style={{ marginTop: 6, fontFamily: "inherit" }}
+        />
+      </label>
+    </div>
   );
 }
 

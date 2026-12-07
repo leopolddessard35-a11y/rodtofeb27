@@ -142,6 +142,7 @@ def import_liftosaur_text(session: Session, text: str) -> ImportResult:
                     rpe=s.rpe, duration_s=s.duration_s, is_warmup=s.is_warmup))
                 res.sets_added += 1
         res.workouts_added += 1
+        res.workout_ids.append(w.id)
     res.lower_body_exercises = sorted(lower)
     session.commit()
     return res

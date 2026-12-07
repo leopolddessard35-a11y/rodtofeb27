@@ -1,3 +1,4 @@
+import { ClaudeButton } from "../components/ClaudeButton";
 import { chartAnim } from "../motion";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -124,6 +125,7 @@ export function SessionsDetail({ onClose }: { onClose: () => void }) {
   const toast = useToast();
   const workouts = useQuery({ queryKey: ["workouts"], queryFn: () => api.workouts(40) });
   const [confirmId, setConfirmId] = useState<number | null>(null);
+  const [claudeId, setClaudeId] = useState<number | null>(null);
   const del = useMutation({
     mutationFn: api.deleteWorkout,
     onSuccess: () => {
@@ -151,7 +153,12 @@ export function SessionsDetail({ onClose }: { onClose: () => void }) {
                 <button className="btn small ghost" onClick={() => setConfirmId(null)}>Garder</button>
               </>
             ) : (
-              <button className="btn small ghost" aria-label={`Retirer la séance du ${fmtDay(w.date)}`} onClick={() => setConfirmId(w.id)}>Retirer</button>
+              <>
+                {w.source === "liftosaur" && (claudeId === w.id
+                  ? <ClaudeButton workoutId={w.id} />
+                  : <button className="btn small ghost" aria-label={`Préparer la séance du ${fmtDay(w.date)} pour Claude`} onClick={() => setClaudeId(w.id)}>Claude</button>)}
+                <button className="btn small ghost" aria-label={`Retirer la séance du ${fmtDay(w.date)}`} onClick={() => setConfirmId(w.id)}>Retirer</button>
+              </>
             )}
           </div>
         ))}
