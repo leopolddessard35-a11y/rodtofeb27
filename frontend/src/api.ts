@@ -190,6 +190,8 @@ export interface ImportResult {
 
 export const OFFLINE = "Mac injoignable. Il dort peut-être, ou tu n'es pas sur le même Wi-Fi.";
 
+import type { ScanResult } from "./scanMessage";
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
   try {
@@ -250,7 +252,7 @@ export const api = {
   decide: (id: number, action: "apply" | "dismiss") =>
     request<{ status: string }>(`/api/recommendation/${id}/${action}`, json("POST")),
   importStatus: () => request<{ inbox_ready: boolean; last_auto_import: { at: string; workouts_added: number } | null }>("/api/import/status"),
-  scanNow: () => request<{ files: number; workouts_added: number }>("/api/import/scan", json("POST")),
+  scanNow: () => request<ScanResult>("/api/import/scan", json("POST")),
   garminSync: () => request<GarminStatus>("/api/garmin/sync", json("POST")),
   garminLogin: (body: { email: string; password: string }) =>
     request<{ state: "ok" | "needs_mfa" }>("/api/garmin/login", json("POST", body)),

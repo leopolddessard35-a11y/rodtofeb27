@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import { api } from "../api";
 import { Sheet } from "../components/Sheet";
 import { LoadError } from "../components/LoadError";
+import { scanMessage } from "../scanMessage";
 import { Tile } from "../components/Tile";
 import { AccessPanel } from "../details/Access";
 import { useToast } from "../components/Toast";
@@ -46,7 +47,7 @@ function LiftosaurSheet({ onClose }: { onClose: () => void }) {
     mutationFn: api.scanNow,
     onSuccess: (r) => {
       qc.invalidateQueries();
-      setNote(r.files ? `${r.workouts_added} séance(s) ajoutée(s) ✓` : "Rien de nouveau dans le dossier.");
+      setNote(scanMessage(r));
     },
   });
   const onFiles = (files: FileList | null) => files?.[0] && upload.mutate(files[0]);

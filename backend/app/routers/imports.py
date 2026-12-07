@@ -31,4 +31,5 @@ def import_status(session: Session = Depends(get_session)) -> dict:
 @router.post("/scan")
 def scan_now(session: Session = Depends(get_session)) -> dict:
     cfg = get_settings()
-    return scan_folders(session, [cfg.inbox_dir, cfg.downloads_dir], dedicated=[cfg.inbox_dir], force=True)
+    res = scan_folders(session, [cfg.inbox_dir, cfg.downloads_dir], dedicated=[cfg.inbox_dir], force=True)
+    return {**res, "inbox_ready": cfg.inbox_dir.is_dir()}

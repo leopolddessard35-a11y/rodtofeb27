@@ -5,12 +5,15 @@ size and modification time of every file seen are remembered: a file that has no
 so months of full exports do not get re-read every five minutes.
 """
 import logging
+import shutil
+import subprocess
 from pathlib import Path
 
-from sqlmodel import Session
+from sqlalchemy import func
+from sqlmodel import Session, select
 
 from ..db import kv_get, kv_set
-from ..models import now
+from ..models import Workout, now
 from .liftosaur_json import import_liftosaur_any
 
 log = logging.getLogger(__name__)
@@ -30,6 +33,29 @@ def _candidates(folder: Path, dedicated: bool) -> list[Path]:
     return sorted(f for f in files if f.stat().st_size <= MAX_BYTES)
 
 
+def _icloud_placeholders(folder: Path, dedicated: bool) -> list[Path]:
+    """Files iCloud lists but has not downloaded to the Mac yet (« .name.json.icloud »)."""
+    try:
+        names = [p for p in folder.iterdir() if p.is_file() and p.name.startswith(".") and p.suffix == ".icloud"]
+    except OSError:
+        return []
+    out = []
+    for p in names:
+        real = p.name[1:-len(".icloud")]
+        if Path(real).suffix.lower() in (".csv", ".json") and (dedicated or "liftosaur" in real.lower()):
+            out.append(p.with_name(real))
+    return out
+
+
+def _ask_icloud_to_download(path: Path) -> None:
+    brctl = shutil.which("brctl")
+    if brctl:  # macOS only; harmless if it fails: the next scan retries
+        try:
+            subprocess.run([brctl, "download", str(path)], timeout=10, check=False, capture_output=True)
+        except (OSError, subprocess.SubprocessError):
+            pass
+
+
 SEEN_KEY = "auto_import_seen"
 
 
@@ -43,10 +69,13 @@ def scan_folders(session: Session, folders: list[Path], dedicated: list[Path] | 
     seen: dict[str, list[int]] = kv_get(session, SEEN_KEY, {})
     seen_now: dict[str, list[int]] = {}
     dedicated_set = {Path(d).resolve() for d in (dedicated if dedicated is not None else folders[:1])}
-    files = added = 0
+    files = added = looked = known = waiting = 0
     for folder in folders:
         folder = Path(folder)
         is_dedicated = folder.exists() and folder.resolve() in dedicated_set
+        for pending in _icloud_placeholders(folder, is_dedicated):
+            waiting += 1
+            _ask_icloud_to_download(pending)
         for path in _candidates(folder, is_dedicated):
             key = str(path)
             try:
@@ -55,6 +84,8 @@ def scan_folders(session: Session, folders: list[Path], dedicated: list[Path] | 
                 continue
             if not force and seen.get(key) == sig:
                 seen_now[key] = sig
+                looked += 1
+                known += 1
                 continue
             try:
                 res = import_liftosaur_any(session, path.read_bytes(), path.name)
@@ -66,7 +97,9 @@ def scan_folders(session: Session, folders: list[Path], dedicated: list[Path] | 
                 log.info("Auto-import: %s ignoré (%s)", path.name, e)
                 continue
             seen_now[key] = sig
+            looked += 1
             if res.already_imported:
+                known += 1
                 continue
             files += 1
             added += res.workouts_added
@@ -76,4 +109,6 @@ def scan_folders(session: Session, folders: list[Path], dedicated: list[Path] | 
     if seen_now != seen:
         kv_set(session, SEEN_KEY, seen_now)
     session.commit()
-    return {"files": files, "workouts_added": added}
+    latest = session.exec(select(func.max(Workout.date)).where(Workout.source == "liftosaur")).one()
+    return {"files": files, "workouts_added": added, "seen": looked, "known": known, "waiting_icloud": waiting,
+            "latest_workout": latest.isoformat() if latest else None}

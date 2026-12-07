@@ -15,8 +15,9 @@ def test_imports_liftosaur_files_once(session, tmp_path):
     (inbox / "budget.csv").write_text("a,b\n1,2\n")
     (inbox / "notes.txt").write_text("hello")
     first = scan_folders(session, [inbox, tmp_path / "missing"])
-    assert first == {"files": 1, "workouts_added": 3}
-    assert scan_folders(session, [inbox]) == {"files": 0, "workouts_added": 0}
+    assert (first["files"], first["workouts_added"]) == (1, 3)
+    again = scan_folders(session, [inbox])
+    assert (again["files"], again["workouts_added"]) == (0, 0)
     assert len(session.exec(select(Workout)).all()) == 3
 
 
@@ -48,7 +49,8 @@ def test_unreadable_folder_does_not_crash(session, tmp_path, monkeypatch):
         raise PermissionError("macOS privacy")
 
     monkeypatch.setattr(auto_import.Path, "iterdir", boom)
-    assert scan_folders(session, [tmp_path]) == {"files": 0, "workouts_added": 0}
+    res = scan_folders(session, [tmp_path])
+    assert (res["files"], res["workouts_added"], res["seen"]) == (0, 0, 0)
 
 
 def _counting(monkeypatch):
@@ -117,3 +119,23 @@ def test_upload_has_the_same_size_cap_as_the_scan(client):
 
     big = client.post("/api/import/liftosaur", files={"file": ("big.csv", b"x" * (MAX_BYTES + 1))})
     assert big.status_code == 413
+
+
+def test_scan_reports_known_files_and_the_latest_session(session, tmp_path):
+    (tmp_path / "liftosaur_a.csv").write_bytes(FIX.read_bytes())
+    scan_folders(session, [tmp_path], dedicated=[tmp_path])
+    res = scan_folders(session, [tmp_path], dedicated=[tmp_path], force=True)
+    assert (res["files"], res["seen"], res["known"]) == (0, 1, 1)
+    assert res["latest_workout"] is not None
+
+
+def test_scan_notices_files_icloud_has_not_downloaded_yet(session, tmp_path):
+    (tmp_path / ".liftosaur-2026-12-07.json.icloud").write_bytes(b"")
+    res = scan_folders(session, [tmp_path], dedicated=[tmp_path])
+    assert res["waiting_icloud"] == 1 and res["seen"] == 0
+
+
+def test_scan_endpoint_says_whether_the_folder_exists(client, tmp_path, monkeypatch):
+    monkeypatch.setenv("ROADTOFEB27_INBOX_DIR", str(tmp_path / "absent"))
+    monkeypatch.setenv("ROADTOFEB27_DOWNLOADS_DIR", str(tmp_path / "dl"))
+    assert client.post("/api/import/scan").json()["inbox_ready"] is False
