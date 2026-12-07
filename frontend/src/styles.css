@@ -590,14 +590,52 @@ details.section summary { cursor: pointer; }
   --clear-dark: linear-gradient(160deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 100%), rgba(30, 26, 23, 0.4);
   --orb-1: rgba(240, 102, 42, 0.4); --orb-2: rgba(170, 95, 50, 0.4); --orb-3: rgba(255, 220, 190, 0.1);
 }
-/* a scene with detail behind the glass: soft discs and fine diagonal lines, so the edges have something to bend */
-:root[data-style="clear"] body::after {
-  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+/* warm, soft, abstract scene behind the glass: large blurred patches of peach, caramel and cream */
+:root[data-style="clear"] { --scene-base: #ecd9c6; --tile-2: rgba(255, 255, 255, 0.34); --clear-well: rgba(255, 255, 255, 0.34); }
+:root[data-style="clear"] body { background: var(--scene-base); }
+:root[data-style="clear"] body::before {
+  inset: -20vmax; filter: blur(48px);
   background:
-    radial-gradient(circle at 18% 22%, transparent 0 9vmax, rgba(255, 255, 255, 0.35) 9vmax 9.4vmax, transparent 9.4vmax),
-    radial-gradient(circle at 82% 64%, transparent 0 13vmax, rgba(120, 78, 50, 0.22) 13vmax 13.5vmax, transparent 13.5vmax),
-    repeating-linear-gradient(115deg, rgba(120, 78, 50, 0.1) 0 2px, transparent 2px 30px);
+    radial-gradient(34vmax 30vmax at 82% 8%, rgba(255, 150, 96, 0.75), transparent 70%),
+    radial-gradient(38vmax 34vmax at 6% 30%, rgba(246, 196, 148, 0.85), transparent 70%),
+    radial-gradient(40vmax 32vmax at 70% 52%, rgba(205, 140, 98, 0.5), transparent 70%),
+    radial-gradient(36vmax 32vmax at 14% 80%, rgba(255, 226, 190, 0.9), transparent 70%),
+    radial-gradient(40vmax 34vmax at 88% 94%, rgba(180, 108, 78, 0.55), transparent 70%);
 }
+@media (prefers-color-scheme: dark) {
+  :root[data-style="clear"]:not([data-theme="light"]) { --scene-base: #1a1311; --tile-2: rgba(255, 255, 255, 0.1); }
+  :root[data-style="clear"]:not([data-theme="light"]) body::before {
+    background:
+      radial-gradient(34vmax 30vmax at 82% 8%, rgba(240, 102, 42, 0.5), transparent 70%),
+      radial-gradient(38vmax 34vmax at 6% 30%, rgba(150, 84, 52, 0.55), transparent 70%),
+      radial-gradient(40vmax 32vmax at 70% 52%, rgba(110, 62, 44, 0.5), transparent 70%),
+      radial-gradient(36vmax 32vmax at 14% 80%, rgba(190, 120, 76, 0.35), transparent 70%),
+      radial-gradient(40vmax 34vmax at 88% 94%, rgba(120, 60, 40, 0.5), transparent 70%);
+  }
+}
+:root[data-style="clear"][data-theme="dark"] { --scene-base: #1a1311; --tile-2: rgba(255, 255, 255, 0.1); }
+:root[data-style="clear"][data-theme="dark"] body::before {
+  background:
+    radial-gradient(34vmax 30vmax at 82% 8%, rgba(240, 102, 42, 0.5), transparent 70%),
+    radial-gradient(38vmax 34vmax at 6% 30%, rgba(150, 84, 52, 0.55), transparent 70%),
+    radial-gradient(40vmax 32vmax at 70% 52%, rgba(110, 62, 44, 0.5), transparent 70%),
+    radial-gradient(36vmax 32vmax at 14% 80%, rgba(190, 120, 76, 0.35), transparent 70%),
+    radial-gradient(40vmax 34vmax at 88% 94%, rgba(120, 60, 40, 0.5), transparent 70%);
+}
+/* glass everywhere: controls become translucent wells, popups and inputs are glass too */
+:root[data-style="clear"] .btn:not(.primary):not(.dark), :root[data-style="clear"] .chip, :root[data-style="clear"] .segmented,
+:root[data-style="clear"] .tile .go, :root[data-style="clear"] code {
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.55), inset -1px -1px 0 rgba(255, 255, 255, 0.15);
+}
+:root[data-style="clear"] .toast {
+  background: var(--clear-dark); border: 1px solid var(--hero-border); box-shadow: var(--clear-rim);
+  -webkit-backdrop-filter: blur(6px) saturate(1.5); backdrop-filter: blur(6px) saturate(1.5);
+}
+:root[data-style="clear"] .app.login input {
+  background: var(--clear-fill); border-color: var(--clear-border); box-shadow: var(--clear-rim);
+  -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+}
+:root[data-style="clear"] .skeleton { background: var(--clear-fill); }
 :root[data-style="clear"] .tile, :root[data-style="clear"] .section, :root[data-style="clear"] .preset,
 :root[data-style="clear"] .round:not(.accent):not(.dark) {
   background: var(--clear-fill); border-color: var(--clear-border); box-shadow: var(--clear-rim);
@@ -612,10 +650,10 @@ details.section summary { cursor: pointer; }
   -webkit-backdrop-filter: blur(3px) saturate(1.7); backdrop-filter: blur(3px) saturate(1.7);
 }
 :root[data-style="clear"] .sheet {
-  background: var(--clear-fill), var(--sheet); background-blend-mode: normal;
-  -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6);
+  background: var(--clear-fill); border: 1px solid var(--clear-border); box-shadow: var(--clear-rim);
+  -webkit-backdrop-filter: blur(22px) saturate(1.7) brightness(1.04); backdrop-filter: blur(22px) saturate(1.7) brightness(1.04);
 }
-:root[data-style="clear"] .sheet .section { background: rgba(255, 255, 255, 0.28); }
+:root[data-style="clear"] .sheet .section, :root[data-style="clear"] .sheet .preset { background: var(--clear-well); }
 /* refraction: the lens filter (one per element size) bends the backdrop near the edges */
 :root[data-style="clear"][data-lens] .tile, :root[data-style="clear"][data-lens] .tabbar {
   -webkit-backdrop-filter: var(--lens, blur(0px)) blur(1.5px) saturate(1.7) brightness(1.06);
