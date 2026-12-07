@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { api } from "../api";
+import { api, isQueued } from "../api";
 import { fmtDay, isoToday } from "../format";
 import { Sheet } from "./Sheet";
 import { useToast } from "./Toast";
@@ -29,10 +29,9 @@ export function CompensationSheet({ onClose }: { onClose: () => void }) {
     onSuccess: (w) => {
       qc.invalidateQueries();
       onClose();
-      toast({
-        text: "Séance enregistrée",
-        action: { label: "Annuler", run: () => undo.mutate(w.id) },
-      });
+      toast(isQueued(w)
+        ? { text: "Séance gardée sur l'iPhone, envoyée dès que le Mac répond" }
+        : { text: "Séance enregistrée", action: { label: "Annuler", run: () => undo.mutate(w.id) } });
     },
     onError: () => {}, // shown in the sheet
   });

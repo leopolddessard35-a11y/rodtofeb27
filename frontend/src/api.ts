@@ -220,14 +220,41 @@ export interface ImportResult {
 export const OFFLINE = "Mac injoignable. Il dort peut-être, ou tu n'es pas sur le même Wi-Fi.";
 
 import type { ScanResult } from "./scanMessage";
+import { enqueue, flushOutbox, outbox, queueable, recallGet, rememberGet, setOffline } from "./offline";
+
+const GATEWAY = [502, 503, 504];
+const TIMEOUT_MS = 15_000; // a sleeping Mac behind Tailscale never answers: don't spin forever
+
+/** An entry kept on the phone while the Mac is unreachable (sent as soon as it answers). */
+export const QUEUED_TEXT = "gardé sur l'iPhone, envoyé dès que le Mac répond";
+export const isQueued = (r: unknown): boolean => !!r && typeof r === "object" && (r as { queued?: boolean }).queued === true;
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const method = (init?.method ?? "GET").toUpperCase();
   let res: Response;
+  const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), TIMEOUT_MS) : null;
+  const unreachable = (): T => {
+    setOffline(true);
+    if (method === "GET") {
+      const kept = recallGet(path);
+      if (kept) return kept.data as T;
+    } else if (queueable(method, path) && (init?.body == null || typeof init.body === "string")) {
+      return enqueue(method, path, init?.body as string | undefined) as T;
+    }
+    throw new Error(OFFLINE);
+  };
   try {
-    res = await fetch(path, init);
+    res = await fetch(path, ctrl ? { ...init, signal: ctrl.signal } : init);
   } catch {
-    throw new Error(OFFLINE); // Safari says only "Load failed"
+    return unreachable(); // Safari says only "Load failed"
+  } finally {
+    if (timer) clearTimeout(timer);
   }
+  // Tailscale answers 502 for the app when the Mac is awake but the app is not running.
+  if (GATEWAY.includes(res.status)) return unreachable();
+  setOffline(false);
+  if (outbox().length) void flushOutbox();
   if (res.status === 401 && !path.startsWith("/api/auth/login")) window.dispatchEvent(new Event("rtf27-auth"));
   if (!res.ok) {
     let detail: unknown = "";
@@ -243,7 +270,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     if (typeof detail !== "string") detail = "Donnée refusée par l'app. Vérifie la saisie.";
     throw new Error((detail as string) || "Le serveur n'a pas répondu. Vérifie que l'app tourne sur le Mac.");
   }
-  return res.json() as Promise<T>;
+  const data = (await res.json()) as T;
+  if (method === "GET" && path.startsWith("/api/")) rememberGet(path, data);
+  return data;
 }
 
 const json = (method: string, body?: unknown): RequestInit => ({

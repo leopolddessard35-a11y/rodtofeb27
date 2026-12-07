@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { api } from "../api";
+import { api, isQueued, QUEUED_TEXT } from "../api";
 import { Sheet } from "./Sheet";
 import { useToast } from "./Toast";
 import { Icon } from "./Icons";
@@ -14,10 +14,10 @@ export function RescueSheet({ onClose, onExpress }: { onClose: () => void; onExp
     onSuccess: (w, kind) => {
       qc.invalidateQueries();
       onClose();
-      toast({
-        text: kind === "mini" ? "Minimum fait. Le fil n'est pas coupé" : "Repos validé. Il fait partie du plan",
-        action: { label: "Annuler", run: () => undo.mutate(w.id) },
-      });
+      const text = kind === "mini" ? "Minimum fait. Le fil n'est pas coupé" : "Repos validé. Il fait partie du plan";
+      toast(isQueued(w)
+        ? { text: `${text} (${QUEUED_TEXT})` }
+        : { text, action: { label: "Annuler", run: () => undo.mutate(w.id) } });
     },
   });
   return (

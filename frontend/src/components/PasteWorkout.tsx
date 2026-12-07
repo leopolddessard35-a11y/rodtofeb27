@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { api, type ImportResult } from "../api";
+import { api, isQueued, type ImportResult } from "../api";
 import { ClaudeButton } from "./ClaudeButton";
 
 const summary = (r: ImportResult) => {
@@ -19,6 +19,12 @@ export function PasteWorkout({ onDone }: { onDone?: () => void }) {
     mutationFn: api.importLiftosaurText,
     onSuccess: (r) => {
       qc.invalidateQueries();
+      if (isQueued(r)) {
+        setText("");
+        setLastId(null);
+        setNote("Séance gardée sur l'iPhone : elle sera importée dès que le Mac répond.");
+        return;
+      }
       setNote(summary(r));
       setLastId(r.workout_ids?.length ? r.workout_ids[r.workout_ids.length - 1] : null);
       if (r.workouts_added) {

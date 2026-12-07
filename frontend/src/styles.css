@@ -760,3 +760,11 @@ details.section summary { cursor: pointer; }
   border: 1px solid var(--fring); border-radius: 12px; padding: 12px; min-height: 48px; width: 100%; box-sizing: border-box;
 }
 .form-col input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* ---- Hors ligne : bandeau discret en haut de l'écran ---- */
+.offline-bar { display: flex; flex-direction: column; gap: 8px; margin: 0 0 12px; padding: 12px 14px; border-radius: 18px; background: var(--tile-2); color: var(--ink); border: 1px solid var(--line); font-size: 14px; line-height: 1.35; }
+.offline-row { display: flex; align-items: center; gap: 10px; }
+.offline-row .grow { flex: 1; min-width: 0; }
+.offline-row .btn { flex: none; }
+.offline-list { margin: 0; padding-left: 18px; color: var(--ink-2); }
+.offline-wait { display: block; margin-top: 2px; }

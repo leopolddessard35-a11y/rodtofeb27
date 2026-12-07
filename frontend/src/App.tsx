@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Route, Routes } from "react-router-dom";
 import { api } from "./api";
 import { Login } from "./components/Login";
+import { OfflineBar } from "./components/OfflineBar";
 import { watchForUpdates } from "./freshness";
 import { TabBar } from "./components/TabBar";
 import { Nutrition } from "./pages/Nutrition";
@@ -31,6 +32,7 @@ export function App() {
   if (locked) return <Login onDone={() => auth.refetch()} />;
   return (
     <main className="app">
+      <OfflineBar />
       <Routes>
         <Route path="/" element={<Today />} />
         <Route path="/entrainement" element={<Training />} />

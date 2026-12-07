@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { api } from "../api";
+import { api, isQueued, QUEUED_TEXT } from "../api";
 import { CompensationSheet } from "../components/CompensationSheet";
 import { RescueSheet } from "../components/RescueSheet";
 import { SetupChecklist } from "../components/SetupChecklist";
@@ -35,7 +35,9 @@ export function Today() {
     mutationFn: () => api.logCompensation({ preset_id: "renfo20" }),
     onSuccess: (w) => {
       qc.invalidateQueries();
-      toast({ text: "Renfo enregistré", action: { label: "Annuler", run: () => api.deleteWorkout(w.id).then(() => qc.invalidateQueries()) } });
+      toast(isQueued(w)
+        ? { text: `Renfo ${QUEUED_TEXT}` }
+        : { text: "Renfo enregistré", action: { label: "Annuler", run: () => api.deleteWorkout(w.id).then(() => qc.invalidateQueries()) } });
     },
   });
 

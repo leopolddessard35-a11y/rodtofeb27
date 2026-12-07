@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { api } from "../api";
+import { QUEUED_TEXT, api, isQueued } from "../api";
 import { fmtDay, fmtNum } from "../format";
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -22,9 +22,9 @@ export function WeighInForm() {
   const value = parseKg(kg);
   const save = useMutation({
     mutationFn: api.addWeighin,
-    onSuccess: () => {
+    onSuccess: (r) => {
       qc.invalidateQueries();
-      setNote(`${fmtNum(value ?? 0, 2)} kg enregistré ✓`);
+      setNote(isQueued(r) ? `${fmtNum(value ?? 0, 2)} kg ${QUEUED_TEXT}` : `${fmtNum(value ?? 0, 2)} kg enregistré ✓`);
       setKg("");
       setAt(localNow());
     },

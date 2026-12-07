@@ -2,7 +2,7 @@ import { chartAnim } from "../motion";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { Bar, BarChart, ReferenceLine, Tooltip, XAxis, YAxis } from "recharts";
-import { api } from "../api";
+import { api, isQueued } from "../api";
 import { CountUp } from "../components/CountUp";
 import { Dial } from "../components/Dial";
 import { Sheet } from "../components/Sheet";
@@ -21,10 +21,10 @@ function AddDay({ onClose }: { onClose: () => void }) {
   const [f, setF] = useState({ date: isoToday(), kcal: "", protein: "", carbs: "", fat: "" });
   const save = useMutation({
     mutationFn: api.saveNutrition,
-    onSuccess: () => {
+    onSuccess: (r) => {
       qc.invalidateQueries();
       onClose();
-      toast({ text: "Journée enregistrée ✓" });
+      toast({ text: isQueued(r) ? "Journée gardée sur l'iPhone, envoyée dès que le Mac répond" : "Journée enregistrée ✓" });
     },
   });
   return (
