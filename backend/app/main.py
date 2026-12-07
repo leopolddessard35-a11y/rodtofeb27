@@ -6,14 +6,15 @@ import signal
 from contextlib import asynccontextmanager, suppress
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from .config import REPO_ROOT, get_settings
 from .db import get_engine, init_db
-from .routers import dashboard, export, garmin, imports, nutrition, program, recommendations, widget, workouts, settings as settings_router
+from .services import access
+from .routers import auth, dashboard, export, garmin, imports, nutrition, program, recommendations, widget, workouts, settings as settings_router
 
 DIST = REPO_ROOT / "frontend" / "dist"
 
@@ -98,6 +99,14 @@ def create_app() -> FastAPI:
 
     app = FastAPI(title="RoadToFeb27", lifespan=lifespan)
     app.add_middleware(GZipMiddleware, minimum_size=500)
+
+    @app.middleware("http")
+    async def access_guard(request: Request, call_next):
+        if not access.allowed(request):
+            return JSONResponse({"detail": "Code d'accès requis."}, status_code=401)
+        return await call_next(request)
+
+    app.include_router(auth.router)
     app.include_router(settings_router.router)
     app.include_router(imports.router)
     app.include_router(workouts.router)

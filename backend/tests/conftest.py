@@ -27,5 +27,6 @@ def session(data_dir):
 def client(data_dir):
     from app.main import create_app
 
-    with TestClient(create_app()) as c:
+    # https, as the app is opened through Tailscale: the Garmin password is only accepted over a private channel
+    with TestClient(create_app(), base_url="https://testserver") as c:
         yield c

@@ -160,6 +160,18 @@ tu peux exporter tout l'historique à chaque fois.
 
 Détails : [`widgets/README.md`](../widgets/README.md).
 
+## Étape 12 — Code d'accès (recommandé, 2 min)
+
+Sans code, toute personne sur le même Wi-Fi que le Mac peut ouvrir l'app et exporter tes données.
+Dans l'app : **Réglages › Code d'accès**, choisis 4 à 8 chiffres. Chaque appareil le demande une seule fois, puis s'en souvient.
+
+- Sur le Mac, ouvre l'app avec `http://localhost:8000` : elle ne demande jamais le code.
+- **Après avoir activé le code**, recopie une fois les adresses qui portent une clé : celle du raccourci Yazio
+  (Réglages › Yazio), celle du rappel pesée (Réglages › Guides) et le script du widget (Guides › Widget).
+  Tant que tu n'as pas de code, rien ne change.
+- Code oublié : `~/RoadToFeb27/run.sh access-reset` sur le Mac, puis redéfinis-en un.
+- La connexion Garmin (mot de passe) n'est acceptée que depuis le Mac ou via l'adresse `https://` de Tailscale.
+
 ---
 
 ## Au quotidien

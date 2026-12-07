@@ -9,6 +9,7 @@
 #   ./run.sh demo            ouvre une version DÉMO avec 6 semaines de données fictives
 #   ./run.sh https           adresse https:// sécurisée via Tailscale (voir docs/TAILSCALE.md)
 #   ./run.sh https-off       désactive l'adresse https
+#   ./run.sh access-reset    retire le code d'accès (code oublié)
 #   ./run.sh build           recompile l'interface (nécessite Node ≥ 20)
 #   ./run.sh test            lance les tests
 set -euo pipefail
@@ -137,6 +138,7 @@ case "${1:-serve}" in
     cd "$ROOT/backend"; exec "$VENV/bin/uvicorn" app.main:app --host 0.0.0.0 --port "$PORT" --log-level warning ;;
   https) https_on ;;
   https-off) https_off ;;
+  access-reset) ensure_venv; (cd "$ROOT/backend" && "$VENV/bin/python" -c "from app.services.access import reset; reset()") && echo "Code d'accès retiré : l'app est de nouveau ouverte. Redéfinis un code dans Réglages › Code d'accès." ;;
   build) (cd "$ROOT/frontend" && npm install --silent && npm run build) ;;
   test) ensure_venv; cd "$ROOT/backend" && "$VENV/bin/pytest" -q ;;
   autostart)
@@ -151,5 +153,5 @@ case "${1:-serve}" in
   autostart-off)
     launchctl unload -w "$PLIST" 2>/dev/null || true; rm -f "$PLIST"
     echo "Lancement automatique désactivé." ;;
-  *) sed -n '2,12p' "$0"; exit 1 ;;
+  *) sed -n '2,13p' "$0"; exit 1 ;;
 esac

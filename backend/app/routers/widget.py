@@ -7,6 +7,7 @@ from sqlmodel import Session, select
 from ..config import REPO_ROOT, get_settings, now_local, today
 from ..db import get_session
 from ..models import NutritionDay, Workout
+from ..services import access
 from ..services.consistency import SESSIONS_FOR_HELD
 from ..services.plan import today_plan
 from ..services.reminders import weighin_reminder
@@ -46,4 +47,4 @@ def widget_script(request: Request) -> str:
     """The Scriptable widget, with this Mac's address already filled in."""
     text = (REPO_ROOT / "widgets" / "roadtofeb27-widget.js").read_text(encoding="utf-8")
     base = str(request.base_url).rstrip("/")
-    return text.replace("http://MON-MAC.local:8000", base)
+    return text.replace("http://MON-MAC.local:8000", base).replace("__ACCESS_KEY__", access.automation_key())

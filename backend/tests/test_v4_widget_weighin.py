@@ -52,5 +52,5 @@ def test_widget_feed_is_small_and_complete(client, monkeypatch):
 def test_widget_script_comes_with_the_mac_address(client):
     r = client.get("/api/widget/script", headers={"host": "mon-mac.local:8000"})
     assert r.status_code == 200
-    assert 'http://mon-mac.local:8000' in r.text and "MON-MAC" not in r.text
+    assert '://mon-mac.local:8000' in r.text and "MON-MAC" not in r.text
     assert "Script.setWidget" in r.text

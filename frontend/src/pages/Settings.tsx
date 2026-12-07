@@ -4,6 +4,8 @@ import { api } from "../api";
 import { Sheet } from "../components/Sheet";
 import { LoadError } from "../components/LoadError";
 import { Tile } from "../components/Tile";
+import { useAccessKey, withKey } from "../access";
+import { AccessPanel } from "../details/Access";
 import { useToast } from "../components/Toast";
 import { fmtDay, fmtNum } from "../format";
 import { GoalsSheet } from "../details/GoalsSheet";
@@ -152,7 +154,7 @@ function BackupSheet({ last, icloud, onClose }: { last: string | null; icloud: b
 
 function YazioSheet({ onClose }: { onClose: () => void }) {
   const toast = useToast();
-  const url = `${window.location.origin}/api/nutrition/health`;
+  const url = withKey(`${window.location.origin}/api/nutrition/health`, useAccessKey());
   return (
     <Sheet title="Yazio" onClose={onClose}>
       <div className="section">
@@ -246,7 +248,7 @@ function AppearanceSheet({ onClose }: { onClose: () => void }) {
   );
 }
 
-type Open = null | "liftosaur" | "garmin" | "goals" | "backup" | "yazio" | "appearance" | "planning" | "program" | "guides" | "sources";
+type Open = null | "liftosaur" | "garmin" | "goals" | "backup" | "yazio" | "appearance" | "planning" | "program" | "guides" | "sources" | "access";
 
 export function Settings() {
   const settings = useQuery({ queryKey: ["settings"], queryFn: api.settings });
@@ -319,6 +321,11 @@ export function Settings() {
           <div className="muted">copie quotidienne · export</div>
         </Tile>
 
+        <Tile label="Code d'accès" onOpen={() => setOpen("access")}>
+          <div className="num s" style={{ fontSize: 22 }}>{dash.data?.setup.access ? "Activé ✓" : "Pas de code"}</div>
+          <div className="muted">{dash.data?.setup.access ? "demandé sur chaque appareil" : "recommandé hors de chez toi"}</div>
+        </Tile>
+
         <Tile label="Guides" onOpen={() => setOpen("guides")}>
           <div className="num s" style={{ fontSize: 22 }}>Pas à pas</div>
           <div className="muted">connexions et installation</div>
@@ -338,6 +345,7 @@ export function Settings() {
       {open === "planning" && <PlanningSheet onClose={close} />}
       {open === "program" && <ProgramSheet onClose={close} />}
       {open === "guides" && <GuidesSheet onClose={close} />}
+      {open === "access" && <Sheet title="Code d'accès" onClose={close}><AccessPanel /></Sheet>}
       {open === "sources" && dash.data && <SourcesDetail d={dash.data} onClose={close} />}
     </>
   );

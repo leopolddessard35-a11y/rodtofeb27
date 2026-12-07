@@ -7,6 +7,7 @@ from sqlmodel import Session, select
 from ..config import get_settings, now_local, today
 from ..db import get_session, kv_get
 from ..models import DailyMetric, Workout
+from ..services import access
 from ..services.achievements import fresh_record, milestones, records, sources_status, weekly_review
 from ..services.backup import last_backup
 from ..services.calorie_engine import current_palier, slope_kg_per_week, trend_series
@@ -102,6 +103,7 @@ def dashboard(session: Session = Depends(get_session)) -> dict:
         "onboarded": settings["onboarded"],
         "setup": {
             "goals": settings["onboarded"],
+            "access": access.is_protected(),
             "garmin": garmin_status(session)["state"] == "ok",
             "liftosaur": session.exec(select(Workout.id).where(Workout.source == "liftosaur")).first() is not None,
             "yazio": session.exec(

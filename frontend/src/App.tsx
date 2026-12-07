@@ -1,7 +1,8 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { Route, Routes } from "react-router-dom";
 import { api } from "./api";
+import { Login } from "./components/Login";
 import { TabBar } from "./components/TabBar";
 import { Nutrition } from "./pages/Nutrition";
 import { Onboarding } from "./pages/Onboarding";
@@ -10,12 +11,22 @@ import { Today } from "./pages/Today";
 import { Training } from "./pages/Training";
 
 export function App() {
-  const settings = useQuery({ queryKey: ["settings"], queryFn: api.settings });
+  const qc = useQueryClient();
+  const auth = useQuery({ queryKey: ["auth"], queryFn: api.authStatus, retry: false });
+  useEffect(() => {
+    const again = () => qc.invalidateQueries({ queryKey: ["auth"] });
+    window.addEventListener("rtf27-auth", again);
+    return () => window.removeEventListener("rtf27-auth", again);
+  }, [qc]);
+  const locked = !!auth.data && auth.data.protected && !auth.data.authenticated;
+  const settings = useQuery({ queryKey: ["settings"], queryFn: api.settings, enabled: !locked && !auth.isLoading });
   const [onboarding, setOnboarding] = useState(false);
   // Latch: stays open through its last step even once the goals are saved.
   useEffect(() => {
     if (settings.data && !settings.data.onboarded) setOnboarding(true);
   }, [settings.data?.onboarded]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (auth.isLoading) return null;
+  if (locked) return <Login onDone={() => auth.refetch()} />;
   return (
     <main className="app">
       <Routes>

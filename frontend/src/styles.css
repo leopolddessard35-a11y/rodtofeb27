@@ -516,3 +516,11 @@ details.section summary { cursor: pointer; }
   .countdown .dial { width: 280px !important; }
   .countdown .num.xl { font-size: 64px; }
 }
+
+/* Access code screen */
+.app.login { min-height: 100dvh; display: grid; place-items: center; padding: 24px; }
+.app.login form { width: min(100%, 360px); display: flex; flex-direction: column; gap: 14px; }
+.app.login h1 { margin: 0; }
+.app.login .field { flex-direction: column; align-items: stretch; gap: 8px; }
+.app.login input { width: 100%; font-size: 28px; letter-spacing: 0.4em; text-align: center; min-height: 60px; border: 1px solid var(--line); border-radius: 18px; background: var(--tile); color: var(--ink); padding: 8px 12px; }
+.app.login input:focus { outline: 2px solid var(--accent); }

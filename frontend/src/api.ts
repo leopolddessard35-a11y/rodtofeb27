@@ -112,7 +112,7 @@ export interface Dashboard {
   };
   refuel: Refuel;
   today_plan: TodayPlan;
-  setup: { goals: boolean; garmin: boolean; liftosaur: boolean; yazio: boolean };
+  setup: { goals: boolean; access: boolean; garmin: boolean; liftosaur: boolean; yazio: boolean };
   volume_week: Volume;
   volume_history: ({ week_start: string } & Volume)[];
   key_lifts: KeyLift[];
@@ -197,6 +197,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   } catch {
     throw new Error(OFFLINE); // Safari says only "Load failed"
   }
+  if (res.status === 401 && !path.startsWith("/api/auth/login")) window.dispatchEvent(new Event("rtf27-auth"));
   if (!res.ok) {
     let detail: unknown = "";
     try {
@@ -228,6 +229,13 @@ export const api = {
   nutrition: (days = 28) => request<{ days: NutritionDay[] }>(`/api/nutrition?days=${days}`),
   saveNutrition: (body: { date: string; kcal: number; protein_g?: number | null; carbs_g?: number | null; fat_g?: number | null }) =>
     request<{ saved: number }>("/api/nutrition/manual", json("POST", body)),
+  authStatus: () => request<{ protected: boolean; authenticated: boolean; local: boolean }>("/api/auth/status"),
+  login: (code: string) => request<{ ok: boolean }>("/api/auth/login", json("POST", { code })),
+  logout: () => request<{ ok: boolean }>("/api/auth/logout", json("POST")),
+  setCode: (code: string, current?: string) => request<{ protected: boolean }>("/api/auth/code", json("POST", { code, current })),
+  removeCode: (current?: string) => request<{ protected: boolean }>("/api/auth/code", json("DELETE", { current })),
+  accessKey: () => request<{ key: string }>("/api/auth/key"),
+  rotateKey: () => request<{ key: string }>("/api/auth/key/rotate", json("POST")),
   readCapture: (image: Blob, date?: string) => {
     const body = new FormData();
     body.append("image", image, "capture.png");

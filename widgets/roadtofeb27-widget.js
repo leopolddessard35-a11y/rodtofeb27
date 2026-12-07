@@ -3,6 +3,7 @@
 // 2. Ou laisse-la et mets l'adresse dans le « Parameter » du widget.
 // Hors du Wi-Fi de la maison, le widget affiche les dernières valeurs reçues (avec l'heure).
 
+const KEY = "__ACCESS_KEY__"; // filled in by the app when you copy the script
 const MAC = (args.widgetParameter || "http://MON-MAC.local:8000").replace(/\/+$/, "");
 const ORANGE = new Color("#f0662a");
 const INK = Color.dynamic(new Color("#2a2522"), new Color("#f6efe9"));
@@ -14,7 +15,7 @@ const cache = fm.joinPath(fm.documentsDirectory(), "roadtofeb27-widget.json");
 
 async function load() {
   try {
-    const r = new Request(`${MAC}/api/widget`);
+    const r = new Request(`${MAC}/api/widget${KEY.startsWith("__") ? "" : `?key=${KEY}`}`);
     r.timeoutInterval = 6;
     const data = await r.loadJSON();
     fm.writeString(cache, JSON.stringify(data));

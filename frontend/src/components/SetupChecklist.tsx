@@ -17,6 +17,7 @@ export function SetupChecklist({ d, onGoals }: { d: Dashboard; onGoals: () => vo
     { id: "liftosaur", label: "Première séance envoyée", done: s.liftosaur },
     { id: "yazio", label: "Raccourci Yazio", done: s.yazio },
     { id: "home", label: "App sur l'écran d'accueil", done: isStandalone() },
+    { id: "access", label: "Code d'accès", done: s.access },
   ];
   const left = steps.filter((x) => !x.done).length;
   if (hidden || left === 0) return null;

@@ -1,13 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { api } from "../api";
+import { useAccessKey, withKey } from "../access";
+import { AccessPanel } from "./Access";
 import { Sheet } from "../components/Sheet";
 import { useToast } from "../components/Toast";
 import { copyText } from "../clipboard";
 
 export const PROGRAM_COPIED = "rtf27-program-copied";
 
-export type GuideId = "goals" | "garmin" | "program" | "liftosaur" | "yazio" | "home" | "widget" | "weighin";
+export type GuideId = "goals" | "garmin" | "program" | "liftosaur" | "yazio" | "home" | "widget" | "weighin" | "access";
 
 export const isStandalone = () =>
   window.matchMedia?.("(display-mode: standalone)").matches || (navigator as { standalone?: boolean }).standalone === true;
@@ -129,6 +131,7 @@ const TITLES: Record<GuideId, string> = {
   home: "Sur l'écran d'accueil",
   widget: "Widget iPhone",
   weighin: "Rappel pesée",
+  access: "Code d'accès",
 };
 
 function CopyButton({ label, text, done }: { label: string; text: string | undefined; done: string }) {
@@ -149,7 +152,9 @@ function WidgetScriptCopy() {
 export function GuideSheet({ id, onClose, onGoals }: { id: GuideId; onClose: () => void; onGoals?: () => void }) {
   const toast = useToast();
   if (id === "program") return <ProgramSheet onClose={onClose} />;
-  const url = `${window.location.origin}/api/nutrition/health`;
+  const key = useAccessKey();
+  const url = withKey(`${window.location.origin}/api/nutrition/health`, key);
+  const weighinUrl = withKey(`${window.location.origin}/api/reminders/weighin`, key);
   return (
     <Sheet title={TITLES[id]} onClose={onClose}>
       {id === "goals" && (
@@ -247,11 +252,12 @@ export function GuideSheet({ id, onClose, onGoals }: { id: GuideId; onClose: () 
           </div>
           <div className="section">
             <h3>Adresse à coller</h3>
-            <p className="prose" style={{ wordBreak: "break-all", fontWeight: 600 }}>{`${window.location.origin}/api/reminders/weighin`}</p>
-            <CopyButton label="Copier l'adresse" done="Adresse copiée" text={`${window.location.origin}/api/reminders/weighin`} />
+            <p className="prose" style={{ wordBreak: "break-all", fontWeight: 600 }}>{weighinUrl}</p>
+            <CopyButton label="Copier l'adresse" done="Adresse copiée" text={weighinUrl} />
           </div>
         </>
       )}
+      {id === "access" && <AccessPanel />}
       {id === "home" && (
         <div className="section">
           <Steps items={[

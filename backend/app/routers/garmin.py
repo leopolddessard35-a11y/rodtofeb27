@@ -1,8 +1,9 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
 from sqlmodel import Session
 
 from ..db import get_session
+from ..services import access
 from ..services.garmin_sync import garmin_status, run_sync
 
 router = APIRouter(prefix="/api/garmin", tags=["garmin"])
@@ -33,7 +34,13 @@ class MfaIn(BaseModel):
     code: str
 
 
-@router.post("/login")
+def private_channel(request: Request) -> None:
+    """The Garmin password must not cross the Wi-Fi in clear: only from the Mac or over https."""
+    if not (access.is_local(request) or access.is_https(request)):
+        raise HTTPException(403, "Pour protéger ton mot de passe Garmin, connecte-toi depuis le Mac ou via l'adresse https (Tailscale).")
+
+
+@router.post("/login", dependencies=[Depends(private_channel)])
 async def login(body: LoginIn) -> dict:
     try:
         return await run_in_threadpool(start_login, body.email, body.password)
@@ -41,7 +48,7 @@ async def login(body: LoginIn) -> dict:
         raise HTTPException(400, str(e)) from e
 
 
-@router.post("/mfa")
+@router.post("/mfa", dependencies=[Depends(private_channel)])
 async def mfa(body: MfaIn) -> dict:
     try:
         return await run_in_threadpool(finish_login, body.code)
