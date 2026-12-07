@@ -592,7 +592,7 @@ details.section summary { cursor: pointer; }
 }
 /* warm, soft, abstract scene behind the glass: large blurred patches of peach, caramel and cream */
 :root[data-style="clear"] { --scene-base: #ecd9c6; --tile-2: rgba(255, 255, 255, 0.34); --clear-well: rgba(255, 255, 255, 0.34); }
-:root[data-style="clear"] body { background: var(--scene-base); }
+:root[data-style="clear"] { background: var(--scene-base); }
 :root[data-style="clear"] body::before {
   inset: -20vmax; filter: blur(48px);
   background:
@@ -603,25 +603,11 @@ details.section summary { cursor: pointer; }
     radial-gradient(40vmax 34vmax at 88% 94%, rgba(180, 108, 78, 0.55), transparent 70%);
 }
 @media (prefers-color-scheme: dark) {
-  :root[data-style="clear"]:not([data-theme="light"]) { --scene-base: #1a1311; --tile-2: rgba(255, 255, 255, 0.1); }
-  :root[data-style="clear"]:not([data-theme="light"]) body::before {
-    background:
-      radial-gradient(34vmax 30vmax at 82% 8%, rgba(240, 102, 42, 0.5), transparent 70%),
-      radial-gradient(38vmax 34vmax at 6% 30%, rgba(150, 84, 52, 0.55), transparent 70%),
-      radial-gradient(40vmax 32vmax at 70% 52%, rgba(110, 62, 44, 0.5), transparent 70%),
-      radial-gradient(36vmax 32vmax at 14% 80%, rgba(190, 120, 76, 0.35), transparent 70%),
-      radial-gradient(40vmax 34vmax at 88% 94%, rgba(120, 60, 40, 0.5), transparent 70%);
-  }
+  :root[data-style="clear"]:not([data-theme="light"]) { --scene-base: #1c1b1b; --tile-2: rgba(255, 255, 255, 0.1); }
+  :root[data-style="clear"]:not([data-theme="light"]) body::before { background: #1c1b1b url(/bg-dark.jpg) center top / cover no-repeat; filter: none; inset: 0; }
 }
-:root[data-style="clear"][data-theme="dark"] { --scene-base: #1a1311; --tile-2: rgba(255, 255, 255, 0.1); }
-:root[data-style="clear"][data-theme="dark"] body::before {
-  background:
-    radial-gradient(34vmax 30vmax at 82% 8%, rgba(240, 102, 42, 0.5), transparent 70%),
-    radial-gradient(38vmax 34vmax at 6% 30%, rgba(150, 84, 52, 0.55), transparent 70%),
-    radial-gradient(40vmax 32vmax at 70% 52%, rgba(110, 62, 44, 0.5), transparent 70%),
-    radial-gradient(36vmax 32vmax at 14% 80%, rgba(190, 120, 76, 0.35), transparent 70%),
-    radial-gradient(40vmax 34vmax at 88% 94%, rgba(120, 60, 40, 0.5), transparent 70%);
-}
+:root[data-style="clear"][data-theme="dark"] { --scene-base: #1c1b1b; --tile-2: rgba(255, 255, 255, 0.1); }
+:root[data-style="clear"][data-theme="dark"] body::before { background: #1c1b1b url(/bg-dark.jpg) center top / cover no-repeat; filter: none; inset: 0; }
 /* glass everywhere: controls become translucent wells, popups and inputs are glass too */
 :root[data-style="clear"] .btn:not(.primary):not(.dark), :root[data-style="clear"] .chip, :root[data-style="clear"] .segmented,
 :root[data-style="clear"] .tile .go, :root[data-style="clear"] code {
