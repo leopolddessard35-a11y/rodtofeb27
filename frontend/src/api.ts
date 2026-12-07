@@ -66,7 +66,7 @@ export interface Source {
 
 export interface LiftRecord { exercise: string; label: string; date: string; text: string; e1rm: number }
 
-export interface Milestone { id: string; emoji: string; label: string; done: boolean; progress: number }
+export interface Milestone { id: string; icon: string; label: string; done: boolean; progress: number }
 
 export interface WeeklyReview {
   start: string;
@@ -142,7 +142,7 @@ export interface Preset {
   id: string;
   name: string;
   duration: string;
-  emoji: string;
+  icon: string;
   exercises: { name: string; sets: number; reps?: number; seconds?: number }[];
 }
 

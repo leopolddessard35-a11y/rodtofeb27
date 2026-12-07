@@ -524,3 +524,11 @@ details.section summary { cursor: pointer; }
 .app.login .field { flex-direction: column; align-items: stretch; gap: 8px; }
 .app.login input { width: 100%; font-size: 28px; letter-spacing: 0.4em; text-align: center; min-height: 60px; border: 1px solid var(--line); border-radius: 18px; background: var(--tile); color: var(--ink); padding: 8px 12px; }
 .app.login input:focus { outline: 2px solid var(--accent); }
+
+/* Inline line icons (replace the phone's emoji) */
+.icon { width: 1.1em; height: 1.1em; vertical-align: -0.2em; flex: none; }
+.preset .ico .icon { width: 24px; height: 24px; vertical-align: middle; }
+.milestones .ico .icon { width: 20px; height: 20px; vertical-align: middle; }
+.milestones li.done .ico { color: var(--accent); }
+.badges .icon { width: 22px; height: 22px; color: var(--accent); }
+.refuel .icon { color: var(--accent); }

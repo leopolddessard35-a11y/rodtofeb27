@@ -14,6 +14,7 @@ import { Tile } from "../components/Tile";
 import { useToast } from "../components/Toast";
 import { CaloriesDetail, CountdownDetail, NextSessionDetail, RecoveryDetail, WeekDetail, WeightDetail } from "../details/TodayDetails";
 import { fmtLongToday, fmtNum, fmtSigned, fmtSleep } from "../format";
+import { Icon } from "../components/Icons";
 
 type Open = null | "countdown" | "week" | "weight" | "calories" | "recovery" | "express" | "rescue" | "next" | "goals" | "sources" | "review" | "milestones";
 const ACTIONABLE = ["increase", "decrease", "consolidate"];
@@ -35,7 +36,7 @@ export function Today() {
     mutationFn: () => api.logCompensation({ preset_id: "renfo20" }),
     onSuccess: (w) => {
       qc.invalidateQueries();
-      toast({ text: "Renfo enregistré 🌙", action: { label: "Annuler", run: () => api.deleteWorkout(w.id).then(() => qc.invalidateQueries()) } });
+      toast({ text: "Renfo enregistré", action: { label: "Annuler", run: () => api.deleteWorkout(w.id).then(() => qc.invalidateQueries()) } });
     },
   });
 
@@ -69,7 +70,7 @@ export function Today() {
         </div>
         <div className="head-actions">
           <button className="btn primary head-express" onClick={() => setOpen("express")}>
-            <span aria-hidden>⚡</span> Séance express
+            <Icon name="bolt" /> Séance express
           </button>
           <button className="round" onClick={() => sync.mutate()} aria-label="Synchroniser Garmin" disabled={sync.isPending}>
           <span className={sync.isPending ? "spin" : ""} style={{ display: "inline-block" }}>↻</span>
@@ -83,7 +84,7 @@ export function Today() {
         <section className={`tile wide today ${plan.kind}`}>
           <div className="top">
             <span className="label">Aujourd'hui</span>
-            <span className="chip">{plan.kind === "renfo" ? "🌙 soir léger" : plan.kind === "done" ? "✓ fait" : "💪 séance"}</span>
+            <span className="chip">{plan.kind === "renfo" ? <><Icon name="moon" /> soir léger</> : plan.kind === "done" ? "✓ fait" : <><Icon name="dumbbell" /> séance</>}</span>
           </div>
           <strong className="plan-title">{plan.kind === "seance" ? `Ce soir : ${plan.next_day}` : plan.title}</strong>
           <div className="muted">{plan.kind === "seance" ? plan.text : `${plan.text} Prochaine séance : ${plan.next_day}.`}</div>
@@ -97,13 +98,13 @@ export function Today() {
           {plan.kind === "seance" && nextLifts.length === 0 && (
             <div className="muted">Les cibles par exercice apparaîtront après ta première séance Liftosaur.</div>
           )}
-          {d.refuel.status === "gap" && <div className="refuel">🍽️ {d.refuel.message}</div>}
+          {d.refuel.status === "gap" && <div className="refuel"><Icon name="fork" /> {d.refuel.message}</div>}
           <div className="plan-actions">
             {plan.kind === "renfo" && (
               <button className="btn primary" onClick={() => renfo.mutate()} disabled={renfo.isPending}>Renfo 20 min fait</button>
             )}
             <button className={`btn ${plan.kind === "seance" ? "primary" : ""}`} onClick={() => setOpen("next")}>Voir la séance</button>
-            <button className="btn express-inline" onClick={() => setOpen("express")}>⚡ Express</button>
+            <button className="btn express-inline" onClick={() => setOpen("express")}><Icon name="bolt" /> Express</button>
             {plan.kind !== "done" && <button className="btn ghost" onClick={() => setOpen("rescue")}>Jour sans</button>}
           </div>
         </section>
@@ -156,7 +157,7 @@ export function Today() {
           <div className="num s">{fmtSleep(m?.sleep_seconds)}</div>
           <div className="muted">sommeil</div>
           <span className="spacer" />
-          <div className="muted">⚡ {fmtNum(m?.body_battery_high)} · {fmtNum(m?.steps)} pas</div>
+          <div className="muted"><Icon name="bolt" /> {fmtNum(m?.body_battery_high)} · {fmtNum(m?.steps)} pas</div>
         </Tile>
 
         <MilestonesTile d={d} onOpen={() => setOpen("milestones")} />

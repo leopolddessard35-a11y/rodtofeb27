@@ -11,6 +11,7 @@ import { Tile } from "../components/Tile";
 import { useToast } from "../components/Toast";
 import { ChartBox, tooltipStyle } from "../details/charts";
 import { fmtDay, fmtNum, isoToday } from "../format";
+import { Icon } from "../components/Icons";
 
 const axis = { tickLine: false, axisLine: false, tick: { fontSize: 11 } } as const;
 
@@ -95,7 +96,7 @@ function CaptureButton({ day }: { day: string }) {
           if (f) read.mutate(f);
         }} />
       <button className="btn block" style={{ marginTop: 14 }} disabled={read.isPending} onClick={() => input.current?.click()}>
-        {read.isPending ? "Lecture de la capture…" : "📷 Importer une capture de Yazio"}
+        {read.isPending ? "Lecture de la capture…" : <><Icon name="camera" /> Importer une capture de Yazio</>}
       </button>
       <p className="prose muted" style={{ margin: "8px 6px 0", fontSize: 13 }}>
         Si Santé reste vide : capture le résumé du Journal de Yazio, puis choisis-la ici. La photo est lue puis oubliée, elle n'est pas enregistrée.

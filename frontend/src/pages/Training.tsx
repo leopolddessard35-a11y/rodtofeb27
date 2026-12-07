@@ -9,12 +9,13 @@ import { Tile } from "../components/Tile";
 import { ProgramSheet } from "../details/Guides";
 import { LiftDetail, SessionsDetail, VolumeDetail } from "../details/TrainingDetails";
 import { MUSCLES, fmtDay, fmtNum } from "../format";
+import { Icon } from "../components/Icons";
 
 type Open = null | "volume" | "sessions" | "program" | KeyLift;
 
 function trendLabel(l: KeyLift, recordDates: Set<string>) {
   const s = l.sessions;
-  if (s.length && recordDates.has(`${l.exercise}|${s[s.length - 1].date}`)) return <span className="chip accent">🏆 Record</span>;
+  if (s.length && recordDates.has(`${l.exercise}|${s[s.length - 1].date}`)) return <span className="chip accent"><Icon name="trophy" /> Record</span>;
   if (l.stalled) return <span className="chip accent">Plateau</span>;
   if (s.length > 1 && s[s.length - 1].e1rm > s[0].e1rm) return <span className="chip good">↑ en progrès</span>;
   return null;

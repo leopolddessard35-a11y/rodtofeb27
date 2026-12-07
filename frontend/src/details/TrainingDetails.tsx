@@ -8,6 +8,7 @@ import { Sheet } from "../components/Sheet";
 import { useToast } from "../components/Toast";
 import { MUSCLES, fmtDay, fmtNum } from "../format";
 import { ChartBox, tooltipStyle } from "./charts";
+import { Icon } from "../components/Icons";
 
 const axis = { tickLine: false, axisLine: false, tick: { fontSize: 11 } } as const;
 
@@ -135,7 +136,7 @@ export function SessionsDetail({ onClose }: { onClose: () => void }) {
             <span className="grow">
               <div style={{ fontWeight: 600 }}>{fmtDay(w.date, { weekday: "short", day: "numeric", month: "short" })}</div>
               <div className="muted ellipsis">
-                {w.source === "compensation" ? `⚡ ${w.label}` : w.source === "rescue" ? `🌙 ${w.label}` : w.exercises.map((e) => e.name).join(" · ")}
+                {w.source === "compensation" ? <><Icon name="bolt" /> {w.label}</> : w.source === "rescue" ? <><Icon name="moon" /> {w.label}</> : w.exercises.map((e) => e.name).join(" · ")}
               </div>
             </span>
             {confirmId === w.id ? (

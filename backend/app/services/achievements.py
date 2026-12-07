@@ -83,7 +83,7 @@ def weekly_review(session: Session, t: date, trend: dict[date, float], lifts: li
     week_recs = [r for r in records(lifts or []) if start.isoformat() <= r["date"] <= end.isoformat()]
 
     if week_recs:
-        highlight = f"Record sur {week_recs[0]['label']} : {week_recs[0]['text']} 🏆"
+        highlight = f"Record sur {week_recs[0]['label']} : {week_recs[0]['text']}"
     elif held:
         highlight = "Semaine tenue ✓ Chaque semaine tenue est une brique de plus."
     elif change is not None and change > 0:
@@ -106,9 +106,9 @@ def weekly_review(session: Session, t: date, trend: dict[date, float], lifts: li
 
 # ---------- milestones ----------
 
-def _ms(mid: str, emoji: str, label: str, value: float, goal: float) -> dict:
+def _ms(mid: str, icon: str, label: str, value: float, goal: float) -> dict:
     p = max(0.0, min(1.0, value / goal)) if goal else 0.0
-    return {"id": mid, "emoji": emoji, "label": label, "done": value >= goal, "progress": round(p, 2)}
+    return {"id": mid, "icon": icon, "label": label, "done": value >= goal, "progress": round(p, 2)}
 
 
 def milestones(session: Session, t: date, start: date, weeks: dict, start_kg: float | None,
@@ -116,9 +116,9 @@ def milestones(session: Session, t: date, start: date, weeks: dict, start_kg: fl
     n_sessions = len(session.exec(
         select(Workout.id).where(Workout.date >= start, Workout.date <= t, Workout.source != "rescue")).all())
     gain = (now_kg - start_kg) if start_kg is not None and now_kg is not None else 0.0
-    out = [_ms(f"kg-{k}", "⚖️", f"+{k} kg gagné", round(gain, 2), k) for k in (1, 2, 3)]
-    out += [_ms(f"sessions-{k}", "💪", f"{k} séances", n_sessions, k) for k in (10, 25, 50, 75)]
-    out += [_ms(f"weeks-{k}", "📅", f"{k} semaines tenues", weeks.get("held_count", 0), k) for k in (4, 8, 12)]
-    out += [_ms(f"days-{k}", "🔥", f"{k} jours actifs", weeks.get("active_days_total", 0), k) for k in (30, 60, 100)]
-    out += [_ms(f"record-{k}", "🏆", "Premier record" if k == 1 else f"{k} records", record_count, k) for k in (1, 10)]
+    out = [_ms(f"kg-{k}", "scale", f"+{k} kg gagné", round(gain, 2), k) for k in (1, 2, 3)]
+    out += [_ms(f"sessions-{k}", "dumbbell", f"{k} séances", n_sessions, k) for k in (10, 25, 50, 75)]
+    out += [_ms(f"weeks-{k}", "calendar", f"{k} semaines tenues", weeks.get("held_count", 0), k) for k in (4, 8, 12)]
+    out += [_ms(f"days-{k}", "flame", f"{k} jours actifs", weeks.get("active_days_total", 0), k) for k in (30, 60, 100)]
+    out += [_ms(f"record-{k}", "trophy", "Premier record" if k == 1 else f"{k} records", record_count, k) for k in (1, 10)]
     return out

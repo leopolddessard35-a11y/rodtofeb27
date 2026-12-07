@@ -4,6 +4,7 @@ import { api } from "../api";
 import { fmtDay, isoToday } from "../format";
 import { Sheet } from "./Sheet";
 import { useToast } from "./Toast";
+import { Icon } from "./Icons";
 
 const shift = (iso: string, days: number) => {
   const d = new Date(`${iso}T12:00:00`);
@@ -29,7 +30,7 @@ export function CompensationSheet({ onClose }: { onClose: () => void }) {
       qc.invalidateQueries();
       onClose();
       toast({
-        text: "Séance enregistrée 💪",
+        text: "Séance enregistrée",
         action: { label: "Annuler", run: () => undo.mutate(w.id) },
       });
     },
@@ -75,7 +76,7 @@ export function CompensationSheet({ onClose }: { onClose: () => void }) {
           key={p.id} className="preset" disabled={log.isPending}
           onClick={() => log.mutate({ preset_id: p.id, date, effort: easy ? "easy" : "hard" })}
         >
-          <span className="ico" aria-hidden>{p.emoji}</span>
+          <span className="ico" aria-hidden><Icon name={p.icon} /></span>
           <span className="stack grow" style={{ gap: 2, flex: 1 }}>
             <span style={{ fontWeight: 600, fontSize: 17 }}>{p.name} <span className="muted">· {p.duration}</span></span>
             <span className="muted">{p.exercises.map((e) => e.name.toLowerCase()).join(" · ")}</span>

@@ -7,6 +7,7 @@ import { Sheet } from "../components/Sheet";
 import { useToast } from "../components/Toast";
 import { fmtDay, fmtNum, fmtSigned, fmtSleep } from "../format";
 import { ChartBox, tooltipStyle } from "./charts";
+import { Icon } from "../components/Icons";
 
 type P = { d: Dashboard; onClose: () => void };
 const axis = { tickLine: false, axisLine: false, tick: { fontSize: 11 } } as const;
@@ -144,7 +145,7 @@ export function CaloriesDetail({ d, onClose }: P) {
         <h3>Conseil</h3>
         <p className="prose" style={{ fontWeight: 600 }}>{rec.message}</p>
         {rec.notes.map((t) => <p key={t} className="prose muted">{t}</p>)}
-        {rec.tips.map((t) => <p key={t} className="prose muted">💡 {t}</p>)}
+        {rec.tips.map((t) => <p key={t} className="prose muted"><Icon name="bulb" /> {t}</p>)}
         {rec.id != null && (
           <div style={{ display: "flex", gap: 8, marginTop: 14 }}>
             <button className="btn primary" disabled={decide.isPending} onClick={() => decide.mutate("apply")}>

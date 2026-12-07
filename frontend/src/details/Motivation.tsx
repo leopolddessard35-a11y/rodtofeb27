@@ -4,6 +4,7 @@ import { api } from "../api";
 import { Sheet } from "../components/Sheet";
 import { Tile } from "../components/Tile";
 import { fmtDay, fmtNum, fmtSigned } from "../format";
+import { Icon } from "../components/Icons";
 
 type P = { d: Dashboard; onClose: () => void };
 
@@ -63,7 +64,7 @@ function RecordCard({ r, onThanks }: { r: LiftRecord; onThanks: () => void }) {
     <section className="tile wide full record" aria-live="polite">
       <div className="confetti" aria-hidden>{Array.from({ length: 14 }, (_, i) => <i key={i} style={{ ["--i" as string]: i }} />)}</div>
       <div className="top">
-        <span className="label">Nouveau record 🏆</span>
+        <span className="label"><Icon name="trophy" /> Nouveau record</span>
         <button className="btn small ghost" onClick={onThanks}>Merci !</button>
       </div>
       <strong className="plan-title">{r.label} : {r.text}</strong>
@@ -104,7 +105,7 @@ export function ReviewDetail({ d, onClose }: P) {
       </div>
       {r.records.length > 0 && (
         <div className="section rows">
-          {r.records.map((x) => <div key={x.exercise + x.date}><span className="grow">🏆 {x.label}</span><span className="v">{x.text}</span></div>)}
+          {r.records.map((x) => <div key={x.exercise + x.date}><span className="grow"><Icon name="trophy" /> {x.label}</span><span className="v">{x.text}</span></div>)}
         </div>
       )}
       <div className="section">
@@ -122,12 +123,12 @@ export function MilestonesTile({ d, onOpen }: { d: Dashboard; onOpen: () => void
   return (
     <Tile label="Étapes vers le 1er février" className="wide compact" onOpen={onOpen}>
       <div className="milestone-row">
-        <div className="badges" aria-hidden>{ms.filter((m) => m.done).slice(-6).map((m) => <span key={m.id}>{m.emoji}</span>)}</div>
+        <div className="badges" aria-hidden>{ms.filter((m) => m.done).slice(-6).map((m) => <span key={m.id}><Icon name={m.icon} /></span>)}</div>
         <div className="num s">{done}<small>/ {ms.length}</small></div>
       </div>
       {next && (
         <>
-          <div className="muted">Prochaine : {next.emoji} {next.label} · {Math.round(next.progress * 100)} %</div>
+          <div className="muted">Prochaine : <Icon name={next.icon} /> {next.label} · {Math.round(next.progress * 100)} %</div>
           <div className="meter"><span style={{ width: `${next.progress * 100}%` }} /></div>
         </>
       )}
@@ -145,7 +146,7 @@ export function MilestonesDetail({ d, onClose }: P) {
         <ul className="milestones">
           {d.milestones.map((m) => (
             <li key={m.id} className={m.done ? "done" : ""}>
-              <span className="ico" aria-hidden>{m.done ? m.emoji : "○"}</span>
+              <span className="ico" aria-hidden>{m.done ? <Icon name={m.icon} /> : "○"}</span>
               <span className="grow">
                 <span>{m.label}</span>
                 {!m.done && <span className="meter"><span style={{ width: `${m.progress * 100}%` }} /></span>}
