@@ -1,6 +1,6 @@
 from dataclasses import asdict
 
-from fastapi import APIRouter, Depends, HTTPException, UploadFile
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, UploadFile
 from pydantic import BaseModel, Field
 from sqlmodel import Session
 
@@ -29,11 +29,25 @@ class TextIn(BaseModel):
 
 
 @router.post("/liftosaur-text")
-def import_liftosaur_pasted(body: TextIn, session: Session = Depends(get_session)) -> dict:
+def import_liftosaur_pasted(body: TextIn, tasks: BackgroundTasks, session: Session = Depends(get_session)) -> dict:
     try:
-        return asdict(import_liftosaur_text(session, body.text))
+        res = asdict(import_liftosaur_text(session, body.text))
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e)) from e
+    if res["workouts_added"]:
+        tasks.add_task(_notify_now)
+    return res
+
+
+def _notify_now() -> None:
+    """Mail/push right away rather than at the next 5-minute check."""
+    from sqlmodel import Session as S
+
+    from ..db import get_engine
+    from ..services.notify import run_notifications
+
+    with S(get_engine()) as s:
+        run_notifications(s)
 
 
 @router.get("/status")

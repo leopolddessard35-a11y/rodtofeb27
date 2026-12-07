@@ -184,6 +184,17 @@ export interface NutritionDay {
   source: string;
 }
 
+export interface NotifyConfig {
+  channel: "none" | "gmail" | "ntfy";
+  gmail_user: string;
+  gmail_to: string;
+  ntfy_topic: string;
+  events: { session: boolean; program: boolean; weighin: boolean };
+  has_password: boolean;
+  last_error: string | null;
+  last_sent: string | null;
+}
+
 export interface WeighInRow {
   id: number;
   at: string;
@@ -284,6 +295,9 @@ export const api = {
   weighins: () => request<WeighInRow[]>("/api/weighins"),
   addWeighin: (body: { weight_kg: number; at: string }) => request<{ id: number }>("/api/weighins", json("POST", body)),
   deleteWeighin: (id: number) => request<{ ok: boolean }>(`/api/weighins/${id}`, json("DELETE")),
+  notify: () => request<NotifyConfig>("/api/notify"),
+  saveNotify: (body: Partial<NotifyConfig> & { gmail_password?: string }) => request<NotifyConfig>("/api/notify", json("PUT", body)),
+  testNotify: () => request<{ ok: boolean }>("/api/notify/test", json("POST")),
   programCopied: (text: string) => request<{ ok: boolean }>("/api/program/copied", json("POST", { text })),
   importLiftosaurText: (text: string) => request<ImportResult>("/api/import/liftosaur-text", json("POST", { text })),
   importLiftosaur: (file: File) => {

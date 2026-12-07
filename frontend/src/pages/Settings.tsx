@@ -1,3 +1,4 @@
+import { NotifySheet } from "../details/NotifySheet";
 import { CLAUDE_URL_KEY } from "../components/ClaudeButton";
 import { PasteWorkout } from "../components/PasteWorkout";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -290,12 +291,13 @@ function AppearanceSheet({ onClose }: { onClose: () => void }) {
   );
 }
 
-type Open = null | "liftosaur" | "garmin" | "goals" | "backup" | "appearance" | "planning" | "program" | "guides" | "sources" | "access";
+type Open = null | "notify" | "liftosaur" | "garmin" | "goals" | "backup" | "appearance" | "planning" | "program" | "guides" | "sources" | "access";
 
 export function Settings() {
   const settings = useQuery({ queryKey: ["settings"], queryFn: api.settings });
   const dash = useQuery({ queryKey: ["dashboard"], queryFn: api.dashboard });
   const status = useQuery({ queryKey: ["import-status"], queryFn: api.importStatus });
+  const notify = useQuery({ queryKey: ["notify"], queryFn: api.notify });
   const server = useQuery({ queryKey: ["version"], queryFn: api.version, retry: false });
   const [open, setOpen] = useState<Open>(null);
   const close = () => setOpen(null);
@@ -336,6 +338,11 @@ export function Settings() {
         <Tile label="Garmin" onOpen={() => setOpen("garmin")}>
           <div className="num s" style={{ fontSize: 22 }}><span className={`status-dot ${g?.state === "ok" ? "ok" : ""}`} />{g?.state === "ok" ? "Connecté" : "À connecter"}</div>
           <div className="muted">synchro {ago(g?.last_sync)}</div>
+        </Tile>
+
+        <Tile label="Notifications" className="wide compact" onOpen={() => setOpen("notify")}>
+          <div className="num s" style={{ fontSize: 22 }}>{notify.data?.channel === "gmail" ? "Gmail" : notify.data?.channel === "ntfy" ? "ntfy" : "Désactivées"}</div>
+          <div className="muted">{notify.data?.last_error ? "dernier envoi raté : touche pour voir" : notify.data?.channel && notify.data.channel !== "none" ? "séances, programme à recopier" : "un mail ou une notif après chaque séance"}</div>
         </Tile>
 
         <Tile label="Objectifs" dark className="wide compact" onOpen={() => setOpen("goals")}>
@@ -385,6 +392,7 @@ export function Settings() {
       </div>
 
       {open === "liftosaur" && <LiftosaurSheet onClose={close} />}
+      {open === "notify" && <NotifySheet onClose={close} />}
       {open === "garmin" && <GarminSheet onClose={close} />}
       {open === "goals" && <GoalsSheet onClose={close} />}
       {open === "backup" && <BackupSheet last={dash.data?.last_backup ?? null} icloud={!!status.data?.inbox_ready} onClose={close} />}
