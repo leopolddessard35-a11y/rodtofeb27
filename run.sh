@@ -7,6 +7,8 @@
 #   ./run.sh autostart       lance l'app automatiquement à l'ouverture de session (macOS)
 #   ./run.sh autostart-off   désactive le lancement automatique
 #   ./run.sh demo            ouvre une version DÉMO avec 6 semaines de données fictives
+#   ./run.sh https           adresse https:// sécurisée via Tailscale (voir docs/TAILSCALE.md)
+#   ./run.sh https-off       désactive l'adresse https
 #   ./run.sh build           recompile l'interface (nécessite Node ≥ 20)
 #   ./run.sh test            lance les tests
 set -euo pipefail
@@ -63,6 +65,34 @@ serve() {
   exec "$VENV/bin/uvicorn" app.main:app --host 0.0.0.0 --port "$PORT" --log-level warning
 }
 
+tailscale_cli() {
+  for t in tailscale /Applications/Tailscale.app/Contents/MacOS/Tailscale; do
+    if command -v "$t" >/dev/null 2>&1 || [ -x "$t" ]; then echo "$t"; return 0; fi
+  done
+  return 1
+}
+
+https_on() {
+  local ts name
+  ts="$(tailscale_cli)" || { echo "❌ Tailscale n'est pas installé sur ce Mac. Suis docs/TAILSCALE.md (étape 1)."; exit 1; }
+  if ! "$ts" status >/dev/null 2>&1; then
+    echo "❌ Tailscale n'est pas connecté. Ouvre l'app Tailscale (icône dans la barre des menus) et connecte-toi."; exit 1
+  fi
+  if ! "$ts" serve --bg "$PORT"; then
+    echo "❌ Tailscale a refusé. Active d'abord « HTTPS Certificates » dans la console Tailscale (docs/TAILSCALE.md, étape 2)."; exit 1
+  fi
+  ensure_venv
+  name="$("$ts" status --json | "$VENV/bin/python" -c 'import json,sys; print(json.load(sys.stdin)["Self"]["DNSName"].rstrip("."))')"
+  echo "✅ Adresse sécurisée : https://$name"
+  echo "   Ouvre-la dans Safari sur l'iPhone (Tailscale doit être activé dessus), puis « Sur l'écran d'accueil »."
+}
+
+https_off() {
+  local ts
+  ts="$(tailscale_cli)" || { echo "Tailscale n'est pas installé : rien à désactiver."; exit 0; }
+  "$ts" serve reset && echo "Adresse https désactivée (l'adresse http://….local reste valable)."
+}
+
 ensure_inbox() {
   if [ -d "$ICLOUD" ]; then
     mkdir -p "$ICLOUD/RoadToFeb27"
@@ -101,6 +131,8 @@ case "${1:-serve}" in
     [ -f "$ROADTOFEB27_DATA_DIR/roadtofeb27.sqlite" ] || "$VENV/bin/python" "$ROOT/backend/scripts/seed_demo.py"
     PORT="${PORT:-8001}"; echo "🧪 Mode DÉMO (données fictives, séparées des tiennes)."; lan_url
     cd "$ROOT/backend"; exec "$VENV/bin/uvicorn" app.main:app --host 0.0.0.0 --port "$PORT" --log-level warning ;;
+  https) https_on ;;
+  https-off) https_off ;;
   build) (cd "$ROOT/frontend" && npm install --silent && npm run build) ;;
   test) ensure_venv; cd "$ROOT/backend" && "$VENV/bin/pytest" -q ;;
   autostart)
@@ -115,5 +147,5 @@ case "${1:-serve}" in
   autostart-off)
     launchctl unload -w "$PLIST" 2>/dev/null || true; rm -f "$PLIST"
     echo "Lancement automatique désactivé." ;;
-  *) sed -n '2,10p' "$0"; exit 1 ;;
+  *) sed -n '2,12p' "$0"; exit 1 ;;
 esac

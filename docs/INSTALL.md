@@ -84,6 +84,9 @@ Fais pareil sur l'iPad.
 
 ✅ Vérifie : dans « Bien démarrer », la ligne « App sur l'écran d'accueil » est cochée (depuis l'icône).
 
+Safari signale cette adresse `http://` comme « non sécurisée » et met quelques secondes à s'ouvrir.
+Pour une adresse `https://` sans avertissement, suis [`docs/TAILSCALE.md`](TAILSCALE.md) (10 min, facultatif).
+
 ## Étape 7 — Connecter Garmin (1 min)
 
 Dans l'app : **Bien démarrer › Garmin connecté**, ou bien **Réglages › Garmin**.
@@ -180,8 +183,7 @@ puis active **« Empêcher la suspension automatique lorsque l'écran est étein
 
 - Sans le Mac, tu ne perds rien. Fais tes séances dans Liftosaur et exporte-les dans iCloud comme d'habitude.
   Yazio continue d'écrire dans Santé, et le raccourci renvoie toujours 14 jours. Tout s'importe au retour.
-- Pour consulter l'app loin de chez toi, installe **Tailscale** (gratuit) sur le Mac et l'iPhone,
-  puis ouvre `http://<nom-du-mac>:8000` dans Safari.
+- Pour consulter l'app loin de chez toi, installe **Tailscale** : voir [`docs/TAILSCALE.md`](TAILSCALE.md).
 
 ## En cas de souci
 
