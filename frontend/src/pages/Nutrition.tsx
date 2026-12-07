@@ -210,13 +210,6 @@ export function Nutrition() {
           </Dial>
         </Tile>
 
-        <Tile label="Protéines" onOpen={() => setOpen("protein")}>
-          <div className="num s"><CountUp value={n.avg_protein_7d} format={(v) => fmtNum(v)} /><small>g</small></div>
-          <div className="muted">sur {fmtNum(n.protein_target_g)} g · G {fmtNum(n.avg_carbs_7d)} · L {fmtNum(n.avg_fat_7d)}</div>
-          <span className="spacer" />
-          <div className="meter"><span style={{ width: `${pRatio * 100}%`, background: "var(--hero)" }} /></div>
-        </Tile>
-
         <Tile label="Aujourd'hui" className="wide compact" onOpen={() => setOpen("kcal")}>
           <div className="macros">
             <span><b>{fmtNum(n.today.kcal)}</b><small>kcal</small></span>
@@ -229,6 +222,13 @@ export function Nutrition() {
               : n.today.kcal == null ? "Pas encore reçu de Yazio aujourd'hui."
               : n.today.gap != null && n.today.gap > 0 ? `Encore ${fmtNum(n.today.gap)} kcal d'ici ce soir.` : "Objectif du jour atteint ✓"}
           </div>
+        </Tile>
+
+        <Tile label="Protéines" onOpen={() => setOpen("protein")}>
+          <div className="num s"><CountUp value={n.avg_protein_7d} format={(v) => fmtNum(v)} /><small>g</small></div>
+          <div className="muted">sur {fmtNum(n.protein_target_g)} g · G {fmtNum(n.avg_carbs_7d)} · L {fmtNum(n.avg_fat_7d)}</div>
+          <span className="spacer" />
+          <div className="meter"><span style={{ width: `${pRatio * 100}%`, background: "var(--hero)" }} /></div>
         </Tile>
 
         <Tile label="Journées notées" onOpen={() => setOpen("logged")}>
