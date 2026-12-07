@@ -13,6 +13,7 @@ import { GarminConnect, GuideSheet, ProgramSheet, type GuideId } from "../detail
 import { DAYS, DayChips } from "./Onboarding";
 import { ExportButton, SourcesDetail } from "../details/Motivation";
 import { getTheme, setTheme, type ThemeChoice } from "../theme";
+import { getStyle, refractionSupported, setStyle, type StyleChoice } from "../glass";
 
 const THEMES: { id: ThemeChoice; label: string }[] = [
   { id: "auto", label: "Auto" },
@@ -235,6 +236,7 @@ function GuidesSheet({ onClose }: { onClose: () => void }) {
 
 function AppearanceSheet({ onClose }: { onClose: () => void }) {
   const [theme, setThemeState] = useState<ThemeChoice>(getTheme());
+  const [style, setStyleState] = useState<StyleChoice>(getStyle());
   return (
     <Sheet title="Apparence" onClose={onClose}>
       <div className="section">
@@ -244,6 +246,17 @@ function AppearanceSheet({ onClose }: { onClose: () => void }) {
           ))}
         </div>
         <p className="prose muted" style={{ marginTop: 12 }}>Auto suit le réglage de l'appareil. Le choix est propre à chaque appareil (Mac, iPhone).</p>
+      </div>
+      <div className="section">
+        <h3>Style</h3>
+        <div className="segmented" role="group" aria-label="Style">
+          {([["normal", "Normal"], ["clear", "Verre"]] as const).map(([id, label]) => (
+            <button key={id} aria-pressed={style === id} onClick={() => { setStyle(id); setStyleState(id); }}>{label}</button>
+          ))}
+        </div>
+        <p className="prose muted" style={{ marginTop: 12 }}>
+          Verre : surfaces transparentes aux bords brillants.{refractionSupported() ? " Les bords déforment aussi le fond, comme une vraie vitre." : " Sur Safari et iPhone, les bords brillants remplacent la déformation du fond, que ces navigateurs ne savent pas faire."}
+        </p>
       </div>
     </Sheet>
   );

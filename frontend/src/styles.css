@@ -557,3 +557,70 @@ details.section summary { cursor: pointer; }
 .recent .r-sets { font-size: 12px; color: var(--ink-2); }
 
 .checklist.section { padding: 4px 16px; margin-bottom: 12px; }
+
+/* ======================================================================
+   Style "Verre" (clear glass): almost transparent surfaces, a thin blur, bright specular rims.
+   With data-lens (Chromium) the backdrop is also refracted at the edges by an SVG displacement map
+   (see glass.ts); elsewhere the rim highlights carry the effect.
+   ====================================================================== */
+:root[data-style="clear"] {
+  --clear-fill: linear-gradient(160deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.08) 55%, rgba(255, 255, 255, 0.16) 100%);
+  --clear-border: rgba(255, 255, 255, 0.55);
+  --clear-rim:
+    inset 1.5px 1.5px 0 rgba(255, 255, 255, 0.85), inset -1px -1px 0 rgba(255, 255, 255, 0.3),
+    inset 0 0 22px rgba(255, 255, 255, 0.22), 0 14px 34px rgba(70, 45, 25, 0.16), 0 2px 6px rgba(70, 45, 25, 0.1);
+  --clear-dark: linear-gradient(160deg, rgba(66, 52, 44, 0.86) 0%, rgba(34, 29, 26, 0.8) 100%);
+  --orb-1: rgba(240, 102, 42, 0.5);
+  --orb-2: rgba(214, 150, 96, 0.55);
+  --orb-3: rgba(92, 62, 44, 0.3);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-style="clear"]:not([data-theme="light"]) {
+    --clear-fill: linear-gradient(160deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.03) 55%, rgba(255, 255, 255, 0.07) 100%);
+    --clear-border: rgba(255, 255, 255, 0.2);
+    --clear-rim: inset 1.5px 1.5px 0 rgba(255, 255, 255, 0.4), inset -1px -1px 0 rgba(255, 255, 255, 0.1), inset 0 0 22px rgba(255, 255, 255, 0.06), 0 14px 34px rgba(0, 0, 0, 0.4);
+    --clear-dark: linear-gradient(160deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 100%), rgba(30, 26, 23, 0.4);
+    --orb-1: rgba(240, 102, 42, 0.4); --orb-2: rgba(170, 95, 50, 0.4); --orb-3: rgba(255, 220, 190, 0.1);
+  }
+}
+:root[data-style="clear"][data-theme="dark"] {
+  --clear-fill: linear-gradient(160deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.03) 55%, rgba(255, 255, 255, 0.07) 100%);
+  --clear-border: rgba(255, 255, 255, 0.2);
+  --clear-rim: inset 1.5px 1.5px 0 rgba(255, 255, 255, 0.4), inset -1px -1px 0 rgba(255, 255, 255, 0.1), inset 0 0 22px rgba(255, 255, 255, 0.06), 0 14px 34px rgba(0, 0, 0, 0.4);
+  --clear-dark: linear-gradient(160deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 100%), rgba(30, 26, 23, 0.4);
+  --orb-1: rgba(240, 102, 42, 0.4); --orb-2: rgba(170, 95, 50, 0.4); --orb-3: rgba(255, 220, 190, 0.1);
+}
+/* a scene with detail behind the glass: soft discs and fine diagonal lines, so the edges have something to bend */
+:root[data-style="clear"] body::after {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(circle at 18% 22%, transparent 0 9vmax, rgba(255, 255, 255, 0.35) 9vmax 9.4vmax, transparent 9.4vmax),
+    radial-gradient(circle at 82% 64%, transparent 0 13vmax, rgba(120, 78, 50, 0.22) 13vmax 13.5vmax, transparent 13.5vmax),
+    repeating-linear-gradient(115deg, rgba(120, 78, 50, 0.1) 0 2px, transparent 2px 30px);
+}
+:root[data-style="clear"] .tile, :root[data-style="clear"] .section, :root[data-style="clear"] .preset,
+:root[data-style="clear"] .round:not(.accent):not(.dark) {
+  background: var(--clear-fill); border-color: var(--clear-border); box-shadow: var(--clear-rim);
+  -webkit-backdrop-filter: blur(3px) saturate(1.7) brightness(1.06); backdrop-filter: blur(3px) saturate(1.7) brightness(1.06);
+}
+:root[data-style="clear"] .tile.dark, :root[data-style="clear"] .pill {
+  background: var(--clear-dark); border-color: var(--hero-border); box-shadow: var(--clear-rim);
+  -webkit-backdrop-filter: blur(3px) saturate(1.5); backdrop-filter: blur(3px) saturate(1.5);
+}
+:root[data-style="clear"] .tabbar {
+  background: var(--clear-fill); border: 1px solid var(--clear-border); box-shadow: var(--clear-rim);
+  -webkit-backdrop-filter: blur(3px) saturate(1.7); backdrop-filter: blur(3px) saturate(1.7);
+}
+:root[data-style="clear"] .sheet {
+  background: var(--clear-fill), var(--sheet); background-blend-mode: normal;
+  -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6);
+}
+:root[data-style="clear"] .sheet .section { background: rgba(255, 255, 255, 0.28); }
+/* refraction: the lens filter (one per element size) bends the backdrop near the edges */
+:root[data-style="clear"][data-lens] .tile, :root[data-style="clear"][data-lens] .tabbar {
+  -webkit-backdrop-filter: var(--lens, blur(0px)) blur(1.5px) saturate(1.7) brightness(1.06);
+  backdrop-filter: var(--lens, blur(0px)) blur(1.5px) saturate(1.7) brightness(1.06);
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root[data-style="clear"] .tile, :root[data-style="clear"] .tabbar, :root[data-style="clear"] .section { background: var(--tile); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
