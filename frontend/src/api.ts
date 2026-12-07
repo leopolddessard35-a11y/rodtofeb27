@@ -205,6 +205,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     } catch {
       /* not json */
     }
+    if (res.status === 405 || (res.status === 404 && detail === "Not Found")) {
+      // Pages à jour mais serveur resté sur l'ancien code (mise à jour manuelle sans redémarrage).
+      throw new Error("Le serveur du Mac n'est pas à jour. Redémarre-le : ./run.sh autostart-off puis ./run.sh autostart.");
+    }
     if (typeof detail !== "string") detail = "Donnée refusée par l'app. Vérifie la saisie.";
     throw new Error((detail as string) || "Le serveur n'a pas répondu. Vérifie que l'app tourne sur le Mac.");
   }
