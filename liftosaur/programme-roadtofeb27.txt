@@ -38,11 +38,11 @@ Hanging Knee Raise / 3x8-15 / 60s
 
 // **Volume.** Un peu plus de répétitions, mêmes exercices clés.
 ## Haut C · Volume
-Incline Bench Press, Dumbbell / 3x8 / 18kg / 120s / progress: dp(2kg, 8, 12)
+Incline Bench Press, Dumbbell / 3x8 / 18kg / 120s / progress: dp(2kg, 6, 10)
 // Prise supination (paumes vers toi).
 Chin Up / 3x6-12 / 120s
 Arnold Press / 3x8 / 12kg / 90s / progress: dp(2kg, 8, 12)
-Bent Over One Arm Row / 3x8 / 22kg / 90s / progress: dp(2kg, 8, 12)
+Bent Over One Arm Row / 3x8 / 22kg / 90s / progress: dp(2kg, 6, 10)
 // Élastique sous les pieds, debout bien droit.
 Lateral Raise, Band / 3x15-20 / 45s
 Bicep Curl / 3x10 / 10kg / 60s / progress: dp(2kg, 10, 15)
