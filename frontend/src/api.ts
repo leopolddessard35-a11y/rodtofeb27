@@ -118,6 +118,7 @@ export interface Dashboard {
   volume_history: ({ week_start: string } & Volume)[];
   key_lifts: KeyLift[];
   stall_alert: { exercise: string; message: string } | null;
+  fatigue: import("./fatigue").FatigueOverview;
   latest_metrics: {
     date: string;
     weight_kg: number | null;

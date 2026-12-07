@@ -7,11 +7,13 @@ import { Spark } from "../components/Spark";
 import { LoadError } from "../components/LoadError";
 import { Tile } from "../components/Tile";
 import { ProgramSheet } from "../details/Guides";
+import { FatigueDetail } from "../details/FatigueDetail";
+import { statusText } from "../fatigue";
 import { LiftDetail, SessionsDetail, VolumeDetail } from "../details/TrainingDetails";
 import { MUSCLES, fmtDay, fmtNum } from "../format";
 import { Icon } from "../components/Icons";
 
-type Open = null | "volume" | "sessions" | "program" | KeyLift;
+type Open = null | "volume" | "sessions" | "program" | "fatigue" | KeyLift;
 
 function trendLabel(l: KeyLift, recordDates: Set<string>) {
   const s = l.sessions;
@@ -93,6 +95,19 @@ export function Training() {
           </div>
         </Tile>
 
+        <Tile label="Fatigue musculaire" className="wide" onOpen={() => setOpen("fatigue")}>
+          <ul className="fat-rows">
+            {d.fatigue.muscles.map((m) => (
+              <li key={m.muscle}>
+                <span className="fl">{m.label}</span>
+                <span className={`fat-t ${m.status}`}>{statusText(m)}</span>
+                <span className="fat-track" aria-hidden><span className={`l-${m.status}`} style={{ width: `${Math.max(3, m.fatigue)}%` }} /></span>
+              </li>
+            ))}
+          </ul>
+          <div className="muted">Estimation d'après tes séries. Touche pour voir jour par jour.</div>
+        </Tile>
+
         <Tile label="Dernières séances" className="wide" onOpen={() => setOpen("sessions")}>
           {recent.length === 0 && <div className="muted">Importe Liftosaur dans Réglages.</div>}
           <ul className="recent">
@@ -134,6 +149,7 @@ export function Training() {
       </div>
 
       {open === "volume" && <VolumeDetail d={d} onClose={close} />}
+      {open === "fatigue" && <FatigueDetail d={d} onClose={close} />}
       {open === "sessions" && <SessionsDetail onClose={close} />}
       {open === "program" && <ProgramSheet onClose={close} />}
       {open && typeof open === "object" && <LiftDetail l={open} onClose={close} />}

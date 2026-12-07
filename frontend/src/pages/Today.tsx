@@ -94,6 +94,17 @@ export function Today() {
             <span className="chip">{plan.kind === "renfo" ? <><Icon name="moon" /> soir léger</> : plan.kind === "done" ? "✓ fait" : <><Icon name="dumbbell" /> séance</>}</span>
           </div>
           <strong className="plan-title">{plan.kind === "seance" ? `Ce soir : ${plan.next_day}` : plan.title}</strong>
+          {plan.kind === "seance" && (() => {
+            const fresh = d.fatigue.muscles.filter((x) => x.status === "ready").map((x) => x.label);
+            const spared = d.fatigue.muscles.filter((x) => x.status !== "ready").map((x) => x.label);
+            return fresh.length || spared.length ? (
+              <div className="muted">
+                {fresh.length > 0 && <>Prêts : {fresh.join(", ")}</>}
+                {fresh.length > 0 && spared.length > 0 && " · "}
+                {spared.length > 0 && <>Encore sollicités : {spared.join(", ")}</>}
+              </div>
+            ) : null;
+          })()}
           <div className="plan-actions">
             {plan.kind === "renfo" && (
               <button className="btn primary" onClick={() => renfo.mutate()} disabled={renfo.isPending}>Renfo 20 min fait</button>

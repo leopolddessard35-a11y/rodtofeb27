@@ -12,6 +12,7 @@ from ..services.achievements import fresh_record, milestones, records, sources_s
 from ..services.backup import last_backup
 from ..services.calorie_engine import current_palier, slope_kg_per_week, trend_series
 from ..services.consistency import message_of_day, weeks_summary
+from ..services.fatigue import fatigue_overview
 from ..services.garmin_sync import garmin_status
 from ..services.plan import today_plan
 from ..services.progression import key_lift_history, stall_alert
@@ -97,6 +98,7 @@ def dashboard(session: Session = Depends(get_session)) -> dict:
         "volume_history": volume_history(session, t, 8),
         "key_lifts": lifts,
         "stall_alert": stall_alert(lifts),
+        "fatigue": fatigue_overview(session, now_local().replace(tzinfo=None)),
         "latest_metrics": latest.model_dump(mode="json") if latest else None,
         "recent_metrics": [m.model_dump(mode="json") for m in recent],
         "last_backup": last_backup(),
