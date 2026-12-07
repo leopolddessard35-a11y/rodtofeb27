@@ -4,9 +4,11 @@ Already-imported files are recognised by their content hash, so scanning is idem
 size and modification time of every file seen are remembered: a file that has not changed is not read again,
 so months of full exports do not get re-read every five minutes.
 """
+import errno
 import logging
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 from sqlalchemy import func
@@ -60,6 +62,20 @@ def _icloud_placeholders(folder: Path, dedicated: bool) -> list[Path]:
     return out
 
 
+def _allow_materialize() -> None:
+    """Let this process read iCloud files that are not downloaded yet (macOS refuses with EDEADLK otherwise)."""
+    if sys.platform != "darwin":
+        return
+    try:
+        import ctypes
+
+        libc = ctypes.CDLL(None)
+        # IOPOL_TYPE_VFS_MATERIALIZE_DATALESS_FILES = 3, IOPOL_SCOPE_PROCESS = 0, IOPOL_MATERIALIZE_DATALESS_FILES_ON = 2
+        libc.setiopolicy_np(3, 0, 2)
+    except Exception:  # noqa: BLE001 - best effort, the brctl fallback below still applies
+        pass
+
+
 def _ask_icloud_to_download(path: Path) -> None:
     brctl = shutil.which("brctl")
     if brctl:  # macOS only; harmless if it fails: the next scan retries
@@ -79,6 +95,7 @@ def _signature(path: Path) -> list[int]:
 
 def scan_folders(session: Session, folders: list[Path], dedicated: list[Path] | None = None, force: bool = False) -> dict:
     """`force` re-reads every file (the « Vérifier maintenant » button); the background scan skips unchanged ones."""
+    _allow_materialize()
     seen: dict[str, list[int]] = kv_get(session, SEEN_KEY, {})
     seen_now: dict[str, list[int]] = {}
     dedicated_set = {Path(d).resolve() for d in (dedicated if dedicated is not None else folders[:1])}
@@ -113,6 +130,10 @@ def scan_folders(session: Session, folders: list[Path], dedicated: list[Path] | 
                 continue
             except OSError as e:  # may be temporary (iCloud still downloading): try again next time
                 log.info("Auto-import: %s ignoré (%s)", path.name, e)
+                if e.errno in (errno.EDEADLK, errno.ETIMEDOUT):  # iCloud file not downloaded yet
+                    waiting += 1
+                    _ask_icloud_to_download(path)
+                    continue
                 problems.append(f"{path.name} : lecture impossible ({e.strerror or e})")
                 continue
             seen_now[key] = sig

@@ -1,3 +1,4 @@
+import errno
 from pathlib import Path
 
 from sqlmodel import select
@@ -182,3 +183,23 @@ def test_scan_reports_files_it_cannot_read_or_recognise(session, tmp_path, monke
     monkeypatch.setattr(Path, "read_bytes", boom)
     res = scan_folders(session, [tmp_path], dedicated=[tmp_path], force=True)
     assert any("Operation timed out" in p for p in res["problems"])
+
+
+def test_icloud_deadlock_triggers_a_download_and_a_clear_message(session, tmp_path, monkeypatch):
+    from app.services import auto_import
+
+    (tmp_path / "liftosaur-a.json").write_bytes((Path(__file__).parent / "fixtures" / "liftosaur_real_2026-12-07.json").read_bytes())
+    asked = []
+    monkeypatch.setattr(auto_import, "_ask_icloud_to_download", lambda p: asked.append(p.name))
+    real_read = Path.read_bytes
+
+    def deadlock(self):
+        if self.name == "liftosaur-a.json" and not asked:
+            raise OSError(errno.EDEADLK, "Resource deadlock avoided")
+        return real_read(self)
+
+    monkeypatch.setattr(Path, "read_bytes", deadlock)
+    res = scan_folders(session, [tmp_path], dedicated=[tmp_path], force=True)
+    assert asked == ["liftosaur-a.json"]
+    assert res["workouts_added"] == 0 and res["waiting_icloud"] == 1 and res["problems"] == []
+    assert scan_folders(session, [tmp_path], dedicated=[tmp_path], force=True)["workouts_added"] == 1
