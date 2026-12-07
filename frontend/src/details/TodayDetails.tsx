@@ -219,6 +219,8 @@ export function NextSessionDetail({ d, onClose }: P) {
 export function RecoveryDetail({ d, onClose }: P) {
   const m = d.recent_metrics.map((x) => ({ ...x, sleep_h: x.sleep_seconds ? x.sleep_seconds / 3600 : null }));
   const last = d.latest_metrics;
+  const week = m.slice(-7).filter((x) => x.sleep_h);
+  const avgH = week.length ? week.reduce((s, x) => s + (x.sleep_h as number), 0) / week.length : null;
   return (
     <Sheet title="Récupération" onClose={onClose}>
       <div className="section rows">
@@ -229,11 +231,13 @@ export function RecoveryDetail({ d, onClose }: P) {
       </div>
       <div className="section">
         <h3>Sommeil · 14 jours</h3>
+        {avgH != null && <div className="muted" style={{ marginTop: -4 }}>Moyenne des 7 derniers jours : {fmtSleep(avgH * 3600)}</div>}
         <ChartBox height={150}>
           <BarChart data={m}>
             <XAxis dataKey="date" tickFormatter={(v) => fmtDay(v, { day: "numeric" })} {...axis} />
             <YAxis width={28} domain={[0, 10]} {...axis} />
             <ReferenceLine y={8} stroke="var(--ink-3)" strokeDasharray="4 4" />
+            {avgH != null && <ReferenceLine y={avgH} stroke="var(--caramel)" strokeWidth={1.5} ifOverflow="extendDomain" />}
             <Tooltip {...tooltipStyle} formatter={(v: number) => [fmtSleep(v * 3600), "Sommeil"]} labelFormatter={(v) => fmtDay(String(v))} />
             <Bar dataKey="sleep_h" fill="var(--hero)" radius={[8, 8, 8, 8]} maxBarSize={16} {...chartAnim()} />
           </BarChart>

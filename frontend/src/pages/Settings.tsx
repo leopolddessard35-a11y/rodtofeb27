@@ -282,13 +282,13 @@ export function Settings() {
               ))}
             </div>
             <div className="muted">
-              {dash.data.sources.some((x) => x.state === "late") ? "Une source est silencieuse : touche pour voir." : "Vert = reçu récemment."}
+              {dash.data.sources.some((x) => x.state === "late") ? "Une source est silencieuse : touche pour voir." : "Point plein : reçu récemment."}
             </div>
           </Tile>
         )}
 
         <Tile label="Liftosaur" onOpen={() => setOpen("liftosaur")}>
-          <div className="num s">CSV · JSON</div>
+          <div className="num s" style={{ fontSize: 22, whiteSpace: "nowrap" }}>CSV · JSON</div>
           <div className="muted">{auto ? `auto ${ago(auto.at)}` : status.data?.inbox_ready ? "dossier iCloud prêt" : "Téléchargements"}</div>
         </Tile>
 

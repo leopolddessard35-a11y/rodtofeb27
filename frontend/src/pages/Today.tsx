@@ -111,9 +111,9 @@ export function Today() {
             <span className="label">Semaine</span>
             <span className="num s">{Math.min(sessions, 9)}<small>/ 2</small></span>
             <span className="muted">séances · {weeks.active_days_total} jours actifs</span>
-            <span className="toggles" aria-hidden>
-              <span className={`toggle ${sessions >= 1 ? "on" : ""}`} />
-              <span className={`toggle ${sessions >= 2 ? "on" : ""}`} />
+            <span className="seg2" aria-hidden>
+              <span className={sessions >= 1 ? "on" : ""} />
+              <span className={sessions >= 2 ? "on" : ""} />
             </span>
             <span className="sr-only"> · voir le détail</span>
           </button>
