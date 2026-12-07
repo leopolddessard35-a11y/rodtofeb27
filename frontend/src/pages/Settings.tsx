@@ -50,6 +50,15 @@ function LiftosaurSheet({ onClose }: { onClose: () => void }) {
       setNote(scanMessage(r));
     },
   });
+  const [diag, setDiag] = useState<string | null>(null);
+  const diagnose = useMutation({
+    mutationFn: api.importDiagnose,
+    onSuccess: (d) =>
+      setDiag(
+        [`Python : ${d.python}`, ...d.folders.map((f) => `${f.path}\n  ${!f.exists ? "dossier absent" : f.error ? `REFUSÉ (${f.error})` : f.files.length ? f.files.join(", ") : "vide"}`)].join("\n"),
+      ),
+    onError: (e: Error) => setDiag(e.message),
+  });
   const onFiles = (files: FileList | null) => files?.[0] && upload.mutate(files[0]);
   return (
     <Sheet title="Liftosaur" onClose={onClose}>
@@ -79,6 +88,8 @@ function LiftosaurSheet({ onClose }: { onClose: () => void }) {
         <button className="btn small" style={{ marginTop: 12 }} onClick={() => scan.mutate()} disabled={scan.isPending}>
           {scan.isPending ? "Vérification…" : "Vérifier maintenant"}
         </button>
+        <button className="btn small ghost" style={{ marginTop: 12, marginLeft: 8 }} onClick={() => diagnose.mutate()} disabled={diagnose.isPending}>Diagnostic</button>
+        {diag && <pre className="prose muted" style={{ marginTop: 12, whiteSpace: "pre-wrap", wordBreak: "break-all", fontSize: 12 }}>{diag}</pre>}
       </div>
       <div className="section">
         <h3>Sans doublon</h3>

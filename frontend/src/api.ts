@@ -252,6 +252,7 @@ export const api = {
   decide: (id: number, action: "apply" | "dismiss") =>
     request<{ status: string }>(`/api/recommendation/${id}/${action}`, json("POST")),
   importStatus: () => request<{ inbox_ready: boolean; last_auto_import: { at: string; workouts_added: number } | null }>("/api/import/status"),
+  importDiagnose: () => request<{ python: string; folders: { path: string; exists: boolean; error: string | null; files: string[] }[] }>("/api/import/diagnose"),
   scanNow: () => request<ScanResult>("/api/import/scan", json("POST")),
   garminSync: () => request<GarminStatus>("/api/garmin/sync", json("POST")),
   garminLogin: (body: { email: string; password: string }) =>

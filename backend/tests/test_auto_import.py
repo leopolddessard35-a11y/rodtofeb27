@@ -150,3 +150,17 @@ def test_real_liftosaur_json_backup_is_imported(session):
     res = import_liftosaur_any(session, raw, "liftosaur-2026-12-07.json")
     assert (res.workouts_added, res.sets_added) == (1, 8)
     assert import_liftosaur_any(session, raw, "liftosaur-2026-12-07.json").already_imported
+
+
+def test_diagnose_reports_what_the_server_sees(client, tmp_path, monkeypatch):
+    inbox = tmp_path / "icloud"
+    inbox.mkdir()
+    (inbox / "liftosaur-2026-12-07.json").write_text("{}")
+    (inbox / ".autre.json.icloud").write_text("")
+    monkeypatch.setenv("ROADTOFEB27_INBOX_DIR", str(inbox))
+    monkeypatch.setenv("ROADTOFEB27_DOWNLOADS_DIR", str(tmp_path / "dl"))
+    d = client.get("/api/import/diagnose").json()
+    assert d["python"] and d["folders"][0]["path"] == str(inbox)
+    assert d["folders"][0]["exists"] is True and d["folders"][0]["error"] is None
+    assert "liftosaur-2026-12-07.json" in d["folders"][0]["files"]
+    assert d["folders"][1]["exists"] is False

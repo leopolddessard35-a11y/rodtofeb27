@@ -145,6 +145,9 @@ case "${1:-serve}" in
     PY="$("$VENV/bin/python" -c 'import os, sys; print(os.path.realpath(sys.executable))')"
     echo "Pour que l'app lise iCloud Drive quand elle tourne toute seule :"
     echo "  1. Réglages Système › Confidentialité et sécurité › Accès complet au disque › bouton +"
+    APP="$(cd "$(dirname "$PY")/../Resources/Python.app" 2>/dev/null && pwd || true)"
+    # Avec Python de Homebrew, macOS regarde le binaire caché dans Python.app, pas le script python3.x
+    [ -n "$APP" ] && PY="$APP"
     echo "  2. Appuie sur ⌘⇧G et colle ce chemin, puis Ouvrir :  $PY"
     echo "  3. Active l'interrupteur, puis : ./run.sh autostart-off && ./run.sh autostart"
     command -v pbcopy >/dev/null && printf %s "$PY" | pbcopy && echo "(chemin copié dans le presse-papiers)"

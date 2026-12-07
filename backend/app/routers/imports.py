@@ -33,3 +33,22 @@ def scan_now(session: Session = Depends(get_session)) -> dict:
     cfg = get_settings()
     res = scan_folders(session, [cfg.inbox_dir, cfg.downloads_dir], dedicated=[cfg.inbox_dir], force=True)
     return {**res, "inbox_ready": cfg.inbox_dir.is_dir()}
+
+
+@router.get("/diagnose")
+def diagnose() -> dict:
+    """What this server process can really see (names only): helps with macOS privacy refusals."""
+    import os
+    import sys
+
+    cfg = get_settings()
+    folders = []
+    for path in (cfg.inbox_dir, cfg.downloads_dir):
+        info: dict = {"path": str(path), "exists": path.is_dir(), "error": None, "files": []}
+        if info["exists"]:
+            try:
+                info["files"] = sorted(p.name for p in path.iterdir())[:30]
+            except OSError as e:
+                info["error"] = f"{type(e).__name__}: {e.strerror or e}"
+        folders.append(info)
+    return {"python": os.path.realpath(sys.executable), "folders": folders}
