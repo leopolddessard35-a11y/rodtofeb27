@@ -501,8 +501,9 @@ details.section summary { cursor: pointer; }
 .tile.today .plan-actions { margin-top: 10px; }
 .tile.today .plan-actions .btn { flex: 1 1 auto; }
 .tile.countdown { min-height: 0; }
-.countdown .dial { width: 176px !important; }
-.countdown .num.xl { font-size: 46px; }
+.countdown .dial { width: 156px !important; }
+.countdown .dial .muted { font-size: 11px; }
+.countdown .num.xl { font-size: 36px; }
 .exlist { list-style: none; margin: 0; padding: 0; }
 .exlist li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 6px 0; }
 .exlist li + li { border-top: 1px solid var(--line); }

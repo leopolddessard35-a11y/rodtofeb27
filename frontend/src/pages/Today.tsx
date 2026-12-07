@@ -54,7 +54,6 @@ export function Today() {
   const todayK = n.today.kcal;
   const kcalPct = n.kcal_target && todayK ? Math.min(100, (todayK / n.kcal_target) * 100) : 0;
   const plan = d.today_plan;
-  const nextLifts = d.key_lifts.filter((l) => l.next);
   const kcalLine = action
     ? `${d.recommendation.delta_kcal > 0 ? "+" : "−"}${Math.abs(d.recommendation.delta_kcal)} conseillé`
     : todayK == null ? `pas encore reçu · moy. 7 j : ${fmtNum(n.avg_kcal_7d)}`
@@ -79,34 +78,6 @@ export function Today() {
       </header>
 
       <div className="tiles">
-        <section className={`tile wide today ${plan.kind}`}>
-          <div className="top">
-            <span className="label">Aujourd'hui</span>
-            <span className="chip">{plan.kind === "renfo" ? <><Icon name="moon" /> soir léger</> : plan.kind === "done" ? "✓ fait" : <><Icon name="dumbbell" /> séance</>}</span>
-          </div>
-          <strong className="plan-title">{plan.kind === "seance" ? `Ce soir : ${plan.next_day}` : plan.title}</strong>
-          <div className="muted">{plan.kind === "seance" ? plan.text : `${plan.text} Prochaine séance : ${plan.next_day}.`}</div>
-          {plan.kind !== "renfo" && nextLifts.length > 0 && (
-            <div className="targets" aria-label={plan.kind === "done" ? "Cibles de la prochaine séance" : "Cibles de la séance"}>
-              {nextLifts.map((l) => (
-                <span key={l.exercise}><span className="muted">{l.label}</span><b>{l.next!.text}</b></span>
-              ))}
-            </div>
-          )}
-          {plan.kind === "seance" && nextLifts.length === 0 && (
-            <div className="muted">Les cibles par exercice apparaîtront après ta première séance Liftosaur.</div>
-          )}
-          {d.refuel.status === "gap" && <div className="refuel"><Icon name="fork" /> {d.refuel.message}</div>}
-          <div className="plan-actions">
-            {plan.kind === "renfo" && (
-              <button className="btn primary" onClick={() => renfo.mutate()} disabled={renfo.isPending}>Renfo 20 min fait</button>
-            )}
-            <button className={`btn ${plan.kind === "seance" ? "primary" : ""}`} onClick={() => setOpen("next")}>Voir la séance</button>
-            <button className="btn express-inline" onClick={() => setOpen("express")}><Icon name="bolt" /> Express</button>
-            {plan.kind !== "done" && <button className="btn ghost" onClick={() => setOpen("rescue")}>Jour sans</button>}
-          </div>
-        </section>
-
         <Tile label="Road to Feb 27" dark className="wide tall countdown" onOpen={() => setOpen("countdown")}>
           <div className="countdown-body">
             <Dial value={elapsed} size={230} onDark>
@@ -118,6 +89,22 @@ export function Today() {
             </Dial>
           </div>
         </Tile>
+
+        <section className={`tile wide today ${plan.kind}`}>
+          <div className="top">
+            <span className="label">Aujourd'hui</span>
+            <span className="chip">{plan.kind === "renfo" ? <><Icon name="moon" /> soir léger</> : plan.kind === "done" ? "✓ fait" : <><Icon name="dumbbell" /> séance</>}</span>
+          </div>
+          <strong className="plan-title">{plan.kind === "seance" ? `Ce soir : ${plan.next_day}` : plan.title}</strong>
+          <div className="plan-actions">
+            {plan.kind === "renfo" && (
+              <button className="btn primary" onClick={() => renfo.mutate()} disabled={renfo.isPending}>Renfo 20 min fait</button>
+            )}
+            <button className={`btn ${plan.kind === "seance" ? "primary" : ""}`} onClick={() => setOpen("next")}>Voir la séance</button>
+            <button className="btn express-inline" onClick={() => setOpen("express")}><Icon name="bolt" /> Express</button>
+            {plan.kind !== "done" && <button className="btn ghost" onClick={() => setOpen("rescue")}>Jour sans</button>}
+          </div>
+        </section>
 
         <Celebration d={d} onReview={() => setOpen("review")} />
 
