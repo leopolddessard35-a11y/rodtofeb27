@@ -206,6 +206,10 @@ export function GuideSheet({ id, onClose, onGoals }: { id: GuideId; onClose: () 
             <p className="prose" style={{ wordBreak: "break-all", fontWeight: 600 }}>{url}</p>
             <button className="btn small" style={{ marginTop: 12 }} onClick={() => toast({ text: copyText(url) ? "Adresse copiée" : "Copie impossible" })}>Copier</button>
           </div>
+          <div className="section">
+            <h3>Plan B : une capture de Yazio</h3>
+            <p className="prose muted">Si Santé reste vide, prends une capture du résumé du Journal de Yazio, puis lance le raccourci « Capture Yazio » : il lit les chiffres sur l'image et les envoie ici. Étapes dans <code>shortcuts/yazio_capture.md</code>. L'adresse de ce raccourci se termine par <code>/api/nutrition/screenshot</code>.</p>
+          </div>
         </>
       )}
       {id === "widget" && (

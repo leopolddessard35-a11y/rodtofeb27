@@ -1,7 +1,7 @@
 import datetime as dt
 from datetime import timedelta
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlmodel import Session, select
 
@@ -9,6 +9,7 @@ from ..config import now_local, today
 from ..db import get_session
 from ..models import NutritionDay
 from ..services.refuel import refuel
+from ..services.yazio_ocr import parse_yazio_text
 from ..services.yazio_import import ingest_health_lines, ingest_nutrition
 
 router = APIRouter(prefix="/api/nutrition", tags=["nutrition"])
@@ -53,6 +54,25 @@ def health_lines(body: HealthLinesIn, session: Session = Depends(get_session)) -
 @router.get("/refuel")
 def get_refuel(session: Session = Depends(get_session)) -> dict:
     return refuel(session, now_local())
+
+
+class ScreenshotIn(BaseModel):
+    text: str
+    date: dt.date | None = None
+
+
+@router.post("/screenshot")
+def screenshot(body: ScreenshotIn, session: Session = Depends(get_session)) -> dict:
+    """Plan B when Apple Health stays empty: the Shortcut posts the OCR text of a Yazio screenshot."""
+    found = parse_yazio_text(body.text)
+    if not found:
+        raise HTTPException(422, "Je n'ai pas reconnu l'écran Yazio. Ouvre le Journal (le résumé en haut) et refais une capture.")
+    day = body.date or today()
+    saved = ingest_nutrition(session, [{"date": day, **found}], "capture")
+    parts = [f"{found['kcal']} kcal"] + [
+        f"{label} {found[k]:g} g" for k, label in (("protein_g", "P"), ("carbs_g", "G"), ("fat_g", "L")) if found[k] is not None
+    ]
+    return {"saved": saved, "date": day.isoformat(), **found, "message": f"Capture lue : {' · '.join(parts)} ({day.strftime('%d/%m')})."}
 
 
 @router.post("/manual")
