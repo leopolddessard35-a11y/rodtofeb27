@@ -7,48 +7,50 @@
 
 // Semaine type : lundi A, mardi B, vendredi C, samedi ou dimanche A/B selon la forme.
 // Deux séances par semaine suffisent à « tenir » la semaine dans RoadToFeb27.
+// Chaque séance dure 40-45 min (échauffement compris) : repos courts sur l'isolation,
+// longs seulement sur les 2 gros mouvements du jour. Pas plus d'une heure, jamais.
+// Astuce gain de temps : enchaîne deux exercices opposés (ex. développé puis tirage élastique)
+// pendant le repos, sans rien changer au programme.
 # Semaine 1
 
 // **Poussée lourde.** Repos long sur les deux premiers : la charge prime.
 ## Haut A · Poussée
 // Banc incliné à 30°. Descends lentement (2 s), pousse fort.
-Incline Bench Press, Dumbbell / 4x6 / 20kg / 150s / progress: dp(2kg, 6, 10)
+Incline Bench Press, Dumbbell / 4x6 / 20kg / 120s / progress: dp(2kg, 6, 10)
 // Assis, dos contre le banc relevé (aucune charge sur les jambes).
-Shoulder Press / 3x6 / 14kg / 120s / progress: dp(2kg, 6, 10)
-Bench Press, Dumbbell / 3x8 / 20kg / 90s / progress: dp(2kg, 8, 12)
+Shoulder Press / 3x6 / 14kg / 105s / progress: dp(2kg, 6, 10)
+Bench Press, Dumbbell / 3x8 / 20kg / 75s / progress: dp(2kg, 8, 12)
 // Monte jusqu'aux épaules, coudes légèrement fléchis, sans élan.
-Lateral Raise / 4x10 / 8kg / 60s / progress: dp(1kg, 10, 15)
+Lateral Raise / 3x12 / 8kg / 45s / progress: dp(1kg, 10, 15)
 // Allongé sur le banc, un haltère tenu à deux mains derrière la tête.
-Triceps Extension / 3x10 / 12kg / 75s / progress: dp(2kg, 10, 15)
-Plank / 3x1 45s|60s
+Triceps Extension / 3x10 / 12kg / 60s / progress: dp(2kg, 10, 15)
 
 // **Tirage lourd.** Aucun mouvement penché debout : tous les rowings sont appuyés sur le banc.
 ## Haut B · Tirage
 // Prise pronation, descente complète. Ajoute une rep par série quand c'est propre.
-Pull Up / 4x5-10 / 150s
+Pull Up / 4x5-10 / 120s
 // Main et genou sur le banc, dos plat. Tire le coude vers la hanche.
-Bent Over One Arm Row / 4x6 / 24kg / 120s / progress: dp(2kg, 6, 10)
+Bent Over One Arm Row / 3x6 / 24kg / 105s / progress: dp(2kg, 6, 10)
 // Poitrine contre le banc incliné, pieds au sol sans pousser.
-Incline Row / 3x8 / 16kg / 90s / progress: dp(2kg, 8, 12)
+Incline Row / 3x8 / 16kg / 75s / progress: dp(2kg, 8, 12)
 // Poitrine contre le banc incliné, bras presque tendus.
-Reverse Fly / 3x12 / 6kg / 60s / progress: dp(1kg, 12, 15)
-Hammer Curl / 3x8 / 12kg / 75s / progress: dp(2kg, 8, 12)
+Reverse Fly / 3x12 / 6kg / 45s / progress: dp(1kg, 12, 15)
+Hammer Curl / 3x8 / 12kg / 60s / progress: dp(2kg, 8, 12)
 // Suspendu à la barre, monte les genoux sans balancer. Stop si l'ischio tire.
-Hanging Knee Raise / 3x8-15 / 60s
+Hanging Knee Raise / 2x8-15 / 45s
 
 // **Volume.** Un peu plus de répétitions, mêmes exercices clés.
 ## Haut C · Volume
-Incline Bench Press, Dumbbell / 3x8 / 18kg / 120s / progress: dp(2kg, 6, 10)
+Incline Bench Press, Dumbbell / 3x8 / 18kg / 90s / progress: dp(2kg, 6, 10)
 // Prise supination (paumes vers toi).
-Chin Up / 3x6-12 / 120s
-Arnold Press / 3x8 / 12kg / 90s / progress: dp(2kg, 8, 12)
-Bent Over One Arm Row / 3x8 / 22kg / 90s / progress: dp(2kg, 6, 10)
+Chin Up / 3x6-12 / 90s
+Arnold Press / 3x8 / 12kg / 75s / progress: dp(2kg, 8, 12)
+Bent Over One Arm Row / 3x8 / 22kg / 75s / progress: dp(2kg, 6, 10)
 // Élastique sous les pieds, debout bien droit.
-Lateral Raise, Band / 3x15-20 / 45s
-Bicep Curl / 3x10 / 10kg / 60s / progress: dp(2kg, 10, 15)
+Lateral Raise, Band / 3x15-20 / 30s
+Bicep Curl / 2x10 / 10kg / 45s / progress: dp(2kg, 10, 15)
 // Élastique accroché en hauteur (barre de traction), coudes collés.
-Triceps Extension, Band / 3x15-20 / 45s
-Crunch / 3x12-20 / 45s
+Triceps Extension, Band / 2x15-20 / 30s
 
 // **Mercredi / jeudi soir, facultatif.** 20 minutes au poids du corps, sans matériel lourd.
 // Enchaîne les exercices avec peu de repos. Ça compte pour la semaine.
@@ -59,4 +61,3 @@ Diamond Push Up / 2x6-12 / 45s
 // Élastique tenu à hauteur d'épaules, écarte les bras.
 Reverse Fly, Band / 3x15-20 / 30s
 Side Plank / 2x1 30s|30s
-Plank / 2x1 45s|30s
