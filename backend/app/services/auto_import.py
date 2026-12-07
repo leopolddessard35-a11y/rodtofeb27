@@ -83,6 +83,7 @@ def scan_folders(session: Session, folders: list[Path], dedicated: list[Path] | 
     seen_now: dict[str, list[int]] = {}
     dedicated_set = {Path(d).resolve() for d in (dedicated if dedicated is not None else folders[:1])}
     files = added = looked = known = waiting = unreadable = 0
+    problems: list[str] = []
     for folder in folders:
         folder = Path(folder)
         is_dedicated = folder.exists() and folder.resolve() in dedicated_set
@@ -107,10 +108,12 @@ def scan_folders(session: Session, folders: list[Path], dedicated: list[Path] | 
                 res = import_liftosaur_any(session, path.read_bytes(), path.name)
             except ValueError as e:  # not a Liftosaur export: not worth retrying until the file changes
                 log.info("Auto-import: %s ignoré (%s)", path.name, e)
+                problems.append(f"{path.name} : pas reconnu comme export Liftosaur ({e})")
                 seen_now[key] = sig
                 continue
             except OSError as e:  # may be temporary (iCloud still downloading): try again next time
                 log.info("Auto-import: %s ignoré (%s)", path.name, e)
+                problems.append(f"{path.name} : lecture impossible ({e.strerror or e})")
                 continue
             seen_now[key] = sig
             looked += 1
@@ -126,5 +129,6 @@ def scan_folders(session: Session, folders: list[Path], dedicated: list[Path] | 
         kv_set(session, SEEN_KEY, seen_now)
     session.commit()
     latest = session.exec(select(func.max(Workout.date)).where(Workout.source == "liftosaur")).one()
-    return {"files": files, "workouts_added": added, "seen": looked, "known": known, "waiting_icloud": waiting, "unreadable": unreadable,
+    return {"files": files, "workouts_added": added, "seen": looked, "known": known, "waiting_icloud": waiting,
+            "unreadable": unreadable, "problems": problems,
             "latest_workout": latest.isoformat() if latest else None}

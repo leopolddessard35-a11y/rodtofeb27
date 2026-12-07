@@ -35,6 +35,18 @@ def scan_now(session: Session = Depends(get_session)) -> dict:
     return {**res, "inbox_ready": cfg.inbox_dir.is_dir()}
 
 
+def _probe(p) -> str:
+    """Name, plus the reason when a Liftosaur-looking file cannot actually be read."""
+    if p.suffix.lower() not in (".csv", ".json"):
+        return p.name
+    try:
+        with p.open("rb") as f:
+            f.read(1)
+        return p.name
+    except OSError as e:
+        return f"{p.name} (lecture impossible : {e.strerror or e})"
+
+
 @router.get("/diagnose")
 def diagnose() -> dict:
     """What this server process can really see (names only): helps with macOS privacy refusals."""
@@ -47,7 +59,7 @@ def diagnose() -> dict:
         info: dict = {"path": str(path), "exists": path.is_dir(), "error": None, "files": []}
         if info["exists"]:
             try:
-                info["files"] = sorted(p.name for p in path.iterdir())[:30]
+                info["files"] = [_probe(p) for p in sorted(path.iterdir())[:30]]
             except OSError as e:
                 info["error"] = f"{type(e).__name__}: {e.strerror or e}"
         folders.append(info)

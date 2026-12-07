@@ -164,3 +164,21 @@ def test_diagnose_reports_what_the_server_sees(client, tmp_path, monkeypatch):
     assert d["folders"][0]["exists"] is True and d["folders"][0]["error"] is None
     assert "liftosaur-2026-12-07.json" in d["folders"][0]["files"]
     assert d["folders"][1]["exists"] is False
+
+
+def test_scan_reports_files_it_cannot_read_or_recognise(session, tmp_path, monkeypatch):
+    (tmp_path / "liftosaur-a.json").write_text("pas du json")
+    res = scan_folders(session, [tmp_path], dedicated=[tmp_path], force=True)
+    assert res["files"] == 0 and any("liftosaur-a.json" in p for p in res["problems"])
+
+    (tmp_path / "liftosaur-a.json").write_bytes((Path(__file__).parent / "fixtures" / "liftosaur_real_2026-12-07.json").read_bytes())
+    real_read = Path.read_bytes
+
+    def boom(self):
+        if self.name == "liftosaur-a.json":
+            raise OSError(60, "Operation timed out")
+        return real_read(self)
+
+    monkeypatch.setattr(Path, "read_bytes", boom)
+    res = scan_folders(session, [tmp_path], dedicated=[tmp_path], force=True)
+    assert any("Operation timed out" in p for p in res["problems"])
