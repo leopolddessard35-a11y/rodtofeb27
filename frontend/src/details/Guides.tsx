@@ -208,7 +208,7 @@ export function GuideSheet({ id, onClose, onGoals }: { id: GuideId; onClose: () 
           </div>
           <div className="section">
             <h3>Plan B : une capture de Yazio</h3>
-            <p className="prose muted">Si Santé reste vide, prends une capture du résumé du Journal de Yazio, puis lance le raccourci « Capture Yazio » : il lit les chiffres sur l'image et les envoie ici. Étapes dans <code>shortcuts/yazio_capture.md</code>. L'adresse de ce raccourci se termine par <code>/api/nutrition/screenshot</code>.</p>
+            <p className="prose muted">Si Santé reste vide, onglet Nutrition › <strong>Importer une capture de Yazio</strong> : prends une capture du résumé du Journal de Yazio et choisis-la. L'app lit les chiffres, sans garder la photo.</p>
           </div>
         </>
       )}

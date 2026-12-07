@@ -26,8 +26,10 @@ Attends que la ligne de saisie revienne avant de passer à la suivante.
 
 2. Python et l'outil GitHub :
    ```bash
-   brew install python@3.12 gh
+   brew install python@3.12 gh tesseract
    ```
+
+(`tesseract` sert à lire une capture d'écran de Yazio, plan B si Santé reste vide.)
 
 ✅ Vérifie : `python3.12 --version` affiche `Python 3.12.…`.
 
@@ -171,6 +173,7 @@ Détails : [`widgets/README.md`](../widgets/README.md).
 - **Record** 🏆 : une carte quand tu bats ta meilleure performance sur un exercice clé.
 - **Bilan de la semaine** : le dimanche et le lundi, le résumé de la semaine et l'objectif de la suivante.
 - **Étapes** : +1/+2/+3 kg, 10 à 75 séances, semaines tenues, jours actifs, records. Une étape acquise le reste.
+- **Importer une capture de Yazio** (onglet Nutrition) : plan B si Santé reste vide. L'app lit calories et macros sur une capture du Journal, sans garder la photo.
 - **Exporter** tes données : Réglages › Sauvegarde › Exporter (zip de CSV).
 
 ## Le Mac doit-il rester allumé ?

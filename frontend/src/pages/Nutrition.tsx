@@ -1,6 +1,6 @@
 import { chartAnim } from "../motion";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Bar, BarChart, ReferenceLine, Tooltip, XAxis, YAxis } from "recharts";
 import { api } from "../api";
 import { CountUp } from "../components/CountUp";
@@ -64,6 +64,46 @@ function AddDay({ onClose }: { onClose: () => void }) {
   );
 }
 
+/** Any photo format (Safari decodes HEIC), scaled down: a screenshot is read in well under a second. */
+async function toPng(file: File, maxWidth = 1400): Promise<Blob> {
+  const bmp = await createImageBitmap(file);
+  const k = Math.min(1, maxWidth / bmp.width);
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bmp.width * k);
+  canvas.height = Math.round(bmp.height * k);
+  canvas.getContext("2d")!.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+  return new Promise((ok, ko) => canvas.toBlob((b) => (b ? ok(b) : ko(new Error("Image illisible."))), "image/png"));
+}
+
+function CaptureButton({ day }: { day: string }) {
+  const qc = useQueryClient();
+  const toast = useToast();
+  const input = useRef<HTMLInputElement>(null);
+  const read = useMutation({
+    mutationFn: async (file: File) => api.readCapture(await toPng(file), day),
+    onSuccess: (r) => {
+      qc.invalidateQueries();
+      toast({ text: `${r.message} ✓` });
+    },
+  });
+  return (
+    <>
+      <input ref={input} type="file" accept="image/*" hidden
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          e.target.value = "";
+          if (f) read.mutate(f);
+        }} />
+      <button className="btn block" style={{ marginTop: 14 }} disabled={read.isPending} onClick={() => input.current?.click()}>
+        {read.isPending ? "Lecture de la capture…" : "📷 Importer une capture de Yazio"}
+      </button>
+      <p className="prose muted" style={{ margin: "8px 6px 0", fontSize: 13 }}>
+        Si Santé reste vide : capture le résumé du Journal de Yazio, puis choisis-la ici. La photo est lue puis oubliée, elle n'est pas enregistrée.
+      </p>
+    </>
+  );
+}
+
 function History({ kind, onClose }: { kind: "kcal" | "protein"; onClose: () => void }) {
   const dash = useQuery({ queryKey: ["dashboard"], queryFn: api.dashboard });
   const days = useQuery({ queryKey: ["nutrition", 28], queryFn: () => api.nutrition(28) });
@@ -122,6 +162,7 @@ function LoggedDetail({ onClose }: { onClose: () => void }) {
       <div className="section">
         <h3>Automatique</h3>
         <p className="prose">Le raccourci iPhone envoie Yazio → Santé → l'app chaque soir. Réglages › Yazio pour le mettre en place.</p>
+        <p className="prose muted">Sinon, le bouton « Importer une capture de Yazio » de cet onglet lit le résumé du Journal sur une capture d'écran.</p>
       </div>
     </Sheet>
   );
@@ -196,6 +237,8 @@ export function Nutrition() {
           <div className="days7" aria-hidden>{week.map((w) => <span key={w} className={logged.has(w) ? "on" : ""} />)}</div>
         </Tile>
       </div>
+
+      <CaptureButton day={d.today} />
 
       {open === "add" && <AddDay onClose={close} />}
       {(open === "kcal" || open === "protein") && <History kind={open} onClose={close} />}

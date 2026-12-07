@@ -107,6 +107,10 @@ install_all() {
   ensure_venv
   ensure_frontend
   ensure_inbox
+  if command -v brew >/dev/null 2>&1 && ! brew list tesseract >/dev/null 2>&1; then
+    echo "→ Outil de lecture des captures Yazio (tesseract)…"
+    brew install tesseract || echo "ℹ️  tesseract non installé : l'import de capture sera indisponible (brew install tesseract)."
+  fi
   "$0" autostart
   if [ ! -d "$ROOT/data/garmin_tokens" ] || [ -z "$(ls -A "$ROOT/data/garmin_tokens" 2>/dev/null)" ]; then
     echo

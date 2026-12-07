@@ -1,7 +1,7 @@
 import datetime as dt
 from datetime import timedelta
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from pydantic import BaseModel
 from sqlmodel import Session, select
 
@@ -9,7 +9,7 @@ from ..config import now_local, today
 from ..db import get_session
 from ..models import NutritionDay
 from ..services.refuel import refuel
-from ..services.yazio_ocr import parse_yazio_text
+from ..services.yazio_ocr import OcrUnavailable, read_image
 from ..services.yazio_import import ingest_health_lines, ingest_nutrition
 
 router = APIRouter(prefix="/api/nutrition", tags=["nutrition"])
@@ -56,23 +56,27 @@ def get_refuel(session: Session = Depends(get_session)) -> dict:
     return refuel(session, now_local())
 
 
-class ScreenshotIn(BaseModel):
-    text: str
-    date: dt.date | None = None
-
-
 @router.post("/screenshot")
-def screenshot(body: ScreenshotIn, session: Session = Depends(get_session)) -> dict:
-    """Plan B when Apple Health stays empty: the Shortcut posts the OCR text of a Yazio screenshot."""
-    found = parse_yazio_text(body.text)
+async def screenshot(image: UploadFile = File(...), date: str | None = Form(None), session: Session = Depends(get_session)) -> dict:
+    """Totals of a day read from a Yazio screenshot (plan B when Apple Health stays empty).
+
+    The picture is only read, never stored.
+    """
+    try:
+        day = dt.date.fromisoformat(date) if date else today()
+    except ValueError:
+        raise HTTPException(422, "Date invalide.")
+    try:
+        found = read_image(await image.read())
+    except OcrUnavailable:
+        raise HTTPException(503, "La lecture de capture demande un petit outil sur le Mac. Dans le Terminal : brew install tesseract")
     if not found:
-        raise HTTPException(422, "Je n'ai pas reconnu l'écran Yazio. Ouvre le Journal (le résumé en haut) et refais une capture.")
-    day = body.date or today()
-    saved = ingest_nutrition(session, [{"date": day, **found}], "capture")
+        raise HTTPException(422, "Je n'ai pas reconnu le résumé de Yazio. Prends la capture sur l'onglet Journal, avec Mangées, Glucides, Protéines et Lipides bien visibles.")
+    ingest_nutrition(session, [{"date": day, **found}], "capture")
     parts = [f"{found['kcal']} kcal"] + [
         f"{label} {found[k]:g} g" for k, label in (("protein_g", "P"), ("carbs_g", "G"), ("fat_g", "L")) if found[k] is not None
     ]
-    return {"saved": saved, "date": day.isoformat(), **found, "message": f"Capture lue : {' · '.join(parts)} ({day.strftime('%d/%m')})."}
+    return {"saved": 1, "date": day.isoformat(), **found, "message": f"Capture lue : {' · '.join(parts)}."}
 
 
 @router.post("/manual")

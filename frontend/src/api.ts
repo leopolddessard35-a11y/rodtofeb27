@@ -228,6 +228,12 @@ export const api = {
   nutrition: (days = 28) => request<{ days: NutritionDay[] }>(`/api/nutrition?days=${days}`),
   saveNutrition: (body: { date: string; kcal: number; protein_g?: number | null; carbs_g?: number | null; fat_g?: number | null }) =>
     request<{ saved: number }>("/api/nutrition/manual", json("POST", body)),
+  readCapture: (image: Blob, date?: string) => {
+    const body = new FormData();
+    body.append("image", image, "capture.png");
+    if (date) body.append("date", date);
+    return request<{ message: string; kcal: number }>("/api/nutrition/screenshot", { method: "POST", body });
+  },
   decide: (id: number, action: "apply" | "dismiss") =>
     request<{ status: string }>(`/api/recommendation/${id}/${action}`, json("POST")),
   importStatus: () => request<{ inbox_ready: boolean; last_auto_import: { at: string; workouts_added: number } | null }>("/api/import/status"),
