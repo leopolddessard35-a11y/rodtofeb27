@@ -5,11 +5,9 @@ import { BrowserRouter } from "react-router-dom";
 import { App } from "./App";
 import { ToastProvider, notifyError } from "./components/Toast";
 import "./styles.css";
-import { applyStyle } from "./glass";
 import { applyTheme } from "./theme";
 
 applyTheme();
-applyStyle();
 
 const client = new QueryClient({
   // Every action says when it failed, unless the screen shows the error itself.
